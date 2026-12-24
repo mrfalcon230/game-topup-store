@@ -21,7 +21,11 @@ class ApiKey extends Model
         'orders:read',
         'orders:write',
         'webhooks:manage',
+        'keys:manage',
     ];
+
+    /** A reseller cannot pile up keys to multiply its rate limit. */
+    public const MAX_ACTIVE_PER_USER = 5;
 
     protected $fillable = [
         'user_id',
@@ -31,6 +35,7 @@ class ApiKey extends Model
         'scopes',
         'rate_limit_per_minute',
         'last_used_at',
+        'last_used_ip',
         'revoked_at',
     ];
 
@@ -89,8 +94,28 @@ class ApiKey extends Model
         return $this->revoked_at !== null;
     }
 
-    public function touchUsage(): void
+    public function touchUsage(?string $ip = null): void
     {
-        $this->forceFill(['last_used_at' => now()])->saveQuietly();
+        $this->forceFill(['last_used_at' => now(), 'last_used_ip' => $ip])->saveQuietly();
+    }
+
+    /**
+     * Retire this key and hand back a fresh one with the same rights.
+     *
+     * @return array{0: self, 1: string}
+     */
+    public function rotate(): array
+    {
+        $this->forceFill(['revoked_at' => now()])->save();
+
+        return self::issue($this->user, $this->name, $this->scopes ?? [], $this->rate_limit_per_minute);
+    }
+
+    public static function activeCountFor(User $user): int
+    {
+        return self::query()
+            ->where('user_id', $user->id)
+            ->whereNull('revoked_at')
+            ->count();
     }
 }

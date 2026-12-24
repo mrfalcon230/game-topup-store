@@ -57,7 +57,7 @@ class ApiKeyGuard implements Guard
             return null;
         }
 
-        $key->touchUsage();
+        $key->touchUsage($this->request->ip());
         $this->context->set($key);
 
         return $this->resolvedKey = $key;

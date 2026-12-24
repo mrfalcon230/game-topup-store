@@ -6,12 +6,14 @@ use App\Enums\ProductCodeStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Catalog\CatalogProductResource;
 use App\Http\Resources\Catalog\CategoryResource;
+use App\Models\CatalogChange;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\CurrencyService;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 /**
  * The public catalog for resellers: categories, products, stock and prices.
@@ -37,7 +39,11 @@ class CatalogController extends Controller
             ->withCount(['codes as codes_count' => fn ($query) => $query->where('status', ProductCodeStatus::Available)])
             ->when($request->query('platform'), fn ($query, $platform) => $query->where('platform', $platform))
             ->when($request->query('category'), fn ($query, $slug) => $query->whereHas('category', fn ($q) => $q->where('slug', $slug)))
-            ->when($request->query('updated_since'), fn ($query, $since) => $query->where('updated_at', '>=', $since))
+            ->when($request->query('updated_since'), fn ($query, $since) => $query->where(
+                'updated_at',
+                '>=',
+                Carbon::parse((string) $since),
+            ))
             ->orderBy('id')
             ->cursorPaginate(min((int) $request->query('per_page', 50), 100));
 
@@ -71,6 +77,45 @@ class CatalogController extends Controller
             ]);
 
         return response()->json(['data' => $rows]);
+    }
+
+    /**
+     * The delta feed: everything that changed since a moment, oldest first, so a
+     * reseller can sync without pulling the whole catalog every time.
+     */
+    public function changes(Request $request): JsonResponse
+    {
+        // Accept an ISO timestamp and compare as a date, not as text: SQLite
+        // stores "Y-m-d H:i:s" and a raw ISO string would compare wrong.
+        $since = $request->query('since')
+            ? Carbon::parse((string) $request->query('since'))
+            : null;
+
+        $changes = CatalogChange::query()
+            ->when($since, fn ($query, $value) => $query->where('created_at', '>=', $value))
+            ->when($request->query('types'), function ($query, $types) {
+                $list = is_array($types) ? $types : explode(',', (string) $types);
+                $query->whereIn('type', array_map('trim', $list));
+            })
+            ->orderBy('id')
+            ->limit(min((int) $request->query('limit', 200), 500))
+            ->get();
+
+        return response()->json([
+            'data' => $changes->map(fn ($change) => [
+                'id' => $change->id,
+                'type' => $change->type,
+                'action' => $change->action,
+                'subject_id' => $change->subject_id,
+                'subject_label' => $change->subject_label,
+                'payload' => $change->payload,
+                'changed_at' => $change->created_at?->toIso8601String(),
+            ]),
+            'meta' => [
+                'count' => $changes->count(),
+                'next_since' => $changes->last()?->created_at?->toIso8601String(),
+            ],
+        ]);
     }
 
     public function prices(CurrencyService $currencies): JsonResponse

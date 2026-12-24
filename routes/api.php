@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\V1\Catalog\CatalogController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\Reseller\KeyController;
+use App\Http\Controllers\Api\V1\Reseller\OrderController as ResellerOrderController;
+use App\Http\Controllers\Api\V1\Reseller\WebhookController;
 use App\Http\Controllers\Api\V1\SupportTicketController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Middleware\EnsureIdempotencyKey;
@@ -60,6 +63,30 @@ Route::prefix('v1')->group(function (): void {
         Route::get('products/{product}', [CatalogController::class, 'product']);
         Route::get('stock', [CatalogController::class, 'stock'])->middleware('scope:stock:read');
         Route::get('prices', [CatalogController::class, 'prices'])->middleware('scope:prices:read');
+        Route::get('changes', [CatalogController::class, 'changes'])->middleware('scope:catalog:read');
+    });
+
+    // Reseller account: balance, statement and orders paid from the balance.
+    Route::prefix('reseller')->middleware(['auth:api-key', 'throttle:api.key'])->group(function (): void {
+        Route::get('balance', [ResellerOrderController::class, 'balance'])->middleware('scope:orders:read');
+        Route::get('transactions', [ResellerOrderController::class, 'transactions'])->middleware('scope:orders:read');
+        Route::get('orders/{order}', [ResellerOrderController::class, 'show'])->middleware('scope:orders:read');
+
+        Route::get('keys', [KeyController::class, 'index'])->middleware('scope:keys:manage');
+        Route::post('keys', [KeyController::class, 'store'])->middleware('scope:keys:manage');
+        Route::post('keys/{key}/rotate', [KeyController::class, 'rotate'])->middleware('scope:keys:manage');
+        Route::delete('keys/{key}', [KeyController::class, 'destroy'])->middleware('scope:keys:manage');
+
+        Route::post('orders', [ResellerOrderController::class, 'store'])->middleware([
+            'scope:orders:write',
+            EnsureIdempotencyKey::class,
+        ]);
+    });
+
+    Route::prefix('reseller/webhooks')->middleware(['auth:api-key', 'throttle:api.key', 'scope:webhooks:manage'])->group(function (): void {
+        Route::get('/', [WebhookController::class, 'index']);
+        Route::post('/', [WebhookController::class, 'store']);
+        Route::delete('{webhook}', [WebhookController::class, 'destroy']);
     });
 
     // Admin-only reporting.

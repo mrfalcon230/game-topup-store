@@ -30,7 +30,9 @@ class EnsureIdempotencyKey
 
         $key = trim($key);
         $hash = hash('sha256', $request->getContent());
-        $userId = $request->user()->id;
+        // Reseller requests authenticate through the API-key guard, so fall
+        // back to it when the session guard has no user.
+        $userId = ($request->user() ?? $request->user('api-key'))->id;
 
         $existing = IdempotencyKey::query()
             ->where('user_id', $userId)

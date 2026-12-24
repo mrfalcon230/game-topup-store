@@ -9,6 +9,7 @@ use App\Models\ProductCode;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CodeController extends Controller
@@ -44,8 +45,20 @@ class CodeController extends Controller
     public function import(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+            'file' => ['required', 'file', 'mimetypes:text/plain,text/csv,application/csv', 'max:2048'],
         ]);
+
+        $contents = (string) file_get_contents($validated['file']->getRealPath());
+
+        // A CSV is text. Anything that looks like code is refused before it is
+        // parsed, and the upload is never written to disk.
+        if (str_contains($contents, '<?') || str_contains($contents, "\0")) {
+            throw ValidationException::withMessages(['file' => 'الملف لازم يكون CSV نصي من غير أي كود.']);
+        }
+
+        if (substr_count($contents, "\n") > 5000) {
+            throw ValidationException::withMessages(['file' => 'الملف أكبر من ٥٠٠٠ سطر.']);
+        }
 
         $handle = fopen($validated['file']->getRealPath(), 'r');
         $header = fgetcsv($handle);

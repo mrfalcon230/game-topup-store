@@ -4,10 +4,14 @@
     $__cut = strrpos($__n, ' ');
     $__tail = $__cut === false ? '' : substr($__n, $__cut + 1);
     $__face = is_numeric($__tail) ? $__tail : '';
-    $__art = \App\Support\StoreArt::cardUrl($product->id);
+    $__art = \App\Support\StoreArt::cardUrl($product->id, $__position ?? null);
+    // The stored name carries the amount ("PlayStation 5500"); the picture and
+    // the price pill already say that, so the title says what the thing is.
+    $__group = $product->category?->parent?->name ?? $product->category?->name;
 @endphp
 <article class="tu-pcard">
-    <a href="{{ route('store.show', $product) }}" class="tu-pcard__art">
+    <a href="{{ route('store.show', $product) }}" class="tu-pcard__art"
+       aria-label="{{ $product->name }}">
         @if ($__art)
             <img class="tu-art__img tu-art__img--cover"
                  src="{{ $__art }}" alt="{{ $product->platform }} gift card"
@@ -29,9 +33,9 @@
         @endif
     </a>
     <div class="tu-pcard__b">
-        <h3 class="tu-pcard__t">{{ $product->name }}</h3>
+        <h3 class="tu-pcard__t">{{ $product->platform }}</h3>
         <p class="tu-pcard__p">
-            <b>{{ $__row['formatted'] ?? null }}</b>
+            <span class="tu-pcard__cat">{{ $__group === $product->platform ? 'كارت شحن · '.$product->region : $__group }}</span>
             @if (! empty($__row['compare_at_price_formatted'] ?? null))
                 <s>{{ $__row['compare_at_price_formatted'] ?? null }}</s>
             @endif

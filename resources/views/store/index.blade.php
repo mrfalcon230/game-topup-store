@@ -77,7 +77,7 @@
                 <span class="tu-ban__kick">{{ $__slidePlats[0] }}</span>
                 <h1 class="tu-ban__t">اشحن أي حساب في ثواني</h1>
                 <p class="tu-ban__sub">
-                    {{ $__slideNames[0] }} — <bdi dir="ltr">{{ $__slidePrices[0] }}</bdi>
+                    {{ $__slidePlats[0] }} — <bdi dir="ltr">{{ $__slidePrices[0] }}</bdi>
                 </p>
                 <a class="tu-ban__cta" href="{{ $__slideUrls[0] }}">اشحن الآن</a>
                 <p class="tu-ban__micro">الكود بيظهر في صفحة الطلب بعد الدفع</p>
@@ -102,6 +102,30 @@
             </p>
         @endif
     </div>
+
+
+    {{-- اتسوق إزاي: six ways into the catalogue, one tile each. The tiles are the
+         shop's own renders; the label is HTML on top of them. --}}
+    <section class="tu-wrap tu-sec" aria-labelledby="how-to-shop">
+        <div class="tu-sec__hd">
+            <h2 class="tu-sec__t" id="how-to-shop">اتسوق إزاي</h2>
+        </div>
+        <div class="tu-tiles">
+            @foreach ([
+                ['category-01-cards', 'بطاقات شحن', ['PlayStation', 'Xbox', 'Google Play', 'Apple']],
+                ['category-02-games', 'ألعاب', ['Steam', 'Nintendo', 'Roblox', 'Valorant']],
+                ['category-03-streaming', 'اشتراكات', ['Spotify', 'Netflix']],
+                ['category-04-mobile', 'موبايل', ['Google Play', 'Apple']],
+                ['category-05-wallet', 'محافظ رقمية', ['PlayStation', 'Xbox']],
+                ['category-06-social', 'سوشيال', ['Roblox', 'Spotify']],
+            ] as [$__tile, $__label, $__plats])
+                <a class="tu-tile" href="{{ route('store.index') }}?platform={{ urlencode($__plats[0]) }}">
+                    <img class="tu-tile__img" src="/img/art/{{ $__tile }}.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async">
+                    <span class="tu-tile__t">{{ $__label }}</span>
+                </a>
+            @endforeach
+        </div>
+    </section>
 
     {{-- ٣. شريط التصنيفات — أيقونات دائرية بسكرول أفقي --}}
     <section class="tu-catbar" aria-label="التصنيفات">
@@ -181,7 +205,9 @@
     @unless (request()->hasAny(['platform', 'max', 'sort', 'q', 'category']))
     <section class="tu-wrap tu-sec">
         <div class="tu-sec__hd">
-            <h2 class="tu-sec__t">الأكثر مبيعاً</h2>
+            {{-- One card per platform, the cheapest of each: the honest name for
+                 what this row actually is. --}}
+            <h2 class="tu-sec__t">أرخص بطاقة في كل منصة</h2>
             <a href="{{ route('store.index') }}" class="tu-sec__more">
                 شوف الكل
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
@@ -190,7 +216,7 @@
 
         <div class="tu-pgrid">
             @foreach ($__popular as $product)
-                @include('store.partials.product-card', ['product' => $product])
+                @include('store.partials.product-card', ['product' => $product, '__position' => $loop->index])
             @endforeach
         </div>
     </section>
@@ -206,7 +232,7 @@
         @if (! $products->isEmpty())
             <div class="tu-pgrid">
                 @foreach ($products as $product)
-                    @include('store.partials.product-card', ['product' => $product])
+                    @include('store.partials.product-card', ['product' => $product, '__position' => $loop->index])
                 @endforeach
             </div>
 

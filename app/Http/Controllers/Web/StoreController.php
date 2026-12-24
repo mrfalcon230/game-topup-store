@@ -30,6 +30,7 @@ class StoreController extends Controller
         $sort = $request->query('sort');
 
         $products = $catalogue()
+            ->with(['category.parent'])
             ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
             ->when($request->query('max'), fn ($query, $max) => $query->where('price_minor', '<=', ((int) $max) * 100))
             ->when($sort === 'price_asc', fn ($query) => $query->orderBy('price_minor'))
@@ -51,6 +52,7 @@ class StoreController extends Controller
             // One card per platform for the «الأكثر مبيعاً» row: ten brands on
             // the first screen, never the same artwork twice in a row.
             'popular' => $catalogue()
+                ->with(['category.parent'])
                 ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
                 ->orderBy('price_minor')
                 ->get()
@@ -58,6 +60,7 @@ class StoreController extends Controller
                 ->take(10)
                 ->values(),
             'shelves' => $catalogue()
+                ->with(['category.parent'])
                 ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
                 ->orderBy('price_minor')
                 ->get()

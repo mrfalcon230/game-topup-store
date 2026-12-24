@@ -1562,6 +1562,11 @@ img.tu-art__img {
 .tu-pcard__off {
     background: #b42318 !important;
     color: #fff !important;
+    /* The price pill owns the top-right corner. The discount takes the other
+       one: two pills in the same corner hid the red behind the white. */
+    inset-inline-start: auto;
+    inset-inline-end: 8px;
+    z-index: 2;
 }
 
 /* The product page art is a picture, not the page: 480px at most, so the buy
@@ -1815,4 +1820,54 @@ img.tu-art__img {
         width: auto;
         padding: 18px 18px 22px;
     }
+}
+
+/* The line under a card's title names where the card sits in the catalogue. */
+.tu-pcard__cat {
+    font-size: var(--s-11);
+    color: var(--muted);
+}
+
+/* Six ways into the catalogue. Two columns on a phone, six across on a desktop. */
+.tu-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (min-width: 720px) {
+    .tu-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1100px) {
+    .tu-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.tu-tile {
+    position: relative;
+    display: block;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #F6F7F9;
+    border: 1px solid var(--card-border);
+}
+
+.tu-tile__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.tu-tile__t {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline-start: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0b0f0d;
+    font-size: 12px;
+    font-weight: 700;
 }

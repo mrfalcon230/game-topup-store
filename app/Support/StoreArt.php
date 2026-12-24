@@ -33,7 +33,6 @@ class StoreArt
         'product-card-04-oxblood',
         'product-card-05-plum',
         'product-card-06-teal',
-        'product-card-07-sand',
         'product-card-08-slate',
     ];
 
@@ -64,10 +63,17 @@ class StoreArt
         return '/img/art/hero-01.webp';
     }
 
-    /** The card render for a product, chosen by its id so it never changes. */
-    public static function cardUrl(int $productId): string
+    /**
+     * The card render for a product, chosen by its place in the grid.
+     *
+     * Position, not id: two products whose ids differ by a multiple of the
+     * palette length would otherwise land on the same colour and sit next to
+     * each other, which is exactly the "same card twice" look we are avoiding.
+     */
+    public static function cardUrl(int $productId, ?int $position = null): string
     {
-        $name = self::CARDS[$productId % count(self::CARDS)];
+        $index = $position === null ? $productId : $position;
+        $name = self::CARDS[$index % count(self::CARDS)];
 
         return '/img/art/'.$name.'-transparent.webp';
     }

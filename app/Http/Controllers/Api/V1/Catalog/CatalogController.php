@@ -68,13 +68,20 @@ class CatalogController extends Controller
             ->withCount(['codes as available' => fn ($query) => $query->where('status', ProductCodeStatus::Available)])
             ->orderBy('id')
             ->get()
-            ->map(fn (Product $product) => [
-                'sku' => $product->sku,
-                'product_id' => $product->id,
-                'available' => $product->available,
-                'in_stock' => $product->available > 0,
-                'updated_at' => $product->updated_at?->toIso8601String(),
-            ]);
+            ->map(function (Product $product): array {
+                // Stock comes from our own codes plus whatever the supplier feed
+                // says it can fulfil.
+                $available = (int) $product->available + (int) ($product->supplier_stock ?? 0);
+
+                return [
+                    'sku' => $product->sku,
+                    'product_id' => $product->id,
+                    'available' => $available,
+                    'in_stock' => $available > 0,
+                    'supplier_stock' => $product->supplier_stock,
+                    'updated_at' => $product->updated_at?->toIso8601String(),
+                ];
+            });
 
         return response()->json(['data' => $rows]);
     }

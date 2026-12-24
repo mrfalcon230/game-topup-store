@@ -12,3 +12,7 @@ Schedule::command('orders:release-expired')->everyFiveMinutes()->withoutOverlapp
 // Exchange rates move slowly and the checkout only ever reads the stored copy,
 // so an hourly pull is plenty.
 Schedule::command('currencies:refresh')->hourly()->withoutOverlapping();
+
+// Pull supplier feeds. Each supplier has its own interval, so the command can
+// run often and still respect it.
+Schedule::command('suppliers:sync')->everyFiveMinutes()->withoutOverlapping();

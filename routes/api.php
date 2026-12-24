@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\Admin\AlertController;
 use App\Http\Controllers\Api\V1\Admin\ApiKeyController;
 use App\Http\Controllers\Api\V1\Admin\ReportController;
+use App\Http\Controllers\Api\V1\Admin\SupplierController;
 use App\Http\Controllers\Api\V1\Admin\SupportAdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Catalog\CatalogController;
@@ -97,6 +98,13 @@ Route::prefix('v1')->group(function (): void {
         Route::get('admin/api-keys', [ApiKeyController::class, 'index']);
         Route::post('admin/api-keys', [ApiKeyController::class, 'store']);
         Route::delete('admin/api-keys/{apiKey}', [ApiKeyController::class, 'destroy']);
+
+        Route::get('admin/suppliers', [SupplierController::class, 'index']);
+        Route::post('admin/suppliers', [SupplierController::class, 'store']);
+        Route::put('admin/suppliers/{supplier}', [SupplierController::class, 'update']);
+        Route::put('admin/suppliers/{supplier}/mappings', [SupplierController::class, 'mappings']);
+        Route::post('admin/suppliers/{supplier}/preview', [SupplierController::class, 'preview']);
+        Route::post('admin/suppliers/{supplier}/sync', [SupplierController::class, 'syncNow']);
 
         Route::get('admin/alerts', [AlertController::class, 'index']);
         Route::post('admin/alerts/{alert}/read', [AlertController::class, 'markRead']);

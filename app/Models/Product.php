@@ -30,6 +30,8 @@ class Product extends Model
         'description',
         'image_path',
         'price_minor',
+        'supplier_stock',
+        'manual_override',
         'currency',
         'is_active',
     ];
@@ -80,6 +82,8 @@ class Product extends Model
     {
         return [
             'price_minor' => 'integer',
+            'supplier_stock' => 'integer',
+            'manual_override' => 'boolean',
             'currency' => Currency::class,
             'is_active' => 'boolean',
         ];

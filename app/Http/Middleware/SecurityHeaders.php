@@ -33,7 +33,7 @@ class SecurityHeaders
         if (! $response->headers->has('Content-Security-Policy')) {
             $response->headers->set('Content-Security-Policy', implode('; ', [
                 "default-src 'self'",
-                "img-src 'self' data:",
+                "img-src 'self' data: blob:",
                 "style-src 'self' 'unsafe-inline'",
                 // 'unsafe-eval' is required by the Alpine build in
                 // resources/js/app.js: it compiles x-data expressions with the

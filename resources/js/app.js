@@ -236,4 +236,58 @@ if (document.readyState === 'loading') {
     initConfirmForms();
 }
 
+// The category image field is a styled button, so the browser's own control is
+// hidden and this keeps the chosen file name and preview in step with it.
+function initFilePickers() {
+    document.querySelectorAll('[data-file-input]').forEach(function (input) {
+        var label = input.closest('form')?.querySelector('[data-file-name]') || document.querySelector('[data-file-name]');
+        var preview = document.getElementById('image-preview');
+        var drop = input.closest('[data-drop]');
+
+        function show() {
+            var file = input.files && input.files[0];
+            if (!file) {
+                if (label) label.textContent = 'مفيش صورة مختارة';
+                return;
+            }
+            if (label) label.textContent = file.name;
+            if (preview) {
+                preview.src = URL.createObjectURL(file);
+                preview.classList.remove('hidden');
+            }
+        }
+
+        input.addEventListener('change', show);
+
+        if (drop) {
+            ['dragenter', 'dragover'].forEach(function (type) {
+                drop.addEventListener(type, function (event) {
+                    event.preventDefault();
+                    drop.classList.add('border-brand-500');
+                });
+            });
+            ['dragleave', 'drop'].forEach(function (type) {
+                drop.addEventListener(type, function () {
+                    drop.classList.remove('border-brand-500');
+                });
+            });
+            drop.addEventListener('drop', function (event) {
+                event.preventDefault();
+                var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+                if (!file) return;
+                var bucket = new DataTransfer();
+                bucket.items.add(file);
+                input.files = bucket.files;
+                show();
+            });
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFilePickers);
+} else {
+    initFilePickers();
+}
+
 Alpine.start();

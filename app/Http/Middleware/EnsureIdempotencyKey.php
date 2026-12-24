@@ -55,12 +55,21 @@ class EnsureIdempotencyKey
             );
         }
 
-        $record = IdempotencyKey::create([
-            'user_id' => $userId,
-            'key' => $key,
-            'request_hash' => $hash,
-            'expires_at' => now()->addHours(self::TTL_HOURS),
-        ]);
+        // The reservation row is a write like any other: under a burst of
+        // retries it can lose the race for the write lock, so retry it instead
+        // of returning a 500 to the client.
+        $record = retry(
+            times: 6,
+            callback: fn (): IdempotencyKey => IdempotencyKey::create([
+                'user_id' => $userId,
+                'key' => $key,
+                'request_hash' => $hash,
+                'expires_at' => now()->addHours(self::TTL_HOURS),
+            ]),
+            sleepMilliseconds: fn (int $attempt): int => $attempt * 100,
+            when: fn (\Throwable $e): bool => $e instanceof \Illuminate\Database\QueryException
+                && str_contains($e->getMessage(), 'database is locked'),
+        );
 
         $response = $next($request);
 

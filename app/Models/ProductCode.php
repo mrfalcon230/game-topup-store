@@ -23,6 +23,7 @@ class ProductCode extends Model
         'status',
         'order_item_id',
         'sold_at',
+        'reserved_at',
     ];
 
     protected $hidden = [
@@ -34,6 +35,7 @@ class ProductCode extends Model
         return [
             'status' => ProductCodeStatus::class,
             'sold_at' => 'datetime',
+            'reserved_at' => 'datetime',
         ];
     }
 

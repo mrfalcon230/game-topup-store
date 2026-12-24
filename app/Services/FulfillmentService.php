@@ -25,12 +25,22 @@ class FulfillmentService
 
         DB::transaction(function () use ($order): void {
             foreach ($order->items()->with('product')->get() as $item) {
+                // Codes reserved when the order was created are already this
+                // order's; anything left is claimed now (manual/admin orders).
                 $codes = ProductCode::query()
-                    ->where('product_id', $item->product_id)
-                    ->where('status', ProductCodeStatus::Available)
+                    ->where('order_item_id', $item->id)
+                    ->where('status', ProductCodeStatus::Reserved)
                     ->lockForUpdate()
-                    ->limit($item->quantity)
                     ->get();
+
+                if ($codes->count() < $item->quantity) {
+                    $codes = ProductCode::query()
+                        ->where('product_id', $item->product_id)
+                        ->where('status', ProductCodeStatus::Available)
+                        ->lockForUpdate()
+                        ->limit($item->quantity)
+                        ->get();
+                }
 
                 if ($codes->count() < $item->quantity) {
                     throw InsufficientStockException::forProduct(

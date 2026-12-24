@@ -4,18 +4,22 @@ namespace App\Services;
 
 use App\Enums\Currency;
 use App\Enums\OrderStatus;
+use App\Enums\ProductCodeStatus;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductCode;
 use App\Models\User;
 use App\Support\Money;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Creates and cancels orders. Prices always come from the database, never from
- * the request body, and every line is written inside one transaction.
+ * the request body, and stock is reserved in the same transaction that writes
+ * the order so two shoppers can never be sold the same code.
  */
 class OrderService
 {
@@ -24,51 +28,78 @@ class OrderService
      */
     public function create(User $user, array $lines): Order
     {
-        $products = Product::query()
-            ->active()
-            ->whereIn('id', array_column($lines, 'product_id'))
-            ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
-            ->get()
-            ->keyBy('id');
+        // Under a burst of buyers two transactions can collide on the write
+        // lock. That is a retry, not a failure: the second attempt re-reads
+        // stock and either succeeds or reports it honestly.
+        return retry(
+            times: 6,
+            callback: fn (): Order => $this->createOrder($user, $lines),
+            sleepMilliseconds: fn (int $attempt): int => $attempt * 100,
+            when: fn (\Throwable $e): bool => $e instanceof QueryException
+                && (str_contains($e->getMessage(), 'database is locked')
+                    || str_contains($e->getMessage(), 'database table is locked')),
+        );
+    }
 
-        $currency = null;
-        $subtotal = null;
+    /**
+     * @param  array<int, array{product_id: int, quantity: int}>  $lines
+     */
+    private function createOrder(User $user, array $lines): Order
+    {
+        return DB::transaction(function () use ($user, $lines): Order {
+            $products = Product::query()
+                ->active()
+                ->whereIn('id', array_column($lines, 'product_id'))
+                ->get()
+                ->keyBy('id');
 
-        foreach ($lines as $index => $line) {
-            $product = $products->get($line['product_id']);
+            $currency = null;
+            $subtotal = null;
+            $reserved = [];
 
-            if ($product === null) {
-                throw ValidationException::withMessages([
-                    "items.{$index}.product_id" => 'This product is not available for sale.',
-                ]);
+            foreach ($lines as $index => $line) {
+                $product = $products->get($line['product_id']);
+
+                if ($product === null) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.product_id" => 'This product is not available for sale.',
+                    ]);
+                }
+
+                // Claim the codes for this line under a row lock. If another
+                // request got there first, this one fails instead of overselling.
+                $codes = ProductCode::query()
+                    ->where('product_id', $product->id)
+                    ->where('status', ProductCodeStatus::Available)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->limit($line['quantity'])
+                    ->get();
+
+                if ($codes->count() < $line['quantity']) {
+                    throw InsufficientStockException::forProduct(
+                        $product->name,
+                        $line['quantity'],
+                        $codes->count(),
+                    );
+                }
+
+                if ($currency === null) {
+                    $currency = $product->currency;
+                } elseif ($currency !== $product->currency) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.product_id" => 'All items in an order must use the same currency.',
+                    ]);
+                }
+
+                $lineTotal = Money::of($product->price_minor, $product->currency)->multiply($line['quantity']);
+                $subtotal = $subtotal === null ? $lineTotal : $subtotal->add($lineTotal);
+                $reserved[$product->id] = $codes->pluck('id')->all();
             }
 
-            if ($product->available_codes_count < $line['quantity']) {
-                throw InsufficientStockException::forProduct(
-                    $product->name,
-                    $line['quantity'],
-                    $product->available_codes_count,
-                );
-            }
+            /** @var Currency $currency */
+            $subtotal ??= Money::of(0, $currency ?? Currency::EGP);
 
-            // An order is settled in a single currency; mixing currencies in
-            // one order is a bug in the client, not something to convert.
-            if ($currency === null) {
-                $currency = $product->currency;
-            } elseif ($currency !== $product->currency) {
-                throw ValidationException::withMessages([
-                    "items.{$index}.product_id" => 'All items in an order must use the same currency.',
-                ]);
-            }
-
-            $lineTotal = Money::of($product->price_minor, $product->currency)->multiply($line['quantity']);
-            $subtotal = $subtotal === null ? $lineTotal : $subtotal->add($lineTotal);
-        }
-
-        /** @var Currency $currency */
-        $subtotal ??= Money::of(0, $currency ?? Currency::EGP);
-
-        return DB::transaction(function () use ($user, $lines, $products, $subtotal): Order {
             $order = Order::create([
                 'user_id' => $user->id,
                 'status' => OrderStatus::Pending,
@@ -81,13 +112,21 @@ class OrderService
                 $product = $products->get($line['product_id']);
                 $lineTotal = Money::of($product->price_minor, $product->currency)->multiply($line['quantity']);
 
-                $order->items()->create([
+                $item = $order->items()->create([
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'unit_price_minor' => $product->price_minor,
                     'quantity' => $line['quantity'],
                     'line_total_minor' => $lineTotal->minor,
                 ]);
+
+                ProductCode::query()
+                    ->whereIn('id', $reserved[$product->id])
+                    ->update([
+                        'status' => ProductCodeStatus::Reserved,
+                        'order_item_id' => $item->id,
+                        'reserved_at' => now(),
+                    ]);
             }
 
             return $order->load('items', 'payment');
@@ -100,10 +139,22 @@ class OrderService
             throw InvalidOrderTransitionException::between($order->status, OrderStatus::Cancelled);
         }
 
-        $order->update([
-            'status' => OrderStatus::Cancelled,
-            'cancelled_at' => now(),
-        ]);
+        DB::transaction(function () use ($order): void {
+            // Give the held codes back so the next shopper can buy them.
+            ProductCode::query()
+                ->whereIn('order_item_id', $order->items()->pluck('id'))
+                ->where('status', ProductCodeStatus::Reserved)
+                ->update([
+                    'status' => ProductCodeStatus::Available,
+                    'order_item_id' => null,
+                    'reserved_at' => null,
+                ]);
+
+            $order->update([
+                'status' => OrderStatus::Cancelled,
+                'cancelled_at' => now(),
+            ]);
+        });
 
         return $order->refresh()->load('items', 'payment');
     }

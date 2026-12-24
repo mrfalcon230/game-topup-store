@@ -24,6 +24,7 @@ class Order extends Model
     protected $fillable = [
         'reference',
         'user_id',
+        'contact_phone',
         'status',
         'currency',
         'exchange_rate',
@@ -58,11 +59,36 @@ class Order extends Model
         static::creating(function (self $order): void {
             $order->reference ??= 'ORD-'.Str::upper(Str::random(10));
         });
+
+        // The tracking timeline writes itself: whenever the status moves, the
+        // move is stamped with its time, wherever it was made from.
+        static::created(function (self $order): void {
+            $order->statusEvents()->create([
+                'status' => $order->status,
+                'happened_at' => $order->created_at ?? now(),
+            ]);
+        });
+
+        static::updated(function (self $order): void {
+            if (! $order->wasChanged('status')) {
+                return;
+            }
+
+            $order->statusEvents()->create([
+                'status' => $order->status,
+                'happened_at' => now(),
+            ]);
+        });
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function statusEvents(): HasMany
+    {
+        return $this->hasMany(OrderStatusEvent::class)->orderBy('happened_at');
     }
 
     public function items(): HasMany

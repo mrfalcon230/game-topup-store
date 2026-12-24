@@ -29,6 +29,8 @@ class CurrencyController extends Controller
             'rate' => ['required', 'numeric', 'gt:0'],
             'enabled' => ['nullable', 'boolean'],
             'is_base' => ['nullable', 'boolean'],
+            'margin_type' => ['nullable', 'in:none,percent,fixed'],
+            'margin_value' => ['nullable', 'numeric', 'min:0', 'max:100000'],
         ]);
 
         DB::transaction(function () use ($currency, $validated, $request): void {
@@ -51,8 +53,14 @@ class CurrencyController extends Controller
             $row->forceFill([
                 'rate' => $validated['rate'],
                 'enabled' => $request->boolean('enabled'),
+                'margin_type' => $validated['margin_type'] ?? CurrencyRate::MARGIN_NONE,
+                'margin_value' => $validated['margin_value'] ?? 0,
             ])->save();
         });
+
+        // The storefront reads a cached rate table; the new margin has to land
+        // on the next page load, not in five minutes.
+        app(CurrencyService::class)->forgetRates();
 
         return back()->with('status', 'اتحفظت إعدادات '.$currency->value.'.');
     }

@@ -34,6 +34,8 @@ class OversellUnderLoadTest extends TestCase
 
     private int $buyers = 50;
 
+    private int $waveSize = 0;
+
     private string $databasePath = '';
 
     private string $databaseName = '';
@@ -47,6 +49,10 @@ class OversellUnderLoadTest extends TestCase
         }
 
         $this->buyers = (int) (getenv('OVERSELL_BUYERS') ?: 50);
+
+        // Big crowds are pushed in waves: forking five hundred processes at
+        // once is a way to kill the machine, not a way to test the database.
+        $this->waveSize = (int) (getenv('OVERSELL_WAVE_SIZE') ?: $this->buyers);
 
         $driver = getenv('OVERSELL_CONNECTION') ?: 'sqlite';
 
@@ -131,7 +137,16 @@ class OversellUnderLoadTest extends TestCase
 
         $buyers = User::factory()->count($this->buyers)->create();
 
-        $results = $this->runBuyers($buyers->all(), $product);
+        $results = ['sold' => 0, 'sold_out' => 0, 'errors' => 0, 'first_error' => ''];
+
+        foreach (array_chunk($buyers->all(), $this->waveSize) as $wave) {
+            $waveResult = $this->runBuyers($wave, $product);
+
+            $results['sold'] += $waveResult['sold'];
+            $results['sold_out'] += $waveResult['sold_out'];
+            $results['errors'] += $waveResult['errors'];
+            $results['first_error'] = $results['first_error'] === '' ? $waveResult['first_error'] : $results['first_error'];
+        }
 
         $this->assertSame(1, $results['sold'], 'Exactly one buyer may win the last code.');
         $this->assertSame($this->buyers - 1, $results['sold_out'], 'Every other buyer must be told it sold out.');

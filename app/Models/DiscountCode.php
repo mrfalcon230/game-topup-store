@@ -19,9 +19,17 @@ class DiscountCode extends Model
 
     public const TYPE_FIXED = 'fixed';
 
+    public const SCOPE_ALL = 'all';
+
+    public const SCOPE_CATEGORY = 'category';
+
+    public const SCOPE_PRODUCT = 'product';
+
     protected $fillable = [
         'code',
         'type',
+        'scope',
+        'scope_id',
         'value',
         'currency',
         'starts_at',
@@ -38,6 +46,7 @@ class DiscountCode extends Model
     {
         return [
             'value' => 'integer',
+            'scope_id' => 'integer',
             'currency' => Currency::class,
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',

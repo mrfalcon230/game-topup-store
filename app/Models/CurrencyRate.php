@@ -14,9 +14,17 @@ class CurrencyRate extends Model
 {
     use LogsActivity;
 
+    public const MARGIN_NONE = 'none';
+
+    public const MARGIN_PERCENT = 'percent';
+
+    public const MARGIN_FIXED = 'fixed';
+
     protected $fillable = [
         'code',
         'rate',
+        'margin_type',
+        'margin_value',
         'enabled',
         'is_base',
         'rates_updated_at',
@@ -27,6 +35,7 @@ class CurrencyRate extends Model
         return [
             'code' => Currency::class,
             'rate' => 'decimal:8',
+            'margin_value' => 'decimal:6',
             'enabled' => 'boolean',
             'is_base' => 'boolean',
             'rates_updated_at' => 'datetime',

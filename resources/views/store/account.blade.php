@@ -19,6 +19,25 @@
                 <div class="flex justify-between"><dt class="text-ink-500">عدد الأوردرات</dt><dd>{{ $orders->total() }}</dd></div>
                 <div class="flex justify-between"><dt class="text-ink-500">نوع الحساب</dt><dd>{{ $user->isAdmin() ? 'إدارة' : 'عميل' }}</dd></div>
             </dl>
+
+            <div class="mt-5 rounded-xl bg-ink-50 p-4">
+                <p class="text-xs text-ink-500">رصيد المحفظة</p>
+                <p class="mt-1 text-xl font-bold"><x-price :minor="$balance->minor" :currency="$balance->currency" :convert="false" /></p>
+                <a href="{{ route('account.wallet') }}" class="btn-ghost mt-3 w-full text-xs">كل حركة الرصيد</a>
+            </div>
+
+            @if ($transactions->isNotEmpty())
+                <ul class="mt-4 space-y-2 border-t border-ink-100 pt-4 text-xs">
+                    @foreach ($transactions as $transaction)
+                        <li class="flex items-center justify-between gap-2">
+                            <span class="text-ink-500">{{ $transaction->created_at->format('m-d') }}</span>
+                            <span class="{{ $transaction->amount_minor < 0 ? 'text-rose-600' : 'text-emerald-600' }} font-medium">
+                                {{ $transaction->amount_minor < 0 ? '−' : '+' }}<x-price :minor="abs($transaction->amount_minor)" :currency="$transaction->currency" :convert="false" />
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
             @if ($user->isAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="btn-ghost mt-4 w-full">لوحة التحكم</a>
             @endif

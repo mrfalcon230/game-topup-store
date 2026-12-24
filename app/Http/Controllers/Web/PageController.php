@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -77,7 +78,7 @@ class PageController extends Controller
         // The owner can add one section of their own to the terms and privacy
         // pages from the admin panel. The rest of the policy stays in code so a
         // mistyped save cannot empty a page a buyer is entitled to read.
-        $extra = \App\Models\Setting::get($page.'_note', '');
+        $extra = Setting::get($page.'_note', '');
         if ($extra !== '' && $extra !== null) {
             $page_['sections'][] = ['إضافة من المتجر', $extra];
         }

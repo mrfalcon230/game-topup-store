@@ -56,7 +56,6 @@ class CatalogSeeder extends Seeder
                 ]),
             ]);
 
-
         foreach ($rows as [$platform, $amount, $tier]) {
             $price = $amount * 100;
             $sku = Str::upper(Str::slug($platform, '')).'-EG-'.$amount.'-'.$tier;
@@ -64,7 +63,6 @@ class CatalogSeeder extends Seeder
             // product id in App\Support\StoreArt. Nothing is drawn or written
             // per product at seed time, so a price change never needs an image.
             $path = null;
-
 
             $product = Product::create([
                 'category_id' => $categories[$platform]->id,

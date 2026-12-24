@@ -18,13 +18,13 @@
             <h1 class="text-2xl font-bold">تتبع الطلب</h1>
             <p class="mt-1 text-sm text-ink-500">رقم الطلب <span class="font-mono font-medium text-ink-900">{{ $order->reference }}</span></p>
         </div>
-        <span class="badge
-            @class([
+        <span @class([
+                'badge',
                 'bg-amber-50 text-amber-700' => $order->status->value === 'pending',
-                'bg-blue-50 text-blue-700' => $order->status->value === 'paid',
-                'bg-emerald-50 text-emerald-700' => $order->status->value === 'fulfilled',
+                'bg-emerald-50 text-emerald-700' => $order->status->value === 'paid',
+                'bg-emerald-100 text-emerald-800' => $order->status->value === 'fulfilled',
                 'bg-ink-100 text-ink-500' => in_array($order->status->value, ['cancelled', 'refunded']),
-            ])">{{ $order->status->value === 'fulfilled' ? 'اتسلّم' : ($order->status->value === 'paid' ? 'مدفوع' : ($order->status->value === 'pending' ? 'بانتظار الدفع' : $order->status->value)) }}</span>
+            ])>{{ $order->status->value === 'fulfilled' ? 'اتسلّم' : ($order->status->value === 'paid' ? 'مدفوع' : ($order->status->value === 'pending' ? 'بانتظار الدفع' : $order->status->value)) }}</span>
     </div>
 
     <section class="card mt-5 p-6">

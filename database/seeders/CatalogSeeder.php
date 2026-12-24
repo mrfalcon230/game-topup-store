@@ -7,7 +7,6 @@ use App\Enums\ProductCodeStatus;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductCode;
-use App\Support\ProductCard;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -20,11 +19,25 @@ class CatalogSeeder extends Seeder
 {
     public const TOTAL = 262;
 
+    /** @var list<string> the brands we hold official artwork for, in store order */
+    public const PLATFORMS = [
+        'PlayStation',
+        'Xbox',
+        'Steam',
+        'Google Play',
+        'Apple',
+        'Nintendo',
+        'Roblox',
+        'Spotify',
+        'Netflix',
+        'Valorant',
+    ];
+
     private const AMOUNTS = [25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3500, 4000, 4500, 5000, 5500, 6000];
 
     public function run(): void
     {
-        $platforms = ProductCard::platforms();
+        $platforms = self::PLATFORMS;
 
         $rows = [];
         foreach ($platforms as $index => $platform) {

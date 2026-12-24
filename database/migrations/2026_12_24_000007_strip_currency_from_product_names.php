@@ -57,7 +57,5 @@ return new class extends Migration
      * Not reversible on purpose: the suffix was decoration, and the amount it
      * repeated is still stored in price_minor.
      */
-    public function down(): void
-    {
-    }
+    public function down(): void {}
 };

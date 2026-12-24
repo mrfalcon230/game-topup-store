@@ -9,6 +9,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0A0C12">
     <title>@yield('title', 'بطاقات ألعاب واشتراكات') — توب أب</title>
+
+    @hasSection('meta_description')
+        <meta name="description" content="@yield('meta_description')">
+    @endif
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:site_name" content="توب أب">
+    <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', 'بطاقات ألعاب واشتراكات')).' — توب أب')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    @hasSection('meta_description')
+        <meta property="og:description" content="@yield('meta_description')">
+    @endif
+    @if (trim($__env->yieldContent('og_image')) !== '')
+        <meta property="og:image" content="@yield('og_image')">
+    @endif
+    <meta name="twitter:card" content="summary_large_image">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- The saved theme is applied before the first paint by a file the CSP
          allows (script-src 'self'), not by an inline script it would block. --}}

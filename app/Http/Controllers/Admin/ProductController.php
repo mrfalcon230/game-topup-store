@@ -97,6 +97,8 @@ class ProductController extends Controller
             'platform' => ['required', 'string', 'max:60'],
             'region' => ['nullable', 'string', 'size:2'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
             'price' => ['required', 'numeric', 'min:1'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
@@ -111,6 +113,10 @@ class ProductController extends Controller
             'platform' => $data['platform'],
             'region' => $data['region'] ?? 'EG',
             'description' => $data['description'] ?? null,
+            // What Google and a shared link show; empty falls back to the name
+            // and the description on the page itself.
+            'meta_title' => filled($data['meta_title'] ?? null) ? $data['meta_title'] : null,
+            'meta_description' => filled($data['meta_description'] ?? null) ? $data['meta_description'] : null,
             'price_minor' => (int) round($data['price'] * 100),
             // Null when the seller leaves it empty: no discount, no badge.
             'compare_at_price_minor' => filled($data['compare_at_price'] ?? null)

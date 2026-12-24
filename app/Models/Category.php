@@ -16,6 +16,8 @@ class Category extends Model
     use HasFactory;
 
     protected $fillable = [
+        'meta_title',
+        'meta_description',
         'name',
         'slug',
         'position',

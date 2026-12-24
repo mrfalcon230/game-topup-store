@@ -1,94 +1,111 @@
 # Payment gateways
 
-One contract, one driver per provider. The checkout never talks to a provider
-directly: it asks `PaymentGatewayManager` which gateways are configured, opens a
-`CheckoutSession`, and every incoming webhook is verified by that gateway's own
-driver before `PaymentService::settle()` sees it.
+One contract (`App\Payments\PaymentGateway`), one driver per provider, and a
+manager that only offers gateways whose credentials exist. The checkout never
+talks to a provider directly; every incoming webhook is verified by that
+provider's own driver before `PaymentService::settle()` sees it.
 
-```
-app/Payments/
-  PaymentGateway.php          the contract: key, label, isConfigured, createCheckout, parseWebhook, refund
-  PaymentGatewayManager.php   resolves a key to a driver, lists only configured gateways
-  FakeGateway.php             local/test gateway with the same HMAC rule
-  PaymobGateway.php           implemented from Paymob's published docs
-  KashierGateway.php          implemented from Kashier's published docs
-  TapGateway.php              skeleton, refuses to run until its webhook signature is confirmed
-  FawryGateway.php            skeleton, refuses to run until its signature composition is confirmed
-```
+30 gateways are registered in `config/payments.php`. Six have real drivers;
+the rest are `UnverifiedGateway` placeholders that **refuse to run** and carry
+the reason in their config entry.
 
-A gateway is only offered at checkout when its credentials exist, so a fresh
-clone runs on `fakegateway` and nothing pretends to be live.
+## The two questions that decide what is usable today
 
-## Status, honestly
+Column A: what the provider requires legally.
+Column B: can an Egyptian individual **without a commercial registry** open it?
 
-| Gateway | Methods | Driver status | What was actually verified |
+Legend: ✅ yes · ❌ no · ⚠️ conditional or unverified · `doc` = taken from the
+provider's public documentation at build time · `unverified` = not confirmed.
+
+### Egypt
+
+| Gateway | Driver | A — legal requirements | B — opens without a commercial registry? |
 | --- | --- | --- | --- |
-| **Paymob** | cards, wallets, InstaPay (through Accept) | **Implemented** | Flow (auth token, order, payment key, iframe) and the **HMAC-SHA512 webhook** over Paymob's documented key order. Unit-tested against a hand-built expected string. **Not executed against the sandbox: no credentials.** |
-| **Kashier** | cards, wallets | **Implemented** | Order hash matches Kashier's **published test vector** (`606a8a...4bec`) and webhook verification over sorted `signatureKeys` is tested both ways. **No sandbox run: no credentials.** |
-| **Fawry** | reference number, wallets, cards | **Skeleton, inert** | Fawry's developer portal did not respond at build time, and its charge signature is composed from merchant-specific fields. The driver refuses to run until the composition is confirmed against the merchant's own Fawry document. |
-| **Tap** | cards, Apple Pay, mada (Gulf) | **Skeleton, inert** | Charge endpoint (`POST /v2/charges`) is documented and noted; the webhook `hashstring` field order is not verified, so webhook parsing is deliberately not implemented. |
-| **Paygeta** | Vodafone Cash, InstaPay, Orange Cash, cards | **Not implemented** | paygeta.com advertises APIs but publishes no public documentation. Needs merchant onboarding first. |
-| **InstaPay / Vodafone Cash** | wallets | Reachable **through** Paymob/Fawry/Kashier/Paygeta | Neither is a standalone merchant API; they are payment methods inside an acquirer's flow. |
-| **Stripe** | cards | Not implemented | Stripe does not onboard Egypt-based businesses; it fits a Gulf entity (UAE). Confirm current availability before integrating. |
-| **PayPal** | wallet | Not implemented | Not a fit for an Egyptian merchant account receiving payments; confirm before relying on it. |
+| Paymob | **implemented** `doc` | Commercial registry, tax card, owner national ID, bank account, KYC | ⚠️ some wallet-only products onboard individuals; card acceptance needs the registry `unverified` |
+| Fawry | skeleton (inert) | Signed merchant agreement, commercial registry, tax card, bank account | ❌ |
+| Kashier | **implemented** `doc` | Commercial registry, tax card, bank account, KYC | ⚠️ `unverified` |
+| Paygeta | not implemented | Merchant account + KYC | ⚠️ `unverified` — no public API docs at all |
+| Geidea | not implemented | Commercial registry, bank account | ❌ |
+| Accept (Bank of Alexandria) | not implemented | Bank merchant account, registry, tax card | ❌ |
+| Network International | not implemented | Enterprise merchant account | ❌ |
+| PayTabs Egypt | not implemented | Registry, bank account, KYC | ❌ |
+| Amazon Payment Services | not implemented | Registry, bank account, Amazon approval | ❌ |
+| valU / Sympl (BNPL) | not implemented | Contract-based BNPL agreement | ❌ |
+| InstaPay | not implemented | Not a merchant API — a rail used *inside* Paymob/Fawry/Kashier/Paygeta | — |
 
-## What each provider asks of the merchant
+### Gulf
 
-These are onboarding requirements, not code requirements. They are the reason a
-"working gateway" is a business step, not a coding step.
+| Gateway | Driver | A — legal requirements | B — opens for an Egyptian individual? |
+| --- | --- | --- | --- |
+| Tap | skeleton (inert) | Gulf entity (CR), bank account, KYC | ❌ needs a Gulf company |
+| Moyasar | not implemented | Saudi CR | ❌ |
+| HyperPay | not implemented | Gulf CR | ❌ |
+| Telr | not implemented | UAE CR | ❌ |
+| MyFatoorah | not implemented | Kuwaiti CR | ❌ |
+| PayTabs (Gulf) | not implemented | Gulf CR | ❌ |
 
-| Provider | Typical requirements to accept real money |
-| --- | --- |
-| Paymob | Egyptian commercial registry + tax card, national ID of the owner, a bank account in the business name, KYC review |
-| Kashier | Commercial registry + tax card, bank account, KYC review |
-| Fawry | Signed merchant agreement, commercial registry, tax card, bank account |
-| Tap | Gulf entity (CR), bank account, KYC; different onboarding per country |
-| Paygeta | Merchant account + KYC; API credentials issued after onboarding |
+### Global
 
-Fees are contractual and per merchant; none of the providers publish a rate that
-could be verified here, so this document does not quote percentages.
+| Gateway | Driver | A — legal requirements | B — opens for an Egyptian individual? |
+| --- | --- | --- | --- |
+| Stripe | **implemented** `doc` | A business in a Stripe-supported country | ❌ Egypt is not supported; ✅ via a UAE entity |
+| PayPal | not implemented | PayPal business account | ❌ receiving into an Egyptian account is restricted |
+| Adyen | not implemented | Enterprise contract | ❌ |
+| Checkout.com | not implemented | Enterprise contract | ❌ Egypt not covered |
+| Braintree | not implemented | Supported-country entity | ❌ |
+| Paddle (merchant of record) | not implemented | Individual sellers accepted, tax details required | ⚠️ **yes for individuals** — Paddle is the merchant of record; payouts need a bank/Payoneer `unverified` |
+| Lemon Squeezy (merchant of record) | not implemented | Individual sellers accepted | ⚠️ **yes for individuals** `unverified` |
+| Gumroad | not implemented | Individual sellers | ⚠️ yes, but it is a marketplace, not a payment API for a custom storefront |
 
-## Configuration
+### Crypto
 
-```dotenv
-PAYMENT_PROVIDER=fakegateway      # what the storefront uses
+| Gateway | Driver | A — legal requirements | B — opens for an Egyptian individual? |
+| --- | --- | --- | --- |
+| Binance Pay | **implemented** `doc` | Binance account + KYC | ⚠️ **yes in many jurisdictions**, subject to Binance's country rules `unverified` |
+| Coinbase Commerce | **implemented** `doc` | Coinbase account | ⚠️ **yes** for individuals `unverified` |
+| NOWPayments | **implemented** `doc` | Email + payout wallet, non-custodial | ✅ **yes** — no KYC for merchants, by design |
+| BTCPay Server | **implemented** `doc` | Self-hosted server + wallet | ✅ **yes** — no third party, no KYC |
+| Cryptomus | not implemented | Account + KYC | ⚠️ `unverified` |
 
-PAYMOB_API_KEY=
-PAYMOB_INTEGRATION_ID=
-PAYMOB_IFRAME_ID=
-PAYMOB_HMAC_SECRET=
+**The short answer for right now:** with no commercial registry, the realistic
+routes are the crypto rails (NOWPayments and BTCPay need no KYC at all) and the
+merchant-of-record platforms (Paddle, Lemon Squeezy), which sell on your behalf
+and pay you out. Card acquiring in Egypt requires the registry.
 
-KASHIER_MID=
-KASHIER_API_KEY=
-KASHIER_MODE=test
+## What each driver actually verifies
 
-TAP_SECRET_KEY=
-TAP_WEBHOOK_VERIFIED=false
+| Driver | Checkout | Webhook verification | Tested |
+| --- | --- | --- | --- |
+| `fakegateway` | local redirect | HMAC-SHA256 over the raw body (`X-Signature`) | ✅ |
+| `paymob` | auth token → order → payment key → iframe | HMAC-SHA512 over Paymob's documented key order | ✅ unit test builds the expected string independently |
+| `kashier` | hosted page with an order hash | HMAC-SHA256 over sorted `signatureKeys`, `x-kashier-signature` | ✅ matches Kashier's published test vector `606a8a…4bec` |
+| `stripe` | Checkout Session | `Stripe-Signature: t=…,v1=…`, HMAC-SHA256 of `{t}.{body}`, 5-minute tolerance | ✅ including stale-timestamp rejection |
+| `nowpayments` | invoice | HMAC-SHA512 over the payload with sorted keys, `x-nowpayments-sig` | ✅ |
+| `coinbase` | charge | HMAC-SHA256 of the raw body, `X-CC-Webhook-Signature` | ✅ |
+| `btcpay` | invoice | `BTCPay-Sig: sha256=…` over the raw body | ✅ |
+| `binancepay` | order | HMAC-SHA512 of `timestamp\nnonce\nbody\n` | ✅ |
+| `tap`, `fawry` | — | **refuse to run** until their signature scheme is confirmed | — |
 
-FAWRY_MERCHANT_CODE=
-FAWRY_SECURITY_KEY=
-FAWRY_SIGNATURE_VERIFIED=false
-```
+None of the real drivers has been run against a provider sandbox: that needs
+merchant credentials. The signature maths is verified; the integration is not.
 
-## How a payment settles
+## Settlement rules (identical for every gateway)
 
-1. Checkout creates the order (codes reserved) and `PaymentService::startCheckout`
-   opens a payment row for the configured gateway.
-2. The gateway redirects the shopper back; the **webhook** is the only thing that
-   marks an order paid.
-3. `POST /api/v1/webhooks/payments/{provider}` resolves the driver, which
-   verifies the signature and returns a normalised `PaymentEvent`.
-4. `PaymentService::settle()` is idempotent on the gateway's event id, settles
+1. Checkout creates the order and **reserves its codes**.
+2. The webhook is the only thing that marks an order paid.
+3. `PaymentService::settle()` is idempotent on the gateway's event id, settles
    the existing payment row (never a second one), marks the order paid and
-   dispatches `FulfillOrder`.
-5. Duplicate webhooks are no-ops; a failed payment leaves the order pending; an
-   abandoned checkout is cancelled by `orders:release-expired` after 30 minutes.
+   queues `FulfillOrder`.
+4. A duplicate webhook is a no-op; a failed payment leaves the order pending;
+   an abandoned checkout is cancelled by `orders:release-expired` after 30
+   minutes and its codes go back to stock.
 
-## Turning a gateway on
+## Adding a gateway
 
-1. Get merchant credentials from the provider.
-2. Put them in `.env` (never in the repository).
-3. Point the provider's webhook URL at `/api/v1/webhooks/payments/{provider}`.
-4. Run one sandbox transaction and confirm the payment row, the order status and
-   the delivered codes — that is the test that proves the integration, not the
-   driver existing.
+1. Implement `PaymentGateway` (five methods).
+2. Register it in `config/payments.php` with its credentials from `.env`.
+3. Point the provider's webhook at `/api/v1/webhooks/payments/{key}`.
+4. Write a test that signs a payload with the provider's documented scheme and
+   asserts both the accepted and the rejected case.
+5. Run one sandbox transaction end to end and confirm the payment row, the order
+   status and the delivered codes.

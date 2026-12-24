@@ -23,6 +23,7 @@ class Order extends Model
         'user_id',
         'status',
         'currency',
+        'exchange_rate',
         'subtotal_minor',
         'total_minor',
         'paid_at',
@@ -35,6 +36,7 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
             'currency' => Currency::class,
+            'exchange_rate' => 'decimal:8',
             'subtotal_minor' => 'integer',
             'total_minor' => 'integer',
             'paid_at' => 'datetime',

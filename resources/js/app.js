@@ -1,6 +1,31 @@
 import Alpine from 'alpinejs';
 
 /**
+ * The currency the visitor picked, handed over by the server so the cart in the
+ * browser converts with the same rate and rounding the server uses at checkout.
+ */
+const currency = (typeof window !== 'undefined' && window.TOPUP?.currency) || {
+    code: 'EGP',
+    symbol: 'ج.م',
+    decimals: 2,
+    baseCode: 'EGP',
+    baseDecimals: 2,
+    rate: 1,
+};
+
+Alpine.store('money', {
+    ...currency,
+
+    fromBase(minor) {
+        return Math.round((minor / 10 ** this.baseDecimals) * this.rate * 10 ** this.decimals);
+    },
+
+    format(minor) {
+        return (this.fromBase(minor) / 10 ** this.decimals).toFixed(this.decimals);
+    },
+});
+
+/**
  * The cart lives in localStorage so a visitor can browse without an account,
  * and it is posted to the API on checkout.
  */

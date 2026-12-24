@@ -8,3 +8,7 @@ Schedule::command('queue:work --stop-when-empty')->everyMinute()->withoutOverlap
 
 // Unpaid orders must not sit on stock forever.
 Schedule::command('orders:release-expired')->everyFiveMinutes()->withoutOverlapping();
+
+// Exchange rates move slowly and the checkout only ever reads the stored copy,
+// so an hourly pull is plenty.
+Schedule::command('currencies:refresh')->hourly()->withoutOverlapping();

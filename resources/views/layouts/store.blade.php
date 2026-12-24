@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'توب أب') — متجر الشحن الرقمي</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script>window.TOPUP = @json(['currency' => app(\App\Services\CurrencyService::class)->jsConfig()]);</script>
 </head>
 <body class="min-h-screen" x-data>
     <header class="sticky top-0 z-30 border-b border-ink-100 bg-white/90 backdrop-blur">
@@ -23,6 +24,26 @@
             </nav>
 
             <div class="ms-auto flex items-center gap-2">
+                @php($currencyRows = app(\App\Services\CurrencyService::class)->enabledRates())
+                @if (count($currencyRows) > 1)
+                    <form method="POST" action="{{ route('currency.update') }}" class="hidden sm:block">
+                        @csrf
+                        <label class="sr-only" for="currency-switch">العملة</label>
+                        <select
+                            id="currency-switch"
+                            name="code"
+                            onchange="this.form.submit()"
+                            class="rounded-xl border border-ink-100 bg-white px-2.5 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-500"
+                        >
+                            @foreach ($currencyRows as $currencyRow)
+                                <option value="{{ $currencyRow->code->value }}" @selected($currencyRow->code === app(\App\Services\CurrencyService::class)->current())>
+                                    {{ $currencyRow->code->value }} · {{ $currencyRow->code->symbol() }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
+
                 <a href="{{ route('cart.index') }}" class="btn-ghost relative">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.35 17h8.3a2 2 0 0 0 1.95-1.57L21 8H6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
                     السلة

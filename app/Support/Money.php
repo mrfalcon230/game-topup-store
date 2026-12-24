@@ -56,7 +56,7 @@ final readonly class Money
 
     public function format(): string
     {
-        return number_format($this->minor / (10 ** $this->currency->exponent()), 2, '.', '').' '.$this->currency->value;
+        return number_format($this->minor / (10 ** $this->currency->exponent()), $this->currency->exponent(), '.', '').' '.$this->currency->value;
     }
 
     private function assertSameCurrency(self $other): void

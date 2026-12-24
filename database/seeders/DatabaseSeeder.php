@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(CurrencySeeder::class);
+
         $admin = User::factory()->admin()->create([
             'name' => 'Catalog Admin',
             'email' => 'admin@topup.test',

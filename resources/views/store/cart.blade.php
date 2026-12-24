@@ -39,7 +39,7 @@
                                     <button class="px-3 py-1.5 text-ink-500" @click="$store.cart.setQuantity(item.id, item.quantity + 1)">+</button>
                                 </div>
                             </td>
-                            <td class="px-3 py-4 text-center font-medium"><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="(item.price_minor * item.quantity / 100).toFixed(2)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500">ج.م</bdi></span></td>
+                            <td class="px-3 py-4 text-center font-medium"><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="$store.money.format(item.price_minor * item.quantity)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500" x-text="$store.money.symbol">ج.م</bdi></span></td>
                             <td class="px-5 py-4 text-end">
                                 <button class="text-xs text-rose-600 hover:underline" @click="$store.cart.remove(item.id)">حذف</button>
                             </td>
@@ -56,7 +56,7 @@
                 <div class="flex justify-between"><dt class="text-ink-500">الشحن</dt><dd>رقمي — فوري</dd></div>
                 <div class="mt-3 flex justify-between border-t border-ink-100 pt-3 text-base font-bold">
                     <dt>الإجمالي</dt>
-                    <dd><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="($store.cart.total / 100).toFixed(2)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500">ج.م</bdi></span></dd>
+                    <dd><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="$store.money.format($store.cart.total)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500" x-text="$store.money.symbol">ج.م</bdi></span></dd>
                 </div>
             </dl>
             <a href="{{ route('checkout.show') }}" class="btn-primary mt-5 w-full" :class="$store.cart.count === 0 && 'pointer-events-none opacity-50'">إتمام الشراء</a>

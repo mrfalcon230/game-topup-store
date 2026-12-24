@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Currency;
+use App\Models\CurrencyRate;
+use App\Support\Money;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Throwable;
+
+/**
+ * Turns every amount in the store into the currency the customer picked.
+ *
+ * Rates are stored once, as units of a currency per 1 unit of the base
+ * currency, and are refreshed from a public FX feed on a schedule. Checkout
+ * never calls the feed: it reads the stored rate, so a slow provider can never
+ * block a sale.
+ */
+class CurrencyService
+{
+    public const SESSION_KEY = 'currency';
+
+    private const CACHE_KEY = 'currency-rates';
+
+    public function base(): Currency
+    {
+        $code = Cache::remember(self::CACHE_KEY, 300, function (): ?string {
+            $row = CurrencyRate::query()->where('is_base', true)->first();
+
+            return $row?->code->value;
+        });
+
+        return $code ? Currency::from($code) : Currency::EGP;
+    }
+
+    /**
+     * The currency the visitor is shopping in: their pick if it is still on
+     * sale, otherwise the store base.
+     */
+    public function current(): Currency
+    {
+        $code = session(self::SESSION_KEY);
+
+        if (is_string($code)) {
+            try {
+                $picked = Currency::from($code);
+            } catch (Throwable) {
+                return $this->base();
+            }
+
+            if ($this->isEnabled($picked)) {
+                return $picked;
+            }
+        }
+
+        return $this->base();
+    }
+
+    public function setCurrent(Currency $currency): void
+    {
+        session([self::SESSION_KEY => $currency->value]);
+    }
+
+    public function rate(Currency $currency): float
+    {
+        if ($currency === $this->base()) {
+            return 1.0;
+        }
+
+        /** @var array<string, float> $rates */
+        $rates = Cache::remember(self::CACHE_KEY.'.map', 300, function (): array {
+            return CurrencyRate::query()->pluck('rate', 'code')
+                ->mapWithKeys(fn ($rate, $code) => [(string) $code => (float) $rate])
+                ->all();
+        });
+
+        return (float) ($rates[$currency->value] ?? 1.0);
+    }
+
+    public function isEnabled(Currency $currency): bool
+    {
+        return CurrencyRate::query()
+            ->where('code', $currency->value)
+            ->where('enabled', true)
+            ->exists();
+    }
+
+    /**
+     * @return array<int, CurrencyRate>
+     */
+    public function enabledRates(): array
+    {
+        return CurrencyRate::query()
+            ->where('enabled', true)
+            ->orderByDesc('is_base')
+            ->orderBy('code')
+            ->get()
+            ->all();
+    }
+
+    /**
+     * Convert an amount into another currency, rounding once at the end in the
+     * target currency's own minor unit.
+     */
+    public function convert(Money $amount, ?Currency $target = null): Money
+    {
+        $target ??= $this->current();
+
+        if ($amount->currency === $target) {
+            return $amount;
+        }
+
+        $inBase = $amount->minor / (10 ** $amount->currency->exponent()) / $this->rate($amount->currency);
+        $minor = (int) round($inBase * $this->rate($target) * (10 ** $target->exponent()));
+
+        return Money::of($minor, $target);
+    }
+
+    /**
+     * Pull fresh rates from the FX feed. Returns how many currencies moved.
+     *
+     * @return array{ok: bool, message: string, updated: int}
+     */
+    public function refresh(): array
+    {
+        $base = $this->base();
+
+        try {
+            $response = Http::timeout(10)->get('https://open.er-api.com/v6/latest/'.$base->value);
+        } catch (Throwable $e) {
+            return ['ok' => false, 'message' => 'مقدرناش نوصّل لخدمة أسعار الصرف: '.$e->getMessage(), 'updated' => 0];
+        }
+
+        $rates = $response->json('rates');
+
+        if (! $response->successful() || ! is_array($rates)) {
+            return ['ok' => false, 'message' => 'خدمة أسعار الصرف رجّعت رد غير مفهوم.', 'updated' => 0];
+        }
+
+        $updated = 0;
+
+        foreach (CurrencyRate::query()->get() as $row) {
+            $code = $row->code->value;
+
+            if ($row->is_base || ! isset($rates[$code])) {
+                continue;
+            }
+
+            $rate = (string) $rates[$code];
+
+            if ((string) $row->rate !== $rate) {
+                $updated++;
+            }
+
+            $row->forceFill(['rate' => $rate, 'rates_updated_at' => now()])->save();
+        }
+
+        Cache::forget(self::CACHE_KEY.'.map');
+
+        return ['ok' => true, 'message' => 'اتحدّثت أسعار '.count($rates).' عملة من المصدر.', 'updated' => $updated];
+    }
+
+    /**
+     * A JS-safe snapshot so the cart in the browser converts exactly the way
+     * the server does.
+     *
+     * @return array<string, mixed>
+     */
+    public function jsConfig(): array
+    {
+        $current = $this->current();
+        $base = $this->base();
+
+        return [
+            'code' => $current->value,
+            'symbol' => $current->symbol(),
+            'decimals' => $current->exponent(),
+            'baseCode' => $base->value,
+            'baseDecimals' => $base->exponent(),
+            'rate' => $this->rate($current),
+        ];
+    }
+}

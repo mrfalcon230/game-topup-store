@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [Web\StoreController::class, 'index'])->name('store.index');
 Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
 Route::get('/cart', [Web\CartController::class, 'index'])->name('cart.index');
+Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [Web\AuthController::class, 'showLogin'])->name('login');
@@ -65,6 +66,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('social', [Admin\SocialController::class, 'index'])->name('social.index');
     Route::put('social/{provider}', [Admin\SocialController::class, 'update'])->name('social.update');
     Route::post('social/{provider}/test', [Admin\SocialController::class, 'test'])->name('social.test');
+
+    Route::get('currencies', [Admin\CurrencyController::class, 'index'])->name('currencies.index');
+    Route::put('currencies/{code}', [Admin\CurrencyController::class, 'update'])->name('currencies.update');
+    Route::post('currencies/refresh', [Admin\CurrencyController::class, 'refresh'])->name('currencies.refresh');
 
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');

@@ -35,7 +35,7 @@
                         <tr class="border-t border-ink-100">
                             <td class="px-5 py-3"><a href="{{ route('admin.orders.show', $order) }}" class="font-mono text-xs hover:text-brand-600">{{ $order->reference }}</a></td>
                             <td class="px-3 py-3">@include('partials.status', ['status' => $order->status->value])</td>
-                            <td class="px-3 py-3"><x-price :minor="$order->total_minor" /></td>
+                            <td class="px-3 py-3"><x-price :minor="$order->total_minor" :currency="$order->currency" :convert="false" /></td>
                             <td class="px-5 py-3 text-xs text-ink-500">{{ $order->created_at->format('m-d H:i') }}</td>
                         </tr>
                     @endforeach

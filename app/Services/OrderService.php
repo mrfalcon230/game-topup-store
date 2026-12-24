@@ -23,6 +23,8 @@ use Illuminate\Validation\ValidationException;
  */
 class OrderService
 {
+    public function __construct(private readonly CurrencyService $currencies) {}
+
     /**
      * @param  array<int, array{product_id: int, quantity: int}>  $lines
      */
@@ -92,7 +94,8 @@ class OrderService
                     ]);
                 }
 
-                $lineTotal = Money::of($product->price_minor, $product->currency)->multiply($line['quantity']);
+                $unit = $this->currencies->convert(Money::of($product->price_minor, $product->currency));
+                $lineTotal = $unit->multiply($line['quantity']);
                 $subtotal = $subtotal === null ? $lineTotal : $subtotal->add($lineTotal);
                 $reserved[$product->id] = $codes->pluck('id')->all();
             }
@@ -104,18 +107,21 @@ class OrderService
                 'user_id' => $user->id,
                 'status' => OrderStatus::Pending,
                 'currency' => $subtotal->currency,
+                // Snapshot: the rate the shopper saw stays with the order.
+                'exchange_rate' => $this->currencies->rate($subtotal->currency),
                 'subtotal_minor' => $subtotal->minor,
                 'total_minor' => $subtotal->minor,
             ]);
 
             foreach ($lines as $line) {
                 $product = $products->get($line['product_id']);
-                $lineTotal = Money::of($product->price_minor, $product->currency)->multiply($line['quantity']);
+                $unit = $this->currencies->convert(Money::of($product->price_minor, $product->currency));
+                $lineTotal = $unit->multiply($line['quantity']);
 
                 $item = $order->items()->create([
                     'product_id' => $product->id,
                     'product_name' => $product->name,
-                    'unit_price_minor' => $product->price_minor,
+                    'unit_price_minor' => $unit->minor,
                     'quantity' => $line['quantity'],
                     'line_total_minor' => $lineTotal->minor,
                 ]);

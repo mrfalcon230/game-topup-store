@@ -77,13 +77,13 @@
                             <p class="font-medium">{{ $item->product_name }}</p>
                             <p class="text-xs text-ink-500">الكمية: {{ $item->quantity }}</p>
                         </div>
-                        <span class="font-medium"><x-price :minor="$item->line_total_minor" /></span>
+                        <span class="font-medium"><x-price :minor="$item->line_total_minor" :currency="$order->currency" :convert="false" /></span>
                     </li>
                 @endforeach
             </ul>
             <div class="mt-4 flex justify-between border-t border-ink-100 pt-4 text-base font-bold">
                 <span>الإجمالي</span>
-                <span><x-price :minor="$order->total_minor" /></span>
+                <span><x-price :minor="$order->total_minor" :currency="$order->currency" :convert="false" /></span>
             </div>
             @if ($order->payment)
                 <p class="mt-4 rounded-xl bg-ink-50 p-3 text-xs text-ink-500">

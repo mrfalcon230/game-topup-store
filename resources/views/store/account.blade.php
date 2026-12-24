@@ -33,7 +33,7 @@
                         <p class="mt-1 text-xs text-ink-500">{{ $order->items->sum('quantity') }} منتج · {{ $order->created_at->format('Y-m-d H:i') }}</p>
                     </div>
                     <div class="flex items-center gap-4">
-                        <span class="text-sm font-medium"><x-price :minor="$order->total_minor" /></span>
+                        <span class="text-sm font-medium"><x-price :minor="$order->total_minor" :currency="$order->currency" :convert="false" /></span>
                         @include('partials.status', ['status' => $order->status->value])
                     </div>
                 </a>

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Currency;
+use App\Http\Resources\OrderResource;
 use App\Models\CurrencyRate;
 use App\Models\Order;
 use App\Models\Product;
@@ -111,6 +112,22 @@ class CurrencyTest extends TestCase
         $this->assertEquals(0.0062, (float) $order->exchange_rate);
         $this->assertSame(1240, $order->total_minor);
         $this->assertSame(620, $order->items()->sole()->unit_price_minor);
+    }
+
+    #[Test]
+    public function the_api_reports_the_rate_that_was_charged(): void
+    {
+        $order = Order::factory()->create([
+            'currency' => Currency::KWD,
+            'exchange_rate' => 0.0062,
+            'subtotal_minor' => 620,
+            'total_minor' => 620,
+        ]);
+
+        $json = (new OrderResource($order))->resolve();
+
+        $this->assertSame('KWD', $json['currency']);
+        $this->assertEquals(0.0062, $json['exchange_rate']);
     }
 
     #[Test]

@@ -16,6 +16,8 @@ class OrderResource extends JsonResource
             'reference' => $this->reference,
             'status' => $this->status->value,
             'currency' => $this->currency->value,
+            // The rate the customer saw at checkout, kept for accounting.
+            'exchange_rate' => (float) $this->exchange_rate,
             'subtotal_minor' => $this->subtotal_minor,
             'total_minor' => $this->total_minor,
             'items' => OrderItemResource::collection($this->whenLoaded('items')),

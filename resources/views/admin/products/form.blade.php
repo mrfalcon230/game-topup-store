@@ -53,6 +53,12 @@
         <div class="mt-4">
             <label class="label" for="description">الوصف</label>
             <textarea class="input" id="description" name="description" rows="3">{{ old('description', $product->description) }}</textarea>
+
+            <label class="label" for="meta_title">عنوان في جوجل (اختياري)</label>
+            <input class="input" id="meta_title" name="meta_title" maxlength="255" value="{{ old('meta_title', $product->meta_title) }}" placeholder="لو سايبه فاضي، اسم المنتج هو اللي هيظهر">
+
+            <label class="label" for="meta_description">وصف في جوجل (اختياري)</label>
+            <textarea class="input" id="meta_description" name="meta_description" rows="2" maxlength="500">{{ old('meta_description', $product->meta_description) }}</textarea>
         </div>
 
         <div class="mt-4">

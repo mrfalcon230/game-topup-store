@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\DiscountCode;
 use App\Models\DiscountRedemption;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
@@ -120,7 +121,7 @@ class DiscountService
         // Which category each product in the cart belongs to, read once for the
         // whole cart instead of per line.
         $categories = $code->scope === DiscountCode::SCOPE_CATEGORY
-            ? \App\Models\Product::query()
+            ? Product::query()
                 ->whereIn('id', array_column($lines, 'product_id'))
                 ->pluck('category_id', 'id')
                 ->all()

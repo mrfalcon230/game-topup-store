@@ -10,6 +10,7 @@ use App\Models\Review;
 use App\Models\User;
 use App\Services\ReviewService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -90,7 +91,7 @@ class ReviewsTest extends TestCase
         $service = app(ReviewService::class);
         $service->submit($buyer, $product, 5, null);
 
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
 
         $service->submit($buyer, $product, 3, 'تاني');
     }

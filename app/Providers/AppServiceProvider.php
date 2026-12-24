@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
 use App\Models\PaymentGatewaySetting;
 use App\Models\Product;
 use App\Payments\PaymentGatewayManager;
@@ -87,7 +88,7 @@ class AppServiceProvider extends ServiceProvider
                 // The menu the visitor sees comes from the category tree, so a
                 // category added or hidden in the admin panel shows up (or
                 // disappears) here without a deploy.
-                $menu = \App\Models\Category::navigation();
+                $menu = Category::navigation();
             } catch (\Throwable) {
                 $platforms = collect();
                 $menu = collect();

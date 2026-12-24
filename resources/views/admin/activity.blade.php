@@ -1,0 +1,106 @@
+@extends('layouts.admin')
+
+@section('title', 'سجل العمليات')
+@section('heading', 'سجل العمليات')
+@section('subheading', 'كل تعديل: مين عمله، على إيه، والقيمة قبل وبعد')
+
+@section('content')
+    <div class="space-y-4">
+        <section class="card px-5 py-4">
+            <form method="GET" action="{{ route('admin.activity.index') }}" class="grid gap-3 md:grid-cols-5">
+                <label class="text-xs text-ink-500">المستخدم
+                    <select name="user_id" class="input mt-1 w-full">
+                        <option value="">الكل</option>
+                        @foreach ($users as $user)
+                            <option value="{{ $user->id }}" @selected(($filters['user_id'] ?? null) == $user->id)>{{ $user->name }} — {{ $user->email }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="text-xs text-ink-500">النوع
+                    <select name="subject_type" class="input mt-1 w-full">
+                        <option value="">الكل</option>
+                        @foreach ($types as $type => $label)
+                            <option value="{{ $type }}" @selected(($filters['subject_type'] ?? null) === $type)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="text-xs text-ink-500">العملية
+                    <select name="action" class="input mt-1 w-full">
+                        <option value="">الكل</option>
+                        <option value="created" @selected(($filters['action'] ?? null) === 'created')>إنشاء</option>
+                        <option value="updated" @selected(($filters['action'] ?? null) === 'updated')>تعديل</option>
+                        <option value="deleted" @selected(($filters['action'] ?? null) === 'deleted')>حذف</option>
+                    </select>
+                </label>
+                <label class="text-xs text-ink-500">من تاريخ
+                    <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="input mt-1 w-full">
+                </label>
+                <label class="text-xs text-ink-500">إلى تاريخ
+                    <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="input mt-1 w-full">
+                </label>
+                <div class="md:col-span-5">
+                    <button class="btn-primary">اعرض</button>
+                    <a href="{{ route('admin.activity.index') }}" class="btn-ghost">مسح الفلاتر</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="card overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-ink-50 text-xs text-ink-500">
+                    <tr>
+                        <th class="px-4 py-3 text-start font-medium">الوقت</th>
+                        <th class="px-4 py-3 text-start font-medium">مين</th>
+                        <th class="px-4 py-3 text-start font-medium">إيه</th>
+                        <th class="px-4 py-3 text-start font-medium">العملية</th>
+                        <th class="px-4 py-3 text-start font-medium">قبل → بعد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($logs as $log)
+                        <tr class="border-t border-ink-100 align-top">
+                            <td class="px-4 py-3 text-xs text-ink-500">{{ $log->created_at->format('Y-m-d H:i') }}</td>
+                            <td class="px-4 py-3 text-xs">
+                                {{ $log->user?->name ?? 'النظام' }}
+                                <span class="block text-ink-500">{{ $log->user?->email }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-xs">
+                                {{ class_basename($log->subject_type) }}
+                                @if ($log->subject_label)
+                                    <span class="block text-ink-500">{{ $log->subject_label }}</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-xs">
+                                @switch($log->action)
+                                    @case('created') <span class="badge bg-emerald-50 text-emerald-700">إنشاء</span> @break
+                                    @case('updated') <span class="badge bg-amber-50 text-amber-700">تعديل</span> @break
+                                    @default <span class="badge bg-rose-50 text-rose-700">حذف</span>
+                                @endswitch
+                            </td>
+                            <td class="px-4 py-3 text-xs">
+                                @php
+                                    $before = $log->changes['before'] ?? [];
+                                    $after = $log->changes['after'] ?? [];
+                                @endphp
+                                @forelse ($after as $field => $newValue)
+                                    <div class="flex flex-wrap items-center gap-1">
+                                        <span class="font-mono text-ink-500">{{ $field }}</span>
+                                        <span class="text-rose-600 line-through">{{ is_scalar($before[$field] ?? null) ? $before[$field] : '—' }}</span>
+                                        <span>→</span>
+                                        <span class="text-emerald-700">{{ is_scalar($newValue) ? $newValue : json_encode($newValue, JSON_UNESCAPED_UNICODE) }}</span>
+                                    </div>
+                                @empty
+                                    <span class="text-ink-500">—</span>
+                                @endforelse
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-xs text-ink-500">مفيش عمليات مطابقة.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </section>
+
+        <div>{{ $logs->links() }}</div>
+    </div>
+@endsection

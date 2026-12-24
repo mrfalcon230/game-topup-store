@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Currency;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Events\OrderPaid;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
@@ -12,9 +13,11 @@ use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Services\PaymentService;
 use App\Services\WalletService;
+use App\Support\Money;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -64,19 +67,19 @@ class DoubleChargeGuardTest extends TestCase
     public function a_second_charge_on_the_same_order_is_refused_by_the_service(): void
     {
         $user = User::factory()->create();
-        app(WalletService::class)->deposit($user, \App\Support\Money::of(100000, Currency::EGP));
+        app(WalletService::class)->deposit($user, Money::of(100000, Currency::EGP));
 
         $order = Order::factory()->create(['user_id' => $user->id, 'total_minor' => 10000]);
 
-        $charged = app(WalletService::class)->charge($user, $order, \App\Support\Money::of(10000, Currency::EGP));
+        $charged = app(WalletService::class)->charge($user, $order, Money::of(10000, Currency::EGP));
 
         $this->assertSame(10000, $charged->minor);
         $this->assertSame(90000, Wallet::query()->where('user_id', $user->id)->value('balance_minor'));
 
         try {
-            app(WalletService::class)->charge($user, $order, \App\Support\Money::of(10000, Currency::EGP));
+            app(WalletService::class)->charge($user, $order, Money::of(10000, Currency::EGP));
             $this->fail('The same order was charged twice.');
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->assertStringContainsString('اتخصم', $exception->errors()['wallet'][0]);
         }
 
@@ -88,7 +91,7 @@ class DoubleChargeGuardTest extends TestCase
     #[Test]
     public function settling_one_order_twice_leaves_one_payment_and_one_event(): void
     {
-        Event::fake([\App\Events\OrderPaid::class]);
+        Event::fake([OrderPaid::class]);
 
         $order = Order::factory()->create([
             'status' => OrderStatus::Pending,
@@ -111,7 +114,7 @@ class DoubleChargeGuardTest extends TestCase
 
         $this->assertSame(1, Payment::query()->where('order_id', $order->id)->count());
         $this->assertSame(1, Payment::query()->where('order_id', $order->id)->where('status', PaymentStatus::Succeeded)->count());
-        Event::assertDispatchedTimes(\App\Events\OrderPaid::class, 1);
+        Event::assertDispatchedTimes(OrderPaid::class, 1);
     }
 
     #[Test]

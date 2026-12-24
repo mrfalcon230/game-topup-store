@@ -2,9 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Currency;
+use App\Models\Category;
 use App\Models\DiscountCode;
+use App\Models\Product;
 use App\Models\User;
+use App\Services\DiscountService;
+use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -87,11 +93,11 @@ class CouponAdminTest extends TestCase
     #[Test]
     public function a_category_coupon_only_discounts_that_category(): void
     {
-        $category = \App\Models\Category::query()->create(['name' => 'بطاقات بلايستيشن', 'slug' => 'ps']);
-        $other = \App\Models\Category::query()->create(['name' => 'بطاقات ستيم', 'slug' => 'steam']);
+        $category = Category::query()->create(['name' => 'بطاقات بلايستيشن', 'slug' => 'ps']);
+        $other = Category::query()->create(['name' => 'بطاقات ستيم', 'slug' => 'steam']);
 
-        $inCategory = \App\Models\Product::factory()->create(['price_minor' => 10000, 'category_id' => $category->id]);
-        $outside = \App\Models\Product::factory()->create(['price_minor' => 20000, 'category_id' => $other->id]);
+        $inCategory = Product::factory()->create(['price_minor' => 10000, 'category_id' => $category->id]);
+        $outside = Product::factory()->create(['price_minor' => 20000, 'category_id' => $other->id]);
 
         $coupon = DiscountCode::query()->create([
             'code' => 'PS20',
@@ -105,11 +111,11 @@ class CouponAdminTest extends TestCase
         ]);
 
         $user = User::factory()->create();
-        $subtotal = \App\Support\Money::of(30000, \App\Enums\Currency::EGP);
+        $subtotal = Money::of(30000, Currency::EGP);
 
-        $result = app(\App\Services\DiscountService::class)->resolve($coupon->code, $user, $subtotal, [
-            ['product_id' => $inCategory->id, 'line_total' => \App\Support\Money::of(10000, \App\Enums\Currency::EGP)],
-            ['product_id' => $outside->id, 'line_total' => \App\Support\Money::of(20000, \App\Enums\Currency::EGP)],
+        $result = app(DiscountService::class)->resolve($coupon->code, $user, $subtotal, [
+            ['product_id' => $inCategory->id, 'line_total' => Money::of(10000, Currency::EGP)],
+            ['product_id' => $outside->id, 'line_total' => Money::of(20000, Currency::EGP)],
         ]);
 
         // 20% of the 100 EGP line only, not of the whole 300 EGP cart.
@@ -130,15 +136,15 @@ class CouponAdminTest extends TestCase
             'is_active' => true,
         ]);
 
-        $product = \App\Models\Product::factory()->create(['price_minor' => 10000]);
+        $product = Product::factory()->create(['price_minor' => 10000]);
 
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
 
-        app(\App\Services\DiscountService::class)->resolve(
+        app(DiscountService::class)->resolve(
             $coupon->code,
             User::factory()->create(),
-            \App\Support\Money::of(10000, \App\Enums\Currency::EGP),
-            [['product_id' => $product->id, 'line_total' => \App\Support\Money::of(10000, \App\Enums\Currency::EGP)]],
+            Money::of(10000, Currency::EGP),
+            [['product_id' => $product->id, 'line_total' => Money::of(10000, Currency::EGP)]],
         );
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Web;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,10 @@ Route::middleware(['track.visit', 'catalog.cache'])->group(function (): void {
     Route::get('/', [Web\StoreController::class, 'index'])->name('store.index');
     Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
 });
+// What a search engine asks for: the crawlable pages and the rules.
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
 Route::get('/cart', [Web\CartController::class, 'index'])->name('cart.index');
 
 // The pages a buyer is entitled to read before paying, plus who we are.
@@ -120,6 +125,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('currencies', [Admin\CurrencyController::class, 'index'])->name('currencies.index');
     Route::put('currencies/{code}', [Admin\CurrencyController::class, 'update'])->name('currencies.update');
     Route::post('currencies/refresh', [Admin\CurrencyController::class, 'refresh'])->name('currencies.refresh');
+
+    Route::get('activity', [Admin\ActivityLogController::class, 'index'])->name('activity.index');
 
     Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
     Route::post('reviews/{review}/approve', [Admin\ReviewController::class, 'approve'])->name('reviews.approve');

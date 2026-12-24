@@ -1,8 +1,51 @@
 @extends('layouts.store')
 
-@section('title', $product->name)
+@section('title', $product->meta_title ?: $product->name)
+@section('og_title', $product->meta_title ?: $product->name)
+@section('meta_description', $product->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 155))
+@section('og_image', $product->og_image_path
+    ? asset('storage/'.$product->og_image_path)
+    : ($product->image_path ? asset('storage/'.$product->image_path) : ''))
+@section('og_type', 'product')
 
 @section('content')
+    @php
+        $structuredData = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->meta_title ?: $product->name,
+            'sku' => $product->sku,
+            'description' => $product->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 300),
+            'image' => $product->og_image_path
+                ? asset('storage/'.$product->og_image_path)
+                : ($product->image_path ? asset('storage/'.$product->image_path) : null),
+            'brand' => ['@type' => 'Brand', 'name' => $product->platform],
+            'offers' => [
+                '@type' => 'Offer',
+                'price' => number_format($product->price_minor / (10 ** $product->currency->exponent()), $product->currency->exponent(), '.', ''),
+                'priceCurrency' => $product->currency->value,
+                'availability' => $product->available_codes_count > 0
+                    ? 'https://schema.org/InStock'
+                    : 'https://schema.org/OutOfStock',
+                'url' => route('store.show', $product),
+            ],
+        ]);
+
+        if ($ratingCount > 0) {
+            $structuredData['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => number_format($ratingAverage, 1, '.', ''),
+                'reviewCount' => $ratingCount,
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ];
+        }
+    @endphp
+
+    {{-- Structured data for Google: the product, its price, its stock and its
+         rating. The nonce is what lets it past the CSP. --}}
+    <script type="application/ld+json" nonce="{{ request()->attributes->get('csp_nonce') }}">{!! json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+
     <a href="{{ route('store.index') }}" class="text-sm text-ink-500 hover:text-brand-600">→ رجوع للمنتجات</a>
 
     <div class="mt-4 grid gap-6 lg:grid-cols-[1.2fr_1fr]">

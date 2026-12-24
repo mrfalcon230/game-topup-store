@@ -26,6 +26,7 @@
                         ['admin.orders.index', 'الأوردرات', 'M6 3h12v18l-6-4-6 4z'],
                         ['admin.messages.index', 'رسايل العملاء', 'M4 5h16v14H4zM4 7l8 6 8-6'],
                         ['admin.payments.index', 'بوابات الدفع', 'M2 7h20v10H2zM2 11h20M6 15h2'],
+                        ['admin.activity.index', 'سجل العمليات', 'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
                         ['admin.reviews.index', 'التقييمات', 'M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 9.1 9z'],
                         ['admin.coupons.index', 'الكوبونات', 'M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM9 6v12'],
                         ['admin.wallets.index', 'المحافظ', 'M3 7h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h10l2 3M16 13h2'],

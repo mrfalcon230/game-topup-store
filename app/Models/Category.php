@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\LogsActivity;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class Category extends Model
@@ -15,7 +17,11 @@ class Category extends Model
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
+    use LogsActivity;
+
     protected $fillable = [
+        'meta_title',
+        'meta_description',
         'name',
         'slug',
         'position',
@@ -66,9 +72,9 @@ class Category extends Model
      * The navigation tree: visible roots in their order, each with its visible
      * children. One query, so a page can build its whole menu from this.
      *
-     * @return \Illuminate\Support\Collection<int, self>
+     * @return Collection<int, self>
      */
-    public static function navigation(): \Illuminate\Support\Collection
+    public static function navigation(): Collection
     {
         $all = self::query()
             ->visible()

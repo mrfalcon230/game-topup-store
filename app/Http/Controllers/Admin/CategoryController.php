@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -145,11 +146,11 @@ class CategoryController extends Controller
             return null;
         }
 
-        $slug = \Illuminate\Support\Str::slug($name) ?: 'category';
+        $slug = Str::slug($name) ?: 'category';
 
         return $request->file('image')->storeAs(
             'categories',
-            $slug.'-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(8)).'.'.$request->file('image')->extension(),
+            $slug.'-'.Str::lower(Str::random(8)).'.'.$request->file('image')->extension(),
             'public',
         );
     }

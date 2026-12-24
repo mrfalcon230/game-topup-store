@@ -86,7 +86,10 @@ class StorefrontConfigTest extends TestCase
 
             // A <script> without src is inline, and the CSP blocks it. So is an
             // onclick/onchange attribute, which needs 'unsafe-inline' too.
-            $inlineScript = preg_match('/<script(?![^>]*\ssrc=)[^>]*>/i', $contents) === 1;
+            // Structured data is the exception: <script type="application/ld+json">
+            // is JSON the browser never executes, and it carries the nonce the
+            // CSP asks for.
+            $inlineScript = preg_match('/<script(?![^>]*\ssrc=)(?![^>]*application\/ld\+json)[^>]*>/i', $contents) === 1;
             $inlineHandler = preg_match('/\s(on[a-z]+)=/i', $contents) === 1;
 
             if ($inlineScript || $inlineHandler) {

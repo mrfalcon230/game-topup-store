@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Payments\PaymentGatewayManager;
 use App\Services\PaymentService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,14 @@ class PaymentWebhookController extends Controller
         abort_unless($gateways->has($provider), 404, 'Unknown payment gateway.');
 
         $event = $gateways->driver($provider)->parseWebhook($request);
-        $payment = $payments->settle($event);
+
+        try {
+            $payment = $payments->settle($event);
+        } catch (ModelNotFoundException) {
+            // The event is signed but names an order we do not have. Say so in
+            // one sentence, without naming a model class to the caller.
+            return response()->json(['message' => 'الطلب غير موجود.'], 404);
+        }
 
         return response()->json([
             'received' => true,

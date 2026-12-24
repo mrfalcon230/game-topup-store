@@ -15,13 +15,26 @@ Route::middleware(['track.visit', 'catalog.cache'])->group(function (): void {
     Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
 });
 Route::get('/cart', [Web\CartController::class, 'index'])->name('cart.index');
+
+// The pages a buyer is entitled to read before paying, plus who we are.
+Route::get('/about', [Web\PageController::class, 'show'])->defaults('page', 'about')->name('pages.about');
+Route::get('/contact', [Web\ContactController::class, 'create'])->name('pages.contact');
+Route::post('/contact', [Web\ContactController::class, 'store'])
+    ->middleware('throttle:contact')
+    ->name('pages.contact.store');
+Route::get('/refund-policy', [Web\PageController::class, 'show'])->defaults('page', 'refunds')->name('pages.refunds');
+Route::get('/terms', [Web\PageController::class, 'show'])->defaults('page', 'terms')->name('pages.terms');
+Route::get('/privacy', [Web\PageController::class, 'show'])->defaults('page', 'privacy')->name('pages.privacy');
+Route::get('/faq', [Web\PageController::class, 'show'])->defaults('page', 'faq')->name('pages.faq');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [Web\AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [Web\AuthController::class, 'login'])->name('login.store');
     Route::get('/register', [Web\AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [Web\AuthController::class, 'register'])->name('register.store');
+    Route::post('/register', [Web\AuthController::class, 'register'])
+        ->middleware('throttle:register')
+        ->name('register.store');
 });
 
 Route::post('/logout', [Web\AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -64,10 +77,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('products/{product}/edit', [Admin\ProductController::class, 'edit'])->name('products.edit');
     Route::put('products/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
 
+    // The category tree. Two levels, an order, and a delete that refuses while
+    // anything still hangs off the node.
+    Route::get('categories', [Admin\CategoryController::class, 'index'])->name('categories.index');
+    Route::post('categories', [Admin\CategoryController::class, 'store'])->name('categories.store');
+    Route::post('categories/reorder', [Admin\CategoryController::class, 'reorder'])->name('categories.reorder');
+    Route::put('categories/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('categories/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+
     Route::get('codes', [Admin\CodeController::class, 'index'])->name('codes.index');
     Route::post('codes', [Admin\CodeController::class, 'store'])->name('codes.store');
     Route::get('codes/export', [Admin\CodeController::class, 'export'])->name('codes.export');
     Route::post('codes/import', [Admin\CodeController::class, 'import'])->name('codes.import');
+
+    // What visitors write on the contact form.
+    Route::get('messages', [Admin\ContactMessageController::class, 'index'])->name('messages.index');
+    Route::patch('messages/{message}', [Admin\ContactMessageController::class, 'update'])->name('messages.update');
+    Route::delete('messages/{message}', [Admin\ContactMessageController::class, 'destroy'])->name('messages.destroy');
 
     Route::get('users', [Admin\UserController::class, 'index'])->name('users.index');
     Route::patch('users/{user}/role', [Admin\UserController::class, 'updateRole'])->name('users.role');

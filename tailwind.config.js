@@ -20,12 +20,13 @@ export default {
                     700: '#333b47',
                     900: '#141a22',
                 },
+                // One accent across the site: the deep green the storefront uses.
                 brand: {
-                    50: '#eef4ff',
-                    100: '#dbe7ff',
-                    500: '#3b6fe0',
-                    600: '#2f5cc4',
-                    700: '#264aa0',
+                    50: '#EEF6F1',
+                    100: '#DCEFE4',
+                    500: '#14532D',
+                    600: '#0F3D22',
+                    700: '#0B2E19',
                 },
             },
         },

@@ -28,10 +28,6 @@
             <p class="mt-4 text-center text-xs text-ink-500">
                 مش عندك حساب؟ <a href="{{ route('register') }}" class="text-brand-600 hover:underline">سجّل</a>
             </p>
-            <div class="mt-5 rounded-xl bg-ink-50 p-3 text-xs text-ink-500">
-                للتجربة: <span class="font-mono">customer@topup.test</span> / <span class="font-mono">password</span><br>
-                آدمن: <span class="font-mono">admin@topup.test</span> / <span class="font-mono">password</span>
-            </div>
         </div>
     </div>
 @endsection

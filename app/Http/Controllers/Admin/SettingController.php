@@ -26,7 +26,7 @@ class SettingController extends Controller
     {
         $validated = $request->validate([
             'store_name' => ['required', 'string', 'max:80'],
-            'support_email' => ['required', 'email', 'max:120'],
+            'support_email' => ['nullable', 'email', 'max:120'],
             'low_stock_threshold' => ['required', 'integer', 'min:1', 'max:50'],
             'delivery_note' => ['nullable', 'string', 'max:200'],
         ]);

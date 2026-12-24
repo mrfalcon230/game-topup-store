@@ -74,7 +74,7 @@ class PaymentWebhookTest extends TestCase
     public function a_redelivered_event_does_not_settle_the_order_twice(): void
     {
         Queue::fake();
-        $order = Order::factory()->create();
+        $order = Order::factory()->create(['total_minor' => 25000]);
         $payload = $this->payload($order);
 
         $this->sendWebhook($payload)->assertStatus(202);

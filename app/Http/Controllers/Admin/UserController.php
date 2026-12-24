@@ -34,6 +34,13 @@ class UserController extends Controller
             return back()->withErrors(['role' => 'مش ممكن تغيّر صلاحيتك أنت.']);
         }
 
+        // The panel must always keep one admin who can open it.
+        if ($user->role === UserRole::Admin
+            && $validated['role'] === UserRole::Customer->value
+            && User::query()->where('role', UserRole::Admin)->count() <= 1) {
+            return back()->withErrors(['role' => 'ده آخر أدمن في المتجر، مينفعش يتحوّل لعميل.']);
+        }
+
         $user->update(['role' => $validated['role']]);
 
         return back()->with('status', 'تم تحديث صلاحية '.$user->name.'.');

@@ -6,10 +6,12 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Events\OrderPaid;
 use App\Exceptions\InvalidOrderTransitionException;
+use App\Exceptions\PaymentAmountMismatchException;
 use App\Jobs\FulfillOrder;
 use App\Models\AdminAlert;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentAmountMismatch;
 use App\Payments\PaymentEvent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -45,11 +47,18 @@ class PaymentService
      */
     public function markPaid(Order $order): Payment
     {
-        if (! $order->status->canTransitionTo(OrderStatus::Paid)) {
-            throw InvalidOrderTransitionException::between($order->status, OrderStatus::Paid);
-        }
-
         $payment = DB::transaction(function () use ($order): Payment {
+            // Lock the order row first: ten concurrent callbacks must produce
+            // one payment row and one event, not ten. The status is read again
+            // after the lock, because the copy on the model may be stale.
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if (! $locked->status->canTransitionTo(OrderStatus::Paid)) {
+                throw InvalidOrderTransitionException::between($locked->status, OrderStatus::Paid);
+            }
+
+            $order->setRawAttributes($locked->getAttributes(), true);
+
             $payment = $order->payment()->firstOrCreate(
                 ['order_id' => $order->id],
                 [
@@ -84,8 +93,22 @@ class PaymentService
         $payload = $event->raw;
         $order = Order::query()->where('reference', $event->orderReference)->firstOrFail();
 
+        // The signature proves who sent the event, not that the buyer paid the
+        // right sum. Compare against the order before anything is written: a
+        // gateway that says one piaster for a five-hundred-pound order must
+        // leave the order pending and deliver nothing.
+        // Only a succeeded event can move money, so only it is held to the
+        // total; a failed one is recorded as failed and delivers nothing.
+        if ($event->succeeded()) {
+            $this->assertAmountMatches($order, $event);
+        }
+
         /** @var array{0: Payment, 1: bool} $result */
         $result = DB::transaction(function () use ($provider, $payload, $order, $event): array {
+            // One lock per order: a gateway that redelivers in parallel must
+            // not open a second payment row or announce a second payment.
+            $order = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
             // A redelivered event: it already settled this order once.
             $alreadyProcessed = Payment::query()
                 ->where('provider_event_id', $event->eventId)
@@ -108,7 +131,7 @@ class PaymentService
                 'provider' => $provider,
                 'provider_reference' => $event->paymentReference ?? $payment->provider_reference,
                 'provider_event_id' => $event->eventId,
-                'amount_minor' => $event->amountMinor ?: $order->total_minor,
+                'amount_minor' => (int) ($event->amountMinor ?? 0),
                 'currency' => $order->currency,
                 'payload' => $payload,
             ])->save();
@@ -144,5 +167,44 @@ class PaymentService
         }
 
         return $payment;
+    }
+
+    /**
+     * Refuses any event whose amount is not exactly the order's total.
+     *
+     * No tolerance at all: a missing amount, zero, a negative, a decimal that
+     * does not land on a whole piaster, one piaster short or one over are all
+     * the same answer. The attempt is recorded and the order is left untouched
+     * so the seller can see someone trying it.
+     */
+    private function assertAmountMatches(Order $order, PaymentEvent $event): void
+    {
+        $expected = (int) $order->total_minor;
+        $received = $event->amountMinor;
+
+        if ($received !== null && $received > 0 && $received === $expected) {
+            return;
+        }
+
+        PaymentAmountMismatch::create([
+            'order_id' => $order->id,
+            'order_reference' => $order->reference,
+            'gateway' => $event->gateway,
+            'event_id' => $event->eventId !== '' ? $event->eventId : null,
+            'expected_minor' => $expected,
+            'received_minor' => $received,
+            'currency' => $order->currency?->value,
+            'ip' => request()->ip(),
+            'payload' => $event->raw,
+        ]);
+
+        app(AlertService::class)->raise(
+            AdminAlert::TYPE_PAYMENT_FAILED,
+            'دفعة بمبلغ مختلف: '.$order->reference,
+            'البوابة '.$event->gateway.' قالت '.(string) ($received ?? 'بدون مبلغ').' قرش والمطلوب '.$expected.' قرش. الأوردر لسه منتظر.',
+            ['order_id' => $order->id, 'expected_minor' => $expected, 'received_minor' => $received],
+        );
+
+        throw new PaymentAmountMismatchException($expected, (int) ($received ?? 0));
     }
 }

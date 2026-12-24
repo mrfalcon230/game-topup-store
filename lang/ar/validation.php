@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'required' => 'الحقل «:attribute» مطلوب.',
+    'email' => '«:attribute» لازم يكون إيميل صحيح.',
+    'unique' => '«:attribute» ده مستخدم قبل كده.',
+    'confirmed' => '«:attribute» مش متطابق مع التأكيد.',
+    'numeric' => '«:attribute» لازم يكون رقم.',
+    'integer' => '«:attribute» لازم يكون رقم صحيح.',
+    'boolean' => '«:attribute» لازم يكون نعم أو لا.',
+    'string' => '«:attribute» لازم يكون نص.',
+    'exists' => '«:attribute» المختار مش موجود.',
+    'image' => '«:attribute» لازم يكون صورة.',
+    'mimes' => '«:attribute» لازم يكون ملف من نوع: :values.',
+    'in' => '«:attribute» المختار مش من الخيارات المتاحة.',
+    'min' => [
+        'string' => '«:attribute» لازم يكون :min حرف على الأقل.',
+        'numeric' => '«:attribute» لازم يكون :min على الأقل.',
+        'array' => '«:attribute» لازم يكون فيه :min عنصر على الأقل.',
+        'file' => 'حجم «:attribute» لازم يكون :min كيلوبايت على الأقل.',
+    ],
+    'max' => [
+        'string' => '«:attribute» ما يزيدش عن :max حرف.',
+        'numeric' => '«:attribute» ما يزيدش عن :max.',
+        'file' => 'حجم «:attribute» أكبر من :max كيلوبايت.',
+    ],
+    'attributes' => [
+        'name' => 'الاسم',
+        'email' => 'الإيميل',
+        'password' => 'الباسورد',
+        'price' => 'السعر',
+        'image' => 'الصورة',
+        'category_id' => 'الفئة',
+        'parent_id' => 'الفئة الأب',
+        'sku' => 'الكود',
+        'platform' => 'المنصة',
+        'quantity' => 'الكمية',
+        'code' => 'الكود',
+        'amount' => 'المبلغ',
+    ],
+];

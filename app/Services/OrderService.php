@@ -168,11 +168,17 @@ class OrderService
 
     public function cancel(Order $order): Order
     {
-        if (! $order->status->canTransitionTo(OrderStatus::Cancelled)) {
-            throw InvalidOrderTransitionException::between($order->status, OrderStatus::Cancelled);
-        }
-
         DB::transaction(function () use ($order): void {
+            // The order row is the lock: fifty concurrent cancels must produce
+            // one cancellation and one set of side effects, not fifty.
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if (! $locked->status->canTransitionTo(OrderStatus::Cancelled)) {
+                throw InvalidOrderTransitionException::between($locked->status, OrderStatus::Cancelled);
+            }
+
+            $order->setRawAttributes($locked->getAttributes(), true);
+
             // Give the held codes back so the next shopper can buy them.
             ProductCode::query()
                 ->whereIn('order_item_id', $order->items()->pluck('id'))

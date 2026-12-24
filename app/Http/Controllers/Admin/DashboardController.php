@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -149,6 +150,13 @@ class DashboardController extends Controller
                 ['label' => 'إيراد النهاردة', 'value' => number_format($revenue / 100, 2).' ج.م', 'hint' => 'أوردرات مدفوعة', 'tone' => 'text-emerald-700'],
                 ['label' => 'بانتظار التسليم', 'value' => (string) Order::query()->where('status', OrderStatus::Paid)->count(), 'hint' => 'مدفوع ولم يُسلَّم', 'tone' => 'text-amber-700'],
                 ['label' => 'منتجات قربت تخلص', 'value' => (string) $this->lowStock()->where('available_codes_count', '<', 3)->count(), 'hint' => 'أقل من ٣ أكواد', 'tone' => 'text-rose-700'],
+                [
+                    'label' => 'رسايل جديدة',
+                    'value' => (string) ContactMessage::query()->unanswered()->count(),
+                    'hint' => 'من صفحة «تواصل معنا»',
+                    'tone' => 'text-brand-700',
+                    'href' => route('admin.messages.index', ['status' => 'new']),
+                ],
             ],
             'recentOrders' => Order::query()->with('user')->latest()->limit(6)->get(),
             'lowStock' => $this->lowStock()->take(5),

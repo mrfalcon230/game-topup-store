@@ -65,7 +65,11 @@ class FulfillmentTest extends TestCase
             (new FulfillOrder($order))->handle(app(FulfillmentService::class));
             $this->fail('Fulfillment should have failed without enough stock.');
         } catch (InsufficientStockException $exception) {
-            $this->assertStringContainsString('Not enough stock', $exception->getMessage());
+            // The customer reads this message, so it is in Arabic and it
+            // carries the numbers that explain the refusal.
+            $this->assertStringContainsString('الكمية خلصت', $exception->getMessage());
+            $this->assertStringContainsString('5', $exception->getMessage());
+            $this->assertStringContainsString('2', $exception->getMessage());
         }
 
         $this->assertSame(OrderStatus::Paid, $order->refresh()->status);

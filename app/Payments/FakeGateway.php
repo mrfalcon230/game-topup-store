@@ -67,7 +67,7 @@ class FakeGateway implements PaymentGateway
             eventId: (string) ($payload['event_id'] ?? ''),
             orderReference: (string) ($payload['order_reference'] ?? ''),
             status: ($payload['status'] ?? '') === 'succeeded' ? 'succeeded' : 'failed',
-            amountMinor: (int) ($payload['amount_minor'] ?? 0),
+            amountMinor: PaymentAmount::minor($payload['amount_minor'] ?? null),
             paymentReference: $payload['payment_reference'] ?? null,
             raw: $payload,
         );

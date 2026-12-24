@@ -83,7 +83,7 @@ class StripeGateway implements PaymentGateway
             eventId: (string) ($payload['id'] ?? ''),
             orderReference: (string) ($object['client_reference_id'] ?? ''),
             status: $type === 'checkout.session.completed' ? 'succeeded' : 'failed',
-            amountMinor: (int) ($object['amount_total'] ?? 0),
+            amountMinor: PaymentAmount::minor($object['amount_total'] ?? null),
             paymentReference: isset($object['id']) ? (string) $object['id'] : null,
             raw: $payload,
         );

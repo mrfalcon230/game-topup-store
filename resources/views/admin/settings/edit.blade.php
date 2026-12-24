@@ -16,8 +16,8 @@
                 @error('store_name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label class="label" for="support_email">إيميل الدعم</label>
-                <input class="input" id="support_email" type="email" name="support_email" value="{{ old('support_email', $settings['support_email']) }}" required>
+                <label class="label" for="support_email">إيميل الدعم <span class="text-ink-500">(اختياري)</span></label>
+                <input class="input" id="support_email" type="email" name="support_email" value="{{ old('support_email', $settings['support_email']) }}">
                 @error('support_email')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
             <div>

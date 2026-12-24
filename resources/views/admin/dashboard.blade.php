@@ -5,13 +5,14 @@
 @section('subheading', 'نظرة سريعة على المتجر النهاردة')
 
 @section('content')
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         @foreach ($stats as $stat)
-            <div class="card p-5">
+            @php($tag = isset($stat['href']) ? 'a' : 'div')
+            <{{ $tag }} @if (isset($stat['href'])) href="{{ $stat['href'] }}" @endif class="card block p-5 {{ isset($stat['href']) ? 'hover:border-ink-300' : '' }}">
                 <p class="text-xs text-ink-500">{{ $stat['label'] }}</p>
                 <p class="mt-2 text-2xl font-bold">{{ $stat['value'] }}</p>
                 <p class="mt-1 text-xs {{ $stat['tone'] ?? 'text-ink-500' }}">{{ $stat['hint'] }}</p>
-            </div>
+            </{{ $tag }}>
         @endforeach
     </div>
 

@@ -9,7 +9,7 @@ final readonly class PaymentEvent
         public string $eventId,
         public string $orderReference,
         public string $status,          // succeeded | failed
-        public int $amountMinor,
+        public ?int $amountMinor,
         public ?string $paymentReference = null,
         public array $raw = [],
     ) {}

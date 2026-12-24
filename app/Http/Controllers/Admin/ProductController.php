@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Currency;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\ImageService;
@@ -26,7 +27,10 @@ class ProductController extends Controller
 
     public function create(): View
     {
-        return view('admin.products.form', ['product' => new Product(['region' => 'EG', 'is_active' => true])]);
+        return view('admin.products.form', [
+            'product' => new Product(['region' => 'EG', 'is_active' => true]),
+            'categories' => $this->categoryOptions(),
+        ]);
     }
 
     public function store(Request $request, ImageService $images): RedirectResponse
@@ -50,7 +54,10 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        return view('admin.products.form', ['product' => $product]);
+        return view('admin.products.form', [
+            'product' => $product,
+            'categories' => $this->categoryOptions(),
+        ]);
     }
 
     public function update(Request $request, Product $product, ImageService $images): RedirectResponse
@@ -93,6 +100,7 @@ class ProductController extends Controller
             'price' => ['required', 'numeric', 'min:1'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'image' => ['nullable', 'file', 'max:4096'],
             'remove_image' => ['nullable', 'boolean'],
         ]);
@@ -110,7 +118,31 @@ class ProductController extends Controller
                 : null,
             'currency' => $product?->currency ?? Currency::EGP,
             'is_active' => (bool) ($data['is_active'] ?? false),
+            'category_id' => ($data['category_id'] ?? null) ?: null,
         ];
+    }
+
+    /**
+     * Roots in order, each followed by its children, so one <select> can carry
+     * the whole tree without a second control.
+     *
+     * @return \Illuminate\Support\Collection<int, array{id: int, label: string}>
+     */
+    private function categoryOptions(): \Illuminate\Support\Collection
+    {
+        $roots = Category::query()
+            ->roots()
+            ->with('children')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return $roots->flatMap(fn (Category $root) => collect([
+            ['id' => $root->id, 'label' => $root->name],
+        ])->concat($root->children->map(fn (Category $child) => [
+            'id' => $child->id,
+            'label' => '— '.$child->name,
+        ])))->values();
     }
 
     /**

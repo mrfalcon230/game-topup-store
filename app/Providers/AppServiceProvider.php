@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Models\PaymentGatewaySetting;
+use App\Models\Product;
 use App\Payments\PaymentGatewayManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -55,8 +57,44 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip()));
 
+        // Signing up is the cheapest way to fill the users table with junk:
+        // five an hour from one address is plenty for a real person.
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(5)
+            ->by($request->ip())
+            ->response(fn (Request $request) => $request->expectsJson()
+                ? response()->json(['message' => 'حاولت تسجل حسابات كتير من نفس الجهاز. استنى ساعة وجرب تاني.'], 429)
+                : back()->withErrors(['email' => 'حاولت تسجل حسابات كتير من نفس الجهاز. استنى ساعة وجرب تاني.'])->withInput()));
+
+        // The contact form is open to strangers, so it is capped per address;
+        // the reply is the same message a real sender would see.
+        RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)
+            ->by($request->ip())
+            ->response(fn (Request $request) => redirect()
+                ->route('pages.contact')
+                ->withInput()
+                ->withErrors(['message' => 'بعتنلنا رسايل كتير من نفس الجهاز. استنى شوية وجرب تاني.'])));
+
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(120)
             ->by($request->ip()));
+
+        // The storefront layout carries the platform strip and the footer links
+        // on every page, not just the home page, so the list is shared with the
+        // layout itself. Before the first migration there is no catalogue yet,
+        // and the store still has to boot.
+        View::composer('layouts.store', function ($view): void {
+            try {
+                $platforms = Product::query()->active()->distinct()->orderBy('platform')->pluck('platform');
+                // The menu the visitor sees comes from the category tree, so a
+                // category added or hidden in the admin panel shows up (or
+                // disappears) here without a deploy.
+                $menu = \App\Models\Category::navigation();
+            } catch (\Throwable) {
+                $platforms = collect();
+                $menu = collect();
+            }
+
+            $view->with('platforms', $platforms)->with('menu', $menu);
+        });
 
         // N+1 queries fail loudly while developing, but never in production.
         Model::preventLazyLoading($this->app->environment('local'));

@@ -82,7 +82,7 @@ class NowPaymentsGateway implements PaymentGateway
             eventId: (string) ($payload['payment_id'] ?? ''),
             orderReference: (string) ($payload['order_id'] ?? ''),
             status: in_array($status, ['finished', 'confirmed'], true) ? 'succeeded' : 'failed',
-            amountMinor: (int) round(((float) ($payload['price_amount'] ?? 0)) * 100),
+            amountMinor: PaymentAmount::fromDecimal($payload['price_amount'] ?? null),
             paymentReference: isset($payload['payment_id']) ? (string) $payload['payment_id'] : null,
             raw: $payload,
         );

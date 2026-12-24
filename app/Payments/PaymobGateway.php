@@ -125,7 +125,7 @@ class PaymobGateway implements PaymentGateway
             eventId: (string) ($obj['id'] ?? ''),
             orderReference: (string) ($obj['order']['merchant_order_id'] ?? ''),
             status: $success ? 'succeeded' : 'failed',
-            amountMinor: (int) ($obj['amount_cents'] ?? 0),
+            amountMinor: PaymentAmount::minor($obj['amount_cents'] ?? null),
             paymentReference: isset($obj['id']) ? (string) $obj['id'] : null,
             raw: $payload,
         );

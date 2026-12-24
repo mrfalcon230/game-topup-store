@@ -13,6 +13,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -23,6 +24,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind a tunnel or a load balancer the request arrives over plain
+        // HTTP with the visitor's scheme in X-Forwarded-Proto. Without this the
+        // page hands the browser http:// asset URLs from an https:// page, the
+        // browser blocks them as mixed content, and the site renders unstyled.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO);
+
         $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
@@ -46,7 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return response()->json([
-                'message' => 'The given data was invalid.',
+                'message' => 'البيانات المرسلة فيها أخطاء.',
                 'errors' => $e->errors(),
             ], 422);
         });
@@ -56,7 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            return response()->json(['message' => 'محتاج تسجل الدخول الأول.'], 401);
         });
 
         $exceptions->render(function (ModelNotFoundException $e, Request $request) {
@@ -64,7 +74,26 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            return response()->json(['message' => 'Resource not found.'], 404);
+            return response()->json(['message' => 'الحاجة المطلوبة مش موجودة.'], 404);
+        });
+
+        // The framework's throttle reply is English; every message a caller
+        // sees comes back in the store's language.
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            $seconds = max(1, (int) ($e->getHeaders()['Retry-After'] ?? 60));
+
+            // Keep a message that already explains itself (the login screen
+            // says which counter tripped); only replace the framework's English
+            // default.
+            $message = $e->getMessage() === 'Too Many Attempts.'
+                ? 'حاولت كتير، استنى '.$seconds.' ثانية وجرب تاني.'
+                : $e->getMessage();
+
+            if ($request->is('api/*')) {
+                return response()->json(['message' => $message], 429, ['Retry-After' => $seconds]);
+            }
+
+            return response($message, 429, ['Retry-After' => $seconds]);
         });
 
         $exceptions->render(function (DomainException $e, Request $request) {

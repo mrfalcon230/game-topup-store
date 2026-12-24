@@ -114,4 +114,9 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 
+    // Rate limiting counts hits in a store that increments atomically. The file
+    // store reads, adds one and writes back, so ten parallel logins can all read
+    // the same count and slip past the limit.
+    'limiter' => env('CACHE_LIMITER', 'database'),
+
 ];

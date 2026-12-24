@@ -91,7 +91,7 @@ class KashierGateway implements PaymentGateway
             eventId: (string) ($data['transactionId'] ?? ''),
             orderReference: (string) ($data['merchantOrderId'] ?? ''),
             status: ($data['status'] ?? '') === 'SUCCESS' ? 'succeeded' : 'failed',
-            amountMinor: (int) round(((float) ($data['amount'] ?? 0)) * 100),
+            amountMinor: PaymentAmount::fromDecimal($data['amount'] ?? null),
             paymentReference: isset($data['transactionId']) ? (string) $data['transactionId'] : null,
             raw: $payload,
         );

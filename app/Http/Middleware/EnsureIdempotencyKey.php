@@ -20,6 +20,29 @@ class EnsureIdempotencyKey
 {
     private const TTL_HOURS = 24;
 
+    /**
+     * The same key written twice at the same moment: PostgreSQL reports 23505,
+     * SQLite says the column is not unique, MySQL says duplicate entry. All
+     * three mean "this request is already in flight".
+     */
+    private function isDuplicateKey(QueryException $e): bool
+    {
+        $message = $e->getMessage();
+
+        return ($e->getCode() === '23505')
+            || str_contains($message, 'idempotency_keys_user_id_key_unique')
+            || str_contains($message, 'UNIQUE constraint failed: idempotency_keys')
+            || str_contains($message, 'Duplicate entry');
+    }
+
+    private function inProgress(): JsonResponse
+    {
+        return new JsonResponse([
+            'message' => 'الطلب ده بيتنفذ حالياً، استنى لحظة وكرر بنفس المفتاح.',
+            'code' => 'request_in_progress',
+        ], 409);
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $key = $request->header('Idempotency-Key');
@@ -34,10 +57,20 @@ class EnsureIdempotencyKey
         // back to it when the session guard has no user.
         $userId = ($request->user() ?? $request->user('api-key'))->id;
 
-        $existing = IdempotencyKey::query()
-            ->where('user_id', $userId)
-            ->where('key', $key)
-            ->first();
+        try {
+            $existing = IdempotencyKey::query()
+                ->where('user_id', $userId)
+                ->where('key', $key)
+                ->first();
+        } catch (QueryException $e) {
+            // Two identical requests can race here; the unique index is what
+            // settles it, and the loser gets the same answer as any retry.
+            if ($this->isDuplicateKey($e)) {
+                return $this->inProgress();
+            }
+
+            throw $e;
+        }
 
         if ($existing !== null) {
             if (! hash_equals($existing->request_hash, $hash)) {

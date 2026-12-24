@@ -61,20 +61,25 @@ class WalletService
             throw ValidationException::withMessages(['wallet' => 'الأوردر ده مش بتاعك.']);
         }
 
-        $alreadyCharged = WalletTransaction::query()
-            ->where('order_id', $order->id)
-            ->where('type', WalletTransaction::TYPE_PURCHASE)
-            ->exists();
-
-        if ($alreadyCharged) {
-            throw ValidationException::withMessages(['wallet' => 'الأوردر ده اتخصم من المحفظة قبل كده.']);
-        }
-
         return DB::transaction(function () use ($user, $order, $wanted): Money {
+            // The wallet row is the lock for this user's money, so the
+            // "already charged?" question is asked after it is held, not
+            // before: two concurrent checkouts of one order would both read
+            // "no" outside the lock and charge twice.
             $wallet = Wallet::query()->where('user_id', $user->id)->lockForUpdate()->first()
                 ?? $this->for($user);
 
             $wallet = Wallet::query()->whereKey($wallet->id)->lockForUpdate()->firstOrFail();
+
+            $alreadyCharged = WalletTransaction::query()
+                ->where('wallet_id', $wallet->id)
+                ->where('order_id', $order->id)
+                ->where('type', WalletTransaction::TYPE_PURCHASE)
+                ->exists();
+
+            if ($alreadyCharged) {
+                throw ValidationException::withMessages(['wallet' => 'الأوردر ده اتخصم من المحفظة قبل كده.']);
+            }
 
             $wantedInBase = $this->currencies->convert($wanted, $wallet->currency);
             $spendable = min($wantedInBase->minor, $wallet->balance_minor);

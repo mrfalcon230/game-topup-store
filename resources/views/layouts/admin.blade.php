@@ -21,8 +21,10 @@
                     $links = [
                         ['admin.dashboard', 'لوحة التحكم', 'M3 12l9-8 9 8M5 10v10h14V10'],
                         ['admin.products.index', 'المنتجات', 'M4 7h16v13H4zM4 7l2-3h12l2 3'],
+                        ['admin.categories.index', 'الفئات', 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h16v6H4z'],
                         ['admin.codes.index', 'مخزون الأكواد', 'M4 6h16v4H4zM4 14h16v4H4z'],
                         ['admin.orders.index', 'الأوردرات', 'M6 3h12v18l-6-4-6 4z'],
+                        ['admin.messages.index', 'رسايل العملاء', 'M4 5h16v14H4zM4 7l8 6 8-6'],
                         ['admin.payments.index', 'بوابات الدفع', 'M2 7h20v10H2zM2 11h20M6 15h2'],
                         ['admin.currencies.index', 'العملات', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'],
                         ['admin.social.index', 'الدخول الاجتماعي', 'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 21v-1a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v1'],

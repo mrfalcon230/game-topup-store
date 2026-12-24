@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
+use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -17,7 +18,7 @@ class DemoOrdersSeeder extends Seeder
 {
     public function run(): void
     {
-        $customer = User::query()->where('email', 'customer@topup.test')->firstOrFail();
+        $customer = User::query()->where('role', UserRole::Customer)->orderBy('id')->firstOrFail();
         $products = Product::query()->where('is_active', true)->orderBy('id')->get();
 
         $makeOrder = function (array $lines, OrderStatus $status) use ($customer, $products): Order {

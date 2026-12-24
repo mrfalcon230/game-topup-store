@@ -35,7 +35,7 @@ document.addEventListener('change', (event) => {
     const select = event.target;
 
     if (select instanceof HTMLSelectElement && select.form
-        && (select.id === 'currency-switch' || select.name === 'platform')) {
+        && (select.id === 'currency-switch' || select.name === 'platform' || select.hasAttribute('data-autosubmit'))) {
         select.form.submit();
     }
 });
@@ -54,6 +54,21 @@ document.addEventListener('click', (event) => {
 
     if (field) {
         field.select();
+    }
+
+    const toggle = event.target.closest('[data-theme-toggle]');
+
+    if (toggle) {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+
+        root.dataset.theme = next;
+
+        try {
+            localStorage.setItem('tu.theme', next);
+        } catch {
+            // A browser with storage disabled keeps the theme for this page only.
+        }
     }
 });
 
@@ -136,5 +151,89 @@ Alpine.store('cart', {
         return this.items.reduce((total, item) => total + item.price_minor * item.quantity, 0);
     },
 });
+
+/**
+ * The home page's banner slider used to be an inline script, which the CSP
+ * blocked. It reads the same markup: one track, its slides and its dots.
+ */
+function initBannerSlider() {
+    var root = document.querySelector('[data-tu-slider]');
+    if (!root) return;
+    var slides = root.querySelectorAll('.tu-ban__slide');
+    var dots = root.querySelectorAll('.tu-ban__dot');
+    var n = slides.length;
+    if (n < 2) return;
+    var i = 0, timer = null, held = false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function show(k) {
+        i = (k + n) % n;
+        root.style.setProperty('--i', i);
+        for (var j = 0; j < n; j++) {
+            var on = j === i;
+            slides[j].classList.toggle('is-on', on);
+            slides[j].setAttribute('aria-hidden', on ? 'false' : 'true');
+            dots[j].classList.toggle('is-on', on);
+            dots[j].setAttribute('aria-current', on ? 'true' : 'false');
+            var a = slides[j].querySelector('.tu-ban__cta');
+            if (a) { if (on) { a.removeAttribute('tabindex'); } else { a.tabIndex = -1; } }
+        }
+    }
+    function start() {
+        if (reduce || timer) return;
+        timer = setInterval(function () { if (!held) show(i + 1); }, 6500);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+    root.addEventListener('pointerenter', function () { held = true; });
+    root.addEventListener('pointerleave', function () { held = false; });
+    root.addEventListener('focusin', function () { held = true; stop(); });
+    root.addEventListener('focusout', function () { held = false; start(); });
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { stop(); } else { start(); }
+    });
+    for (var d = 0; d < dots.length; d++) {
+        dots[d].addEventListener('click', function () {
+            show(Number(this.getAttribute('data-k')) || 0);
+        });
+        dots[d].setAttribute('data-k', d);
+    }
+    var x0 = null;
+    root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; held = true; }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0;
+        x0 = null; held = false;
+        if (dx > 44) { show(i - 1); stop(); start(); }
+        else if (dx < -44) { show(i + 1); stop(); start(); }
+    }, { passive: true });
+
+    if (!reduce) start();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBannerSlider);
+} else {
+    initBannerSlider();
+}
+
+
+// A form can ask before it submits by carrying data-confirm. Keeping the
+// question in the markup and the handler here leaves the CSP free of inline
+// attributes, which the browser would block.
+function initConfirmForms() {
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form || typeof form.getAttribute !== 'function') return;
+        var question = form.getAttribute('data-confirm');
+        if (question && !window.confirm(question)) event.preventDefault();
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initConfirmForms);
+} else {
+    initConfirmForms();
+}
 
 Alpine.start();

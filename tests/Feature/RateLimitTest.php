@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,5 +45,38 @@ class RateLimitTest extends TestCase
         // A second user still has their own, untouched allowance.
         Sanctum::actingAs(User::factory()->create());
         $this->getJson('/api/v1/orders')->assertOk();
+    }
+
+    #[Test]
+    public function registrations_are_throttled_per_ip(): void
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->post('/register', [
+                'name' => 'عميل '.$attempt,
+                'email' => "signup{$attempt}@example.com",
+                'password' => 'a-good-password',
+                'password_confirmation' => 'a-good-password',
+            ])->assertRedirect();
+
+            // Signing up signs you in, and the form is closed to a signed-in
+            // visitor, so each attempt starts as a stranger again.
+            Auth::logout();
+            $this->flushSession();
+        }
+
+        $this->assertSame(5, User::query()->count());
+
+        // The sixth is refused before the form is even validated, and the
+        // visitor is sent back to it with the reason in plain words.
+        $this->post('/register', [
+            'name' => 'عميل 6',
+            'email' => 'signup6@example.com',
+            'password' => 'a-good-password',
+            'password_confirmation' => 'a-good-password',
+        ])->assertRedirect()
+            ->assertSessionHasErrors('email');
+
+        $this->assertSame(5, User::query()->count());
+        $this->assertDatabaseMissing('users', ['email' => 'signup6@example.com']);
     }
 }

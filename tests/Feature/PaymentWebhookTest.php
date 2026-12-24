@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Jobs\FulfillOrder;
 use App\Models\Order;
+use App\Services\PaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -88,7 +89,7 @@ class PaymentWebhookTest extends TestCase
     {
         Queue::fake();
         $order = Order::factory()->create(['total_minor' => 20000]);
-        $checkout = app(\App\Services\PaymentService::class)->startCheckout($order);
+        $checkout = app(PaymentService::class)->startCheckout($order);
 
         $this->sendWebhook($this->payload($order))->assertStatus(202);
 

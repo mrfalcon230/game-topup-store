@@ -5,9 +5,11 @@ namespace Database\Seeders;
 use App\Enums\Currency;
 use App\Enums\OrderStatus;
 use App\Enums\ProductCodeStatus;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductCode;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -35,8 +37,15 @@ class DatabaseSeeder extends Seeder
             ['sku' => 'ITUNES-EG-100', 'name' => 'iTunes EG 100 EGP', 'platform' => 'Apple', 'price_minor' => 10000],
         ];
 
+        $categories = collect(['PlayStation', 'Xbox', 'Steam', 'Google Play', 'Apple'])
+            ->values()
+            ->mapWithKeys(fn (string $name, int $index) => [
+                $name => Category::create(['name' => $name, 'slug' => Str::slug($name), 'position' => $index]),
+            ]);
+
         foreach ($catalog as $row) {
             $product = Product::create([
+                'category_id' => $categories[$row['platform']]->id,
                 ...$row,
                 'region' => 'EG',
                 'description' => 'Delivered instantly as a redeemable code.',
@@ -73,6 +82,12 @@ class DatabaseSeeder extends Seeder
             'quantity' => 1,
             'line_total_minor' => $product->price_minor,
         ]);
+
+        Setting::put('store_name', 'توب أب');
+        Setting::put('support_email', 'support@topup.test');
+        Setting::put('low_stock_threshold', '5');
+
+        $this->call(DemoOrdersSeeder::class);
 
         $this->command?->info("Seeded. Admin: {$admin->email} / customer: {$customer->email} (password: password)");
     }

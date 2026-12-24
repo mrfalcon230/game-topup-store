@@ -1,9 +1,62 @@
 <?php
 
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Web;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => response()->json([
-    'name' => config('app.name'),
-    'version' => 'v1',
-    'api' => url('/api/v1'),
-]));
+/*
+|--------------------------------------------------------------------------
+| Storefront
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', [Web\StoreController::class, 'index'])->name('store.index');
+Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
+Route::get('/cart', [Web\CartController::class, 'index'])->name('cart.index');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [Web\AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [Web\AuthController::class, 'login'])->name('login.store');
+    Route::get('/register', [Web\AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [Web\AuthController::class, 'register'])->name('register.store');
+});
+
+Route::post('/logout', [Web\AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/checkout', [Web\CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout', [Web\CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/orders/{order:reference}', [Web\OrderController::class, 'show'])->name('orders.show');
+    Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function (): void {
+    Route::get('/', Admin\DashboardController::class)->name('dashboard');
+
+    Route::get('products', [Admin\ProductController::class, 'index'])->name('products.index');
+    Route::get('products/create', [Admin\ProductController::class, 'create'])->name('products.create');
+    Route::post('products', [Admin\ProductController::class, 'store'])->name('products.store');
+    Route::get('products/{product}/edit', [Admin\ProductController::class, 'edit'])->name('products.edit');
+    Route::put('products/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
+
+    Route::get('codes', [Admin\CodeController::class, 'index'])->name('codes.index');
+    Route::post('codes', [Admin\CodeController::class, 'store'])->name('codes.store');
+    Route::get('codes/export', [Admin\CodeController::class, 'export'])->name('codes.export');
+    Route::post('codes/import', [Admin\CodeController::class, 'import'])->name('codes.import');
+
+    Route::get('users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::patch('users/{user}/role', [Admin\UserController::class, 'updateRole'])->name('users.role');
+
+    Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+
+    Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::post('orders/{order}/confirm', [Admin\OrderController::class, 'confirm'])->name('orders.confirm');
+});

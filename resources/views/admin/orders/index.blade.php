@@ -1,0 +1,36 @@
+@extends('layouts.admin')
+
+@section('title', 'الأوردرات')
+@section('heading', 'الأوردرات')
+@section('subheading', 'كل الطلبات وحالتها')
+
+@section('content')
+    <section class="card overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-ink-50 text-xs text-ink-500">
+                <tr>
+                    <th class="px-5 py-3 text-start font-medium">الطلب</th>
+                    <th class="px-3 py-3 text-start font-medium">العميل</th>
+                    <th class="px-3 py-3 text-start font-medium">الحالة</th>
+                    <th class="px-3 py-3 text-start font-medium">الإجمالي</th>
+                    <th class="px-5 py-3 text-start font-medium">التاريخ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($orders as $order)
+                    <tr class="border-t border-ink-100 hover:bg-ink-50/60">
+                        <td class="px-5 py-3.5">
+                            <a href="{{ route('admin.orders.show', $order) }}" class="font-mono text-xs font-medium hover:text-brand-600">{{ $order->reference }}</a>
+                        </td>
+                        <td class="px-3 py-3.5">{{ $order->user->name }}</td>
+                        <td class="px-3 py-3.5">@include('partials.status', ['status' => $order->status->value])</td>
+                        <td class="px-3 py-3.5">{{ number_format($order->total_minor / 100, 2) }} ج.م</td>
+                        <td class="px-5 py-3.5 text-xs text-ink-500">{{ $order->created_at->format('Y-m-d H:i') }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </section>
+
+    <div class="mt-4">{{ $orders->links() }}</div>
+@endsection

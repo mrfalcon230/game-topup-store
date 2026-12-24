@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class UserController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $users = User::query()
+            ->withCount('orders')
+            ->when($request->query('q'), fn ($query, $term) => $query->where(fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.users.index', ['users' => $users]);
+    }
+
+    public function updateRole(Request $request, User $user): RedirectResponse
+    {
+        $validated = $request->validate([
+            'role' => ['required', 'string', 'in:customer,admin'],
+        ]);
+
+        // An admin cannot lock themselves out of the panel.
+        if ($user->id === $request->user()->id && $validated['role'] === UserRole::Customer->value) {
+            return back()->withErrors(['role' => 'مش ممكن تغيّر صلاحيتك أنت.']);
+        }
+
+        $user->update(['role' => $validated['role']]);
+
+        return back()->with('status', 'تم تحديث صلاحية '.$user->name.'.');
+    }
+}

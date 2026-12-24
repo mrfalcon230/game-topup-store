@@ -38,6 +38,36 @@ class PaymentService
     }
 
     /**
+     * Settles an order that was paid outside the gateway (bank transfer, cash,
+     * or a manual correction) and queues fulfillment.
+     */
+    public function markPaid(Order $order): Payment
+    {
+        if (! $order->status->canTransitionTo(OrderStatus::Paid)) {
+            throw InvalidOrderTransitionException::between($order->status, OrderStatus::Paid);
+        }
+
+        return DB::transaction(function () use ($order): Payment {
+            $payment = $order->payment()->firstOrCreate(
+                ['order_id' => $order->id],
+                [
+                    'provider' => 'manual',
+                    'provider_reference' => 'manual_'.Str::lower(Str::random(12)),
+                    'amount_minor' => $order->total_minor,
+                    'currency' => $order->currency,
+                ],
+            );
+
+            $payment->update(['status' => PaymentStatus::Succeeded, 'paid_at' => now()]);
+            $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
+
+            FulfillOrder::dispatch($order);
+
+            return $payment;
+        });
+    }
+
+    /**
      * @param  array<string, mixed>  $payload
      */
     public function handleWebhook(string $provider, string $rawBody, ?string $signature, array $payload): Payment

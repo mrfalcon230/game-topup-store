@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    ports:
+      - '8000:8000'
+    environment:
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      FAKEGATEWAY_WEBHOOK_SECRET: local-secret
+    volumes:
+      - storage:/var/www/html/storage
+      - database:/var/www/html/database
+
+  queue:
+    build: .
+    command: ['php', 'artisan', 'queue:work', '--tries=3', '--sleep=1']
+    environment:
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      FAKEGATEWAY_WEBHOOK_SECRET: local-secret
+    volumes:
+      - storage:/var/www/html/storage
+      - database:/var/www/html/database
+    depends_on:
+      - app
+
+volumes:
+  storage:
+  database:

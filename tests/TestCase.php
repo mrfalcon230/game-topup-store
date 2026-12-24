@@ -7,6 +7,14 @@ use Illuminate\Testing\TestResponse;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Blade templates call @vite(); tests do not build assets.
+        $this->withoutVite();
+    }
+
     /**
      * Posts a payment webhook the way the gateway would: the signature is
      * computed over the exact bytes that are sent, not over a re-encoded array.

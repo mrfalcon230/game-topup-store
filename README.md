@@ -8,8 +8,13 @@ needs on its first day: customers authenticate, browse the catalog, place an
 order, pay through a gateway, and receive a redeemable code without a human
 touching anything.
 
-**Stack:** PHP 8.3, Laravel 12, Laravel Sanctum, SQLite (any Laravel-supported
-database works), PHPUnit 11, Laravel Pint.
+It also ships a storefront and an admin panel, because a payments API nobody can
+use is half a product: customers browse, add to a cart, check out and follow
+their order until the codes arrive; staff manage the catalog, the code
+inventory, the orders, the users and the store settings.
+
+**Stack:** PHP 8.3, Laravel 12, Laravel Sanctum, Blade + Tailwind + Alpine (Vite),
+SQLite (any Laravel-supported database works), PHPUnit 11, Laravel Pint, Docker.
 
 ## What it does
 
@@ -22,10 +27,26 @@ database works), PHPUnit 11, Laravel Pint.
 - **Idempotent order creation** through an `Idempotency-Key` header, so a client retry never charges twice.
 - **Rate limiting** per token for the API, per IP for login and webhooks.
 
+## The storefront and the admin panel
+
+- **Store** — product grid with search and platform filters, product page, cart
+  (Alpine + `localStorage`, so a visitor can shop before signing in), checkout,
+  and an order tracking page that shows the delivered codes.
+- **Account** — the customer's profile and their order history.
+- **Admin** — dashboard (today's orders and revenue, orders awaiting delivery,
+  low stock), products, code inventory with CSV import/export, orders with a
+  manual "confirm payment" action, users and roles, and store settings.
+- **RTL Arabic** throughout, with a self-hosted Noto Kufi Arabic font.
+
+The web UI talks to the same services as the API (`OrderService`,
+`PaymentService`, `FulfillmentService`), so a purchase made in the storefront and
+a purchase made through the API take exactly the same path.
+
 ## Quick start
 
 ```bash
 composer install
+npm install && npm run build
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
@@ -34,8 +55,18 @@ php artisan serve
 ```
 
 The seeder creates two users (`admin@topup.test` and `customer@topup.test`, both
-with the password `password`), six products and a small amount of code
-inventory.
+with the password `password`), six products, code inventory, and a few orders in
+different states so the admin panel has something to show.
+
+### With Docker
+
+```bash
+docker compose up --build
+```
+
+The app runs on <http://localhost:8000> and a second container runs the queue
+worker. SQLite and storage live in named volumes, so the data survives a
+restart.
 
 Run the queue worker in a second terminal so paid orders get delivered:
 
@@ -49,10 +80,11 @@ php artisan queue:work
 php artisan test
 ```
 
-60 tests, 241 assertions, running against in-memory SQLite. The suite covers the
+76 tests, 306 assertions, running against in-memory SQLite. The suite covers the
 auth flow, catalog permissions, order pricing and stock rules, idempotency
 replays, webhook signatures, fulfillment, the outbound webhook, the rate
-limiters and the money value object.
+limiters, the money value object, and the storefront and admin screens
+(including that a customer cannot reach the panel or another customer's order).
 
 Code style is enforced with Pint:
 
@@ -156,6 +188,23 @@ never hand the same code to two customers. If stock is missing, the order stays
 on in the local environment, so an N+1 query fails loudly during development
 instead of quietly costing money in production.
 
+## Security notes
+
+- Every admin route sits behind the `auth` **and** `admin` middleware; every
+  order page is authorized through `OrderPolicy`, so a customer can only open
+  their own orders.
+- All state-changing forms carry a CSRF token; the session is regenerated on
+  login and invalidated on logout.
+- Prices are read from the database, never from the request body, and the cart
+  is priced again on the server at checkout.
+- Payment state only changes from a signed webhook (HMAC-SHA256 over the raw
+  body, compared with `hash_equals`) or an explicit admin action.
+- Redeemable codes are hidden from the API and from the inventory listing; only
+  the buyer sees their own codes, on their own order page.
+- Rate limiting is per token for the API and per IP for login and webhooks.
+- Secrets live in the environment; nothing sensitive is committed and `.env` is
+  ignored.
+
 ## Layout
 
 ```
@@ -172,7 +221,10 @@ app/
   Models/           User, Product, ProductCode, Order, OrderItem, Payment, IdempotencyKey
   Policies/         OrderPolicy, ProductPolicy
   Services/         OrderService, PaymentService, FulfillmentService
+  Http/Controllers/Web/   storefront, cart, checkout, account
+  Http/Controllers/Admin/ dashboard, products, codes, orders, users, settings
   Support/          Money
+resources/views/    Blade templates (store, auth, admin)
 ```
 
 ## Configuration

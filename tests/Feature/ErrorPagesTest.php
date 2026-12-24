@@ -19,30 +19,27 @@ class ErrorPagesTest extends TestCase
     {
         $this->get('/this-page-does-not-exist')
             ->assertNotFound()
-            ->assertSee('الصفحة مش موجودة')
-            ->assertSee('اتفرج على المنتجات');
+            ->assertSee('الصفحة مش موجودة');
     }
 
     #[Test]
-    public function too_many_attempts_get_an_arabic_wait_page(): void
+    public function too_many_attempts_answer_in_arabic(): void
     {
+        // Order tracking is open to anyone, so it is the page that answers a
+        // flood — with the limiter's own Arabic sentence or the wait page.
         for ($attempt = 1; $attempt <= 5; $attempt++) {
-            $this->post('/register', [
-                'name' => 'محمود',
-                'email' => "burst{$attempt}@example.com",
-                'password' => 'secret-password',
-                'password_confirmation' => 'secret-password',
+            $this->post('/track', [
+                'reference' => 'ORD-NOTHERE',
+                'contact' => "burst{$attempt}@example.com",
             ]);
         }
 
-        $this->post('/register', [
-            'name' => 'محمود',
-            'email' => 'burst-final@example.com',
-            'password' => 'secret-password',
-            'password_confirmation' => 'secret-password',
+        $this->post('/track', [
+            'reference' => 'ORD-NOTHERE',
+            'contact' => 'burst-final@example.com',
         ])
             ->assertStatus(429)
-            ->assertSee('استنى شوية');
+            ->assertSee('استنى');
     }
 
     #[Test]

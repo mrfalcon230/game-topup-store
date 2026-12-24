@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Currency;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Services\ImageService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -32,11 +33,17 @@ class ProductController extends Controller
     {
         $data = $this->validated($request);
 
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $images->store($request->file('image'), 'products', 'image');
+        $variants = $request->hasFile('image')
+            ? $images->storeVariants($request->file('image'), 'products', 'image')
+            : null;
+
+        if ($variants !== null) {
+            $data['image_path'] = $variants['medium']['path'];
         }
 
-        Product::create($data);
+        $product = Product::create($data);
+
+        $this->saveVariants($product, $variants);
 
         return redirect()->route('admin.products.index')->with('status', 'تم إضافة المنتج.');
     }
@@ -50,13 +57,24 @@ class ProductController extends Controller
     {
         $data = $this->validated($request, $product);
 
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $images->store($request->file('image'), 'products', 'image');
+        $variants = $request->hasFile('image')
+            ? $images->storeVariants($request->file('image'), 'products', 'image')
+            : null;
+
+        if ($variants !== null) {
+            $data['image_path'] = $variants['medium']['path'];
         } elseif ($request->boolean('remove_image')) {
             $data['image_path'] = null;
         }
 
         $product->update($data);
+
+        if ($variants !== null || $request->boolean('remove_image')) {
+            // Delete the models, not a query: the files go with the rows.
+            $product->images()->get()->each(fn (ProductImage $image) => $image->delete());
+        }
+
+        $this->saveVariants($product, $variants);
 
         return redirect()->route('admin.products.index')->with('status', 'تم تحديث المنتج.');
     }
@@ -88,5 +106,25 @@ class ProductController extends Controller
             'currency' => $product?->currency ?? Currency::EGP,
             'is_active' => (bool) ($data['is_active'] ?? false),
         ];
+    }
+
+    /**
+     * @param  array<string, array{path: string, width: int, height: int, size_bytes: int}>|null  $variants
+     */
+    private function saveVariants(Product $product, ?array $variants): void
+    {
+        if ($variants === null) {
+            return;
+        }
+
+        foreach ($variants as $name => $variant) {
+            $product->images()->create([
+                'variant' => $name,
+                'path' => $variant['path'],
+                'width' => $variant['width'],
+                'height' => $variant['height'],
+                'size_bytes' => $variant['size_bytes'],
+            ]);
+        }
     }
 }

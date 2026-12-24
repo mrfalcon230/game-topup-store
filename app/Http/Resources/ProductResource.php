@@ -22,6 +22,7 @@ class ProductResource extends JsonResource
             'price' => number_format($this->price_minor / 100, 2, '.', ''),
             'currency' => $this->currency->value,
             'image_url' => $this->image_url,
+            'images' => $this->imageSizes(),
             'is_active' => $this->is_active,
             'available_codes' => $this->whenCounted('available_codes'),
             'created_at' => $this->created_at?->toIso8601String(),

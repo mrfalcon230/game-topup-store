@@ -45,7 +45,7 @@ class Product extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::get(fn (): ?string => filled($this->image_path)
-            ? Storage::disk('public')->url($this->image_path)
+            ? url(Storage::disk('public')->url($this->image_path))
             : null);
     }
 
@@ -69,6 +69,10 @@ class Product extends Model
             if (filled($product->image_path)) {
                 Storage::disk('public')->delete($product->image_path);
             }
+
+            foreach ($product->images()->pluck('path') as $path) {
+                Storage::disk('public')->delete($path);
+            }
         });
     }
 
@@ -84,6 +88,37 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class);
+    }
+
+    /**
+     * The three sizes of the product picture, each with its own dimensions and
+     * byte size so a client can build a correct srcset.
+     *
+     * @return array<string, array{url: string, width: int, height: int, size_bytes: int}>|null
+     */
+    public function imageSizes(): ?array
+    {
+        $images = $this->relationLoaded('images')
+            ? $this->images
+            : $this->images()->get();
+
+        if ($images->isEmpty()) {
+            return null;
+        }
+
+        return $images->mapWithKeys(fn (ProductImage $image): array => [
+            $image->variant => [
+                'url' => url(Storage::disk('public')->url($image->path)),
+                'width' => $image->width,
+                'height' => $image->height,
+                'size_bytes' => $image->size_bytes,
+            ],
+        ])->all();
     }
 
     public function codes(): HasMany

@@ -45,6 +45,9 @@ class CatalogProductResource extends JsonResource
             'price_minor' => $this->price_minor,
             'prices' => $prices,
             'image_url' => $this->image_url,
+            // Absolute, cookie-free URLs for every size, with the numbers a
+            // srcset needs.
+            'images' => $this->imageSizes(),
             'stock' => $this->whenCounted('codes'),
             'category' => $this->whenLoaded('category', fn () => [
                 'id' => $this->category?->id,

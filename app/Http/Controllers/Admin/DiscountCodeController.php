@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\Currency;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\DiscountCode;
+use App\Models\Product;
 use App\Services\CurrencyService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Coupons, from the owner's side. The rules a coupon carries are enforced at
@@ -24,8 +26,8 @@ class DiscountCodeController extends Controller
         return view('admin.coupons', [
             'codes' => DiscountCode::query()->latest('id')->paginate(20),
             'base' => $this->currencies->base(),
-            'categories' => \App\Models\Category::query()->orderBy('name')->get(['id', 'name']),
-            'products' => \App\Models\Product::query()->orderBy('name')->limit(300)->get(['id', 'name']),
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'products' => Product::query()->orderBy('name')->limit(300)->get(['id', 'name']),
         ]);
     }
 
@@ -79,7 +81,7 @@ class DiscountCodeController extends Controller
         ]);
 
         if ($validated['type'] === DiscountCode::TYPE_PERCENT && (float) $validated['value'] > 100) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'value' => 'النسبة لازم تكون من ١ لـ١٠٠.',
             ]);
         }

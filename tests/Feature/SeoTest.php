@@ -129,7 +129,7 @@ class SeoTest extends TestCase
 
         $this->assertMatchesRegularExpression("/script-src 'self' 'unsafe-eval' 'nonce-[A-Za-z0-9+\\/=]+'/", $csp);
         // Styles may be inline; scripts may not.
-        preg_match("/script-src ([^;]+);/", $csp, $scriptSrc);
+        preg_match('/script-src ([^;]+);/', $csp, $scriptSrc);
         $this->assertStringNotContainsString("'unsafe-inline'", $scriptSrc[1]);
 
         preg_match("/'nonce-([^']+)'/", $csp, $nonce);

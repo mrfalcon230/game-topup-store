@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin;
-use App\Http\Controllers\Web;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\Web;
 use Illuminate\Support\Facades\Route;
 
 /*

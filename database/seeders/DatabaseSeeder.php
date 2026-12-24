@@ -4,17 +4,13 @@ namespace Database\Seeders;
 
 use App\Enums\Currency;
 use App\Enums\OrderStatus;
-use App\Enums\ProductCodeStatus;
 use App\Enums\UserRole;
-use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\ProductCode;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * A store a person can actually walk through, seeded without factories.

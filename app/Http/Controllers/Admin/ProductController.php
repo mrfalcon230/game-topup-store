@@ -11,6 +11,7 @@ use App\Services\ImageService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
@@ -132,9 +133,9 @@ class ProductController extends Controller
      * Roots in order, each followed by its children, so one <select> can carry
      * the whole tree without a second control.
      *
-     * @return \Illuminate\Support\Collection<int, array{id: int, label: string}>
+     * @return Collection<int, array{id: int, label: string}>
      */
-    private function categoryOptions(): \Illuminate\Support\Collection
+    private function categoryOptions(): Collection
     {
         $roots = Category::query()
             ->roots()

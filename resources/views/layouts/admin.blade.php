@@ -24,6 +24,7 @@
                         ['admin.codes.index', 'مخزون الأكواد', 'M4 6h16v4H4zM4 14h16v4H4z'],
                         ['admin.orders.index', 'الأوردرات', 'M6 3h12v18l-6-4-6 4z'],
                         ['admin.payments.index', 'بوابات الدفع', 'M2 7h20v10H2zM2 11h20M6 15h2'],
+                        ['admin.reviews.index', 'التقييمات', 'M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 9.1 9z'],
                         ['admin.coupons.index', 'الكوبونات', 'M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM9 6v12'],
                         ['admin.wallets.index', 'المحافظ', 'M3 7h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h10l2 3M16 13h2'],
                         ['admin.currencies.index', 'العملات', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'],

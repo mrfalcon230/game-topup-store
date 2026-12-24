@@ -51,6 +51,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/orders/{order:reference}', [Web\OrderController::class, 'show'])->name('orders.show');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
     Route::get('/account/wallet', [Web\AccountController::class, 'wallet'])->name('account.wallet');
+    Route::post('/products/{product}/reviews', [Web\ReviewController::class, 'store'])->name('reviews.store');
 });
 
 /*
@@ -87,6 +88,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('currencies', [Admin\CurrencyController::class, 'index'])->name('currencies.index');
     Route::put('currencies/{code}', [Admin\CurrencyController::class, 'update'])->name('currencies.update');
     Route::post('currencies/refresh', [Admin\CurrencyController::class, 'refresh'])->name('currencies.refresh');
+
+    Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
+    Route::post('reviews/{review}/approve', [Admin\ReviewController::class, 'approve'])->name('reviews.approve');
+    Route::post('reviews/{review}/reject', [Admin\ReviewController::class, 'reject'])->name('reviews.reject');
 
     Route::get('coupons', [Admin\DiscountCodeController::class, 'index'])->name('coupons.index');
     Route::post('coupons', [Admin\DiscountCodeController::class, 'store'])->name('coupons.store');

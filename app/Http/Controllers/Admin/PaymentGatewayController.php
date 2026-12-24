@@ -28,6 +28,8 @@ class PaymentGatewayController extends Controller
         'coinbase' => ['api_key' => 'API key', 'webhook_secret' => 'Webhook shared secret'],
         'btcpay' => ['host' => 'Server URL', 'store_id' => 'Store ID', 'api_key' => 'API key', 'webhook_secret' => 'Webhook secret'],
         'binancepay' => ['api_key' => 'API key', 'api_secret' => 'API secret', 'certificate_sn' => 'Certificate SN'],
+        'tap' => ['secret_key' => 'Secret key', 'webhook_secret' => 'Webhook secret'],
+        'fawry' => ['merchant_code' => 'Merchant code', 'security_key' => 'Security key'],
     ];
 
     public function index(PaymentGatewayManager $gateways): View

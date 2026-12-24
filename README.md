@@ -8,7 +8,7 @@ Built with Laravel 12, PHP 8.3, Blade + Tailwind + Alpine, and PHPUnit. Ships in
 demo mode so you can run it in two minutes, then switch on a real payment
 gateway when you are ready.
 
-![tests](https://img.shields.io/badge/tests-112%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-111%20passing-brightgreen)
 
 ---
 
@@ -44,7 +44,7 @@ gateway when you are ready.
 - Stock reserved at checkout, released on cancel or after 30 minutes
 - Queued fulfillment and outbound webhooks with retry and backoff
 - Signed payment webhooks, idempotent settlement
-- 112 tests / 410 assertions, Pint-clean, GitHub Actions, Docker
+- 111 tests / 409 assertions, Pint-clean, GitHub Actions, Docker
 
 ## Requirements
 
@@ -127,7 +127,7 @@ Every key in `.env.example` has a comment saying where to find it.
 ## Tests
 
 ```bash
-php artisan test      # 112 tests, 410 assertions
+php artisan test      # 111 tests, 409 assertions
 ./vendor/bin/pint --test
 ```
 

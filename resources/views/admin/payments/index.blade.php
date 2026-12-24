@@ -84,8 +84,8 @@
                     </div>
                 @elseif (! $row['implemented'])
                     <p class="px-5 py-4 text-xs text-ink-500">البوابة دي مسجّلة في الجرد بس الدرايفر بتاعها لسه مش منفّذ — الكود بيرفض يشغّلها بدل ما يشتغل بمفاتيح وهمية.</p>
-                @else
-                    <p class="px-5 py-4 text-xs text-ink-500">البوابة دي بتتظبط من متغيرات البيئة (مفيش مفاتيح تتكتب من اللوحة).</p>
+                @elseif ($row['fields'] === [])
+                    <p class="px-5 py-4 text-xs text-ink-500">البوابة دي مسجّلة في الجرد بس مفيش ليها درايفر شغّال — مش هتظهر في الدفع.</p>
                 @endif
             </section>
         @endforeach

@@ -68,14 +68,54 @@ class CurrencyService
             return 1.0;
         }
 
-        /** @var array<string, float> $rates */
-        $rates = Cache::remember(self::CACHE_KEY.'.map', 300, function (): array {
-            return CurrencyRate::query()->pluck('rate', 'code')
-                ->mapWithKeys(fn ($rate, $code) => [(string) $code => (float) $rate])
-                ->all();
-        });
+        return (float) ($this->rateTable()[$currency->value] ?? 1.0);
+    }
 
-        return (float) ($rates[$currency->value] ?? 1.0);
+    /**
+     * The rate the store actually charges with: the stored market rate with
+     * the owner's margin folded in. A percentage margin rides on the rate; a
+     * flat margin is added to the converted amount instead, because a fixed
+     * number of pounds has no meaning as a rate.
+     *
+     * @return array<string, float>
+     */
+    private function rateTable(): array
+    {
+        return Cache::remember(self::CACHE_KEY.'.map', 300, function (): array {
+            $rows = CurrencyRate::query()->get();
+
+            return $rows->mapWithKeys(function (CurrencyRate $row): array {
+                $rate = (float) $row->rate;
+
+                if ($row->margin_type === CurrencyRate::MARGIN_PERCENT) {
+                    $rate *= 1 + ((float) $row->margin_value / 100);
+                }
+
+                return [$row->code->value => $rate];
+            })->all();
+        });
+    }
+
+    /**
+     * Drop the cached rate table so a new rate or margin shows immediately.
+     */
+    public function forgetRates(): void
+    {
+        Cache::forget(self::CACHE_KEY.'.map');
+        Cache::forget(self::CACHE_KEY);
+    }
+
+    /**
+     * @return array{type: string, value: float}
+     */
+    public function margin(Currency $currency): array
+    {
+        $row = CurrencyRate::query()->where('code', $currency->value)->first();
+
+        return [
+            'type' => $row?->margin_type ?? CurrencyRate::MARGIN_NONE,
+            'value' => (float) ($row?->margin_value ?? 0),
+        ];
     }
 
     public function isEnabled(Currency $currency): bool
@@ -113,6 +153,13 @@ class CurrencyService
 
         $inBase = $amount->minor / (10 ** $amount->currency->exponent()) / $this->rate($amount->currency);
         $minor = (int) round($inBase * $this->rate($target) * (10 ** $target->exponent()));
+
+        // A flat margin is charged on top, in the currency the customer sees.
+        $margin = $this->margin($target);
+
+        if ($margin['type'] === CurrencyRate::MARGIN_FIXED && $margin['value'] > 0) {
+            $minor += (int) round($margin['value'] * (10 ** $target->exponent()));
+        }
 
         return Money::of($minor, $target);
     }
@@ -157,6 +204,7 @@ class CurrencyService
         }
 
         Cache::forget(self::CACHE_KEY.'.map');
+        Cache::forget(self::CACHE_KEY);
 
         return ['ok' => true, 'message' => 'اتحدّثت أسعار '.count($rates).' عملة من المصدر.', 'updated' => $updated];
     }

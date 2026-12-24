@@ -10,6 +10,7 @@ use App\Http\Resources\PaymentResource;
 use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\PaymentService;
+use App\Support\PageSize;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -29,7 +30,7 @@ class OrderController extends Controller
                 $query->where('status', OrderStatus::tryFrom((string) $status)?->value ?? $status);
             })
             ->latest()
-            ->paginate(min((int) $request->query('per_page', 15), 50));
+            ->paginate(PageSize::for($request, 15, 50));
 
         return OrderResource::collection($orders);
     }

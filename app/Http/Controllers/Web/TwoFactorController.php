@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Totp;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -22,6 +24,15 @@ use Illuminate\Validation\ValidationException;
  */
 class TwoFactorController extends Controller
 {
+    /**
+     * A six digit code has a million values and a thirty second life, so the
+     * only thing that keeps it safe is a hard ceiling on tries. Five wrong
+     * codes lock the step for fifteen minutes.
+     */
+    private const CODE_ATTEMPTS = 5;
+
+    private const CODE_DECAY_SECONDS = 900;
+
     public function challenge(Request $request): JsonResponse
     {
         abort_unless($request->session()->has('two_factor_user_id'), 404);
@@ -45,10 +56,17 @@ class TwoFactorController extends Controller
 
         $user = User::query()->findOrFail($userId);
 
+        $key = $this->codeKey($user->id, $request);
+
+        $this->guardAttempts($key);
+
         if (! $this->codeIsValid($user, $validated['code'])) {
+            RateLimiter::hit($key, self::CODE_DECAY_SECONDS);
+
             throw ValidationException::withMessages(['code' => 'الكود غلط أو انتهت صلاحيته.']);
         }
 
+        RateLimiter::clear($key);
         $request->session()->forget('two_factor_user_id');
         Auth::login($user);
         $request->session()->regenerate();
@@ -86,9 +104,17 @@ class TwoFactorController extends Controller
             throw ValidationException::withMessages(['code' => 'ابدأ التفعيل الأول.']);
         }
 
+        $key = $this->codeKey($user->id, $request, 'confirm');
+
+        $this->guardAttempts($key);
+
         if (! Totp::verify($user->two_factor_secret, $validated['code'])) {
+            RateLimiter::hit($key, self::CODE_DECAY_SECONDS);
+
             throw ValidationException::withMessages(['code' => 'الكود غلط. تأكد إن ساعة الموبايل مضبوطة.']);
         }
+
+        RateLimiter::clear($key);
 
         $codes = Totp::recoveryCodes();
 
@@ -160,5 +186,24 @@ class TwoFactorController extends Controller
         if (! Hash::check((string) $request->input('password'), (string) $request->user()->password)) {
             throw ValidationException::withMessages(['password' => 'كلمة المرور غلط.']);
         }
+    }
+
+    private function codeKey(int $userId, Request $request, string $stage = 'verify'): string
+    {
+        return "two-factor:{$stage}:{$userId}|".$request->ip();
+    }
+
+    private function guardAttempts(string $key): void
+    {
+        if (! RateLimiter::tooManyAttempts($key, self::CODE_ATTEMPTS)) {
+            return;
+        }
+
+        $seconds = RateLimiter::availableIn($key);
+
+        throw new ThrottleRequestsException(
+            'محاولات كتير على كود التحقق. جرّب تاني بعد '.max(1, (int) ceil($seconds / 60)).' دقيقة.',
+            headers: ['Retry-After' => $seconds],
+        );
     }
 }

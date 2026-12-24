@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The numbers a shop owner asks for, as JSON so the panel can draw them.
@@ -166,17 +167,42 @@ class ReportController extends Controller
     /**
      * @return array{0: Carbon, 1: Carbon, 2: string}
      */
+    /** A window longer than this would scan the whole history on every request. */
+    private const MAX_DAYS = 366;
+
+    /**
+     * @return array{0: Carbon, 1: Carbon, 2: string}
+     */
     private function window(Request $request): array
     {
-        $group = $request->query('group') === 'month' ? 'month' : 'day';
+        // Dates are parsed only after the format is checked, and the range has a
+        // ceiling: an open-ended or year-long window is a denial of service on
+        // the reports, not a report.
+        $validated = validator($request->query(), [
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'group' => ['nullable', 'in:day,month'],
+        ])->validate();
 
-        $from = $request->query('from')
-            ? Carbon::parse((string) $request->query('from'))->startOfDay()
+        $group = ($validated['group'] ?? 'day') === 'month' ? 'month' : 'day';
+
+        $from = isset($validated['from'])
+            ? Carbon::createFromFormat('Y-m-d', $validated['from'])->startOfDay()
             : now()->subDays(29)->startOfDay();
 
-        $to = $request->query('to')
-            ? Carbon::parse((string) $request->query('to'))->endOfDay()
+        $to = isset($validated['to'])
+            ? Carbon::createFromFormat('Y-m-d', $validated['to'])->endOfDay()
             : now()->endOfDay();
+
+        if ($from->greaterThan($to)) {
+            throw ValidationException::withMessages(['from' => 'from لازم يكون قبل to.']);
+        }
+
+        if ($from->diffInDays($to) > self::MAX_DAYS) {
+            throw ValidationException::withMessages([
+                'to' => 'أقصى مدى للتقارير '.self::MAX_DAYS.' يوم.',
+            ]);
+        }
 
         return [$from, $to, $group];
     }

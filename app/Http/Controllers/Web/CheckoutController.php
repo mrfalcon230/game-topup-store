@@ -37,12 +37,24 @@ class CheckoutController extends Controller
             'use_wallet' => ['nullable', 'boolean'],
         ]);
 
-        /** @var array<int, array{product_id: int, quantity: int}> $lines */
         $lines = json_decode($validated['items'], true);
 
         if (! is_array($lines) || $lines === []) {
             return back()->withErrors(['items' => 'السلة فاضية.'])->withInput();
         }
+
+        // The cart arrives as JSON from the browser, so every line is checked
+        // like any other input: a quantity of -1 or "abc" must be refused with a
+        // message, never reach the stock query as a broken LIMIT.
+        /** @var array<int, array{product_id: int, quantity: int}> $lines */
+        $lines = validator(
+            ['items' => $lines],
+            [
+                'items' => ['required', 'array', 'min:1', 'max:20'],
+                'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
+                'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
+            ],
+        )->validate()['items'];
 
         $available = app(PaymentGatewayManager::class)->available();
         $gateway = $request->string('gateway')->toString();

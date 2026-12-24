@@ -11,6 +11,7 @@ use App\Services\OrderService;
 use App\Services\PaymentService;
 use App\Services\WalletService;
 use App\Support\Money;
+use App\Support\PageSize;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -123,7 +124,7 @@ class OrderController extends Controller
         $rows = WalletTransaction::query()
             ->where('user_id', $request->user()->id)
             ->latest('id')
-            ->paginate(min((int) $request->query('per_page', 25), 100));
+            ->paginate(PageSize::for($request, 25, 100));
 
         return response()->json($rows);
     }

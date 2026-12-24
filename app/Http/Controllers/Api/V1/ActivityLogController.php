@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ActivityLogResource;
 use App\Models\ActivityLog;
+use App\Support\PageSize;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -25,7 +26,7 @@ class ActivityLogController extends Controller
             ->when($request->query('from'), fn ($query, $from) => $query->where('created_at', '>=', $from))
             ->when($request->query('to'), fn ($query, $to) => $query->where('created_at', '<=', $to))
             ->latest('id')
-            ->paginate(min((int) $request->query('per_page', 25), 100));
+            ->paginate(PageSize::for($request, 25, 100));
 
         return ActivityLogResource::collection($logs);
     }

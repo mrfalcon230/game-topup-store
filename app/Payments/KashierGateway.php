@@ -123,7 +123,7 @@ class KashierGateway implements PaymentGateway
     private function assertConfigured(): void
     {
         if (! $this->isConfigured()) {
-            throw new RuntimeException('Kashier is missing mid or api_key.');
+            throw GatewayNotConfiguredException::for($this->key());
         }
     }
 

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Events\OrderPaid;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Jobs\FulfillOrder;
 use App\Models\AdminAlert;
@@ -48,7 +49,7 @@ class PaymentService
             throw InvalidOrderTransitionException::between($order->status, OrderStatus::Paid);
         }
 
-        return DB::transaction(function () use ($order): Payment {
+        $payment = DB::transaction(function () use ($order): Payment {
             $payment = $order->payment()->firstOrCreate(
                 ['order_id' => $order->id],
                 [
@@ -66,6 +67,11 @@ class PaymentService
 
             return $payment;
         });
+
+        // Announced only once the money is really recorded.
+        OrderPaid::dispatch($order->refresh());
+
+        return $payment;
     }
 
     /**
@@ -78,14 +84,15 @@ class PaymentService
         $payload = $event->raw;
         $order = Order::query()->where('reference', $event->orderReference)->firstOrFail();
 
-        return DB::transaction(function () use ($provider, $payload, $order, $event): Payment {
+        /** @var array{0: Payment, 1: bool} $result */
+        $result = DB::transaction(function () use ($provider, $payload, $order, $event): array {
             // A redelivered event: it already settled this order once.
             $alreadyProcessed = Payment::query()
                 ->where('provider_event_id', $event->eventId)
                 ->first();
 
             if ($alreadyProcessed !== null) {
-                return $alreadyProcessed;
+                return [$alreadyProcessed, false];
             }
 
             // Settle the payment opened at checkout instead of creating a
@@ -106,12 +113,15 @@ class PaymentService
                 'payload' => $payload,
             ])->save();
 
+            $paidNow = false;
+
             if ($event->succeeded()) {
                 $payment->update(['status' => PaymentStatus::Succeeded, 'paid_at' => now()]);
 
                 if ($order->status->canTransitionTo(OrderStatus::Paid)) {
                     $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
                     FulfillOrder::dispatch($order);
+                    $paidNow = true;
                 }
             } else {
                 $payment->update(['status' => PaymentStatus::Failed]);
@@ -124,7 +134,15 @@ class PaymentService
                 );
             }
 
-            return $payment;
+            return [$payment, $paidNow];
         });
+
+        [$payment, $paidNow] = $result;
+
+        if ($paidNow) {
+            OrderPaid::dispatch($order->refresh());
+        }
+
+        return $payment;
     }
 }

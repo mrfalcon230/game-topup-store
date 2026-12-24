@@ -7,6 +7,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Support\PageSize;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,7 +22,7 @@ class ProductController extends Controller
             ->when($request->query('platform'), fn ($query, $platform) => $query->where('platform', $platform))
             ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
             ->orderBy('name')
-            ->paginate(min((int) $request->query('per_page', 15), 50));
+            ->paginate(PageSize::for($request, 15, 50));
 
         return ProductResource::collection($products);
     }

@@ -12,7 +12,7 @@ use App\Services\CurrencyService;
  * Both the public storefront and the partner catalog read prices from here, so
  * a customer and a reseller always see the same number. The "was" price is
  * converted from the same stored value, and the discount is derived from the
- * two amounts on every read — no percentage is ever stored or written down.
+ * two amounts on every read, and no percentage is ever stored or written down.
  */
 final class PriceList
 {

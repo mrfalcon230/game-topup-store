@@ -65,6 +65,17 @@ class OrderService
             $discountable = [];
 
             foreach ($lines as $index => $line) {
+                // The API validates through a FormRequest and the web checkout
+                // validates its JSON cart; this is the last gate, so no caller
+                // can hand the stock query a quantity it cannot use.
+                $quantity = filter_var($line['quantity'] ?? null, FILTER_VALIDATE_INT);
+
+                if ($quantity === false || $quantity < 1 || $quantity > 10) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.quantity" => 'Quantity must be a whole number between 1 and 10.',
+                    ]);
+                }
+
                 $product = $products->get($line['product_id']);
 
                 if ($product === null) {
@@ -80,13 +91,13 @@ class OrderService
                     ->where('status', ProductCodeStatus::Available)
                     ->orderBy('id')
                     ->lockForUpdate()
-                    ->limit($line['quantity'])
+                    ->limit($quantity)
                     ->get();
 
-                if ($codes->count() < $line['quantity']) {
+                if ($codes->count() < $quantity) {
                     throw InsufficientStockException::forProduct(
                         $product->name,
-                        $line['quantity'],
+                        $quantity,
                         $codes->count(),
                     );
                 }
@@ -100,7 +111,7 @@ class OrderService
                 }
 
                 $unit = $this->currencies->convert(Money::of($product->price_minor, $product->currency));
-                $lineTotal = $unit->multiply($line['quantity']);
+                $lineTotal = $unit->multiply($quantity);
                 $subtotal = $subtotal === null ? $lineTotal : $subtotal->add($lineTotal);
                 $discountable[] = ['product_id' => $product->id, 'line_total' => $lineTotal];
                 $reserved[$product->id] = $codes->pluck('id')->all();
@@ -126,14 +137,15 @@ class OrderService
 
             foreach ($lines as $line) {
                 $product = $products->get($line['product_id']);
+                $quantity = (int) $line['quantity'];
                 $unit = $this->currencies->convert(Money::of($product->price_minor, $product->currency));
-                $lineTotal = $unit->multiply($line['quantity']);
+                $lineTotal = $unit->multiply($quantity);
 
                 $item = $order->items()->create([
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'unit_price_minor' => $unit->minor,
-                    'quantity' => $line['quantity'],
+                    'quantity' => $quantity,
                     'line_total_minor' => $lineTotal->minor,
                 ]);
 

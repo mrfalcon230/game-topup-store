@@ -100,7 +100,7 @@ class BtcPayGateway implements PaymentGateway
     private function assertConfigured(): void
     {
         if (! $this->isConfigured()) {
-            throw new RuntimeException('BTCPay is missing host, store_id, api_key or webhook_secret.');
+            throw GatewayNotConfiguredException::for($this->key());
         }
     }
 

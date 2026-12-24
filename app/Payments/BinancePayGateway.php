@@ -109,7 +109,7 @@ class BinancePayGateway implements PaymentGateway
     private function assertConfigured(): void
     {
         if (! $this->isConfigured()) {
-            throw new RuntimeException('Binance Pay is missing api_key, api_secret or certificate_sn.');
+            throw GatewayNotConfiguredException::for($this->key());
         }
     }
 

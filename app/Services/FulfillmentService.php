@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\ProductCodeStatus;
+use App\Events\OrderFulfilled;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Jobs\SendOrderWebhook;
@@ -68,6 +69,8 @@ class FulfillmentService
                 'fulfilled_at' => now(),
             ]);
         });
+
+        OrderFulfilled::dispatch($order->refresh());
 
         SendOrderWebhook::dispatch($order->refresh());
 

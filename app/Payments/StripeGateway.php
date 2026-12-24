@@ -7,7 +7,6 @@ use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 /**
  * Stripe Checkout (cards, Apple/Google Pay) for merchants in a country Stripe
@@ -135,7 +134,7 @@ class StripeGateway implements PaymentGateway
     private function assertConfigured(): void
     {
         if (! $this->isConfigured()) {
-            throw new RuntimeException('Stripe is missing secret_key or webhook_secret.');
+            throw GatewayNotConfiguredException::for($this->key());
         }
     }
 

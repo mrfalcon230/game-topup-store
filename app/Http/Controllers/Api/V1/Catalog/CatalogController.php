@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\CurrencyService;
 use App\Support\Money;
+use App\Support\PageSize;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -45,7 +46,7 @@ class CatalogController extends Controller
                 Carbon::parse((string) $since),
             ))
             ->orderBy('id')
-            ->cursorPaginate(min((int) $request->query('per_page', 50), 100));
+            ->cursorPaginate(PageSize::for($request, 50, 100));
 
         return CatalogProductResource::collection($products)->response();
     }

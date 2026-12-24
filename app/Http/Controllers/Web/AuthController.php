@@ -6,13 +6,24 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
+    /** Five tries per address and email, then a fifteen minute pause. */
+    private const LOGIN_ATTEMPTS = 5;
+
+    private const LOGIN_DECAY_SECONDS = 900;
+
+    /** A wider ceiling per address, so one address cannot walk a list of emails. */
+    private const ADDRESS_ATTEMPTS = 25;
+
     public function showLogin(): View
     {
         return view('auth.login');
@@ -25,11 +36,36 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $key = $this->throttleKey($request, $credentials['email']);
+        $addressKey = $this->addressKey($request);
+
+        // The same form signs an admin in, so guessing has to be expensive here
+        // exactly as it is on the API. The window itself is the temporary lock:
+        // a locked address is refused until it drains, and a successful sign-in
+        // clears its own counter.
+        foreach ([[$key, self::LOGIN_ATTEMPTS], [$addressKey, self::ADDRESS_ATTEMPTS]] as [$limiterKey, $attempts]) {
+            if (RateLimiter::tooManyAttempts($limiterKey, $attempts)) {
+                $seconds = RateLimiter::availableIn($limiterKey);
+
+                throw new ThrottleRequestsException(
+                    'محاولات دخول كتير من نفس المكان. جرّب تاني بعد '.max(1, (int) ceil($seconds / 60)).' دقيقة.',
+                    headers: ['Retry-After' => $seconds],
+                );
+            }
+        }
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::hit($key, self::LOGIN_DECAY_SECONDS);
+            RateLimiter::hit($addressKey, self::LOGIN_DECAY_SECONDS);
+
             return back()
                 ->withErrors(['email' => 'البيانات مش مطابقة.'])
                 ->onlyInput('email');
         }
+
+        // Only this email's counter is forgiven: the address-wide ceiling stays
+        // as it is, so one working account cannot reset it for the others.
+        RateLimiter::clear($key);
 
         $user = Auth::user();
 
@@ -78,5 +114,15 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('store.index');
+    }
+
+    private function throttleKey(Request $request, string $email): string
+    {
+        return 'web-login:'.Str::transliterate(Str::lower(trim($email))).'|'.$request->ip();
+    }
+
+    private function addressKey(Request $request): string
+    {
+        return 'web-login-ip:'.$request->ip();
     }
 }

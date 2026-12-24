@@ -9,7 +9,6 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 /**
  * Paymob Accept (Egypt: cards, wallets, InstaPay through the same acceptance
@@ -191,7 +190,7 @@ class PaymobGateway implements PaymentGateway
     private function assertConfigured(): void
     {
         if (! $this->isConfigured()) {
-            throw new RuntimeException('Paymob is missing api_key, integration_id, iframe_id or hmac_secret.');
+            throw GatewayNotConfiguredException::for($this->key());
         }
     }
 

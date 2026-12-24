@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\V1\Reseller;
 use App\Http\Controllers\Controller;
 use App\Models\ResellerWebhook;
 use App\Support\ApiKeyContext;
+use App\Support\WebhookUrlGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * A reseller registers where we should POST catalog events. The secret is
@@ -33,6 +35,12 @@ class WebhookController extends Controller
             'events' => ['required', 'array', 'min:1'],
             'events.*' => [Rule::in(ResellerWebhook::EVENTS)],
         ]);
+
+        // The URL is posted to by this server, so it must never point back
+        // inside our own network. Refused here, before the row exists.
+        if ($problem = WebhookUrlGuard::problem($validated['url'])) {
+            throw ValidationException::withMessages(['url' => $problem]);
+        }
 
         $secret = ResellerWebhook::makeSecret();
 

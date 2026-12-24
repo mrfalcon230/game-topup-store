@@ -107,7 +107,7 @@ class NowPaymentsGateway implements PaymentGateway
     private function assertConfigured(): void
     {
         if (! $this->isConfigured()) {
-            throw new RuntimeException('NOWPayments is missing api_key or ipn_secret.');
+            throw GatewayNotConfiguredException::for($this->key());
         }
     }
 

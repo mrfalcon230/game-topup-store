@@ -30,6 +30,70 @@ and the test that keeps it fixed.
 - **Test:** `the_csv_import_refuses_a_php_payload_and_oversized_files` (also
   asserts a valid CSV still imports).
 
+## Second review, 2026-12-24: six findings
+
+### S1. The web login form had no throttle
+
+- **Was:** `POST /login` sat behind `guest` only. The API was limited (5/min per
+  IP) but the same form signs an admin in, so the panel could be guessed at.
+- **Fix:** `Web\AuthController` counts attempts itself, keyed on address **and**
+  email (5 tries, 15 minute window) with a wider 25-per-window ceiling per
+  address so one address cannot walk a list of emails. The window is the
+  temporary lock; a successful sign-in clears the counter.
+- **Tests:** `the_web_login_refuses_a_sixth_attempt`,
+  `a_locked_web_login_refuses_even_the_right_password`,
+  `a_successful_web_login_clears_the_counter`,
+  `the_login_limit_is_per_address_and_email_not_global`.
+
+### S2. The second factor had no limit
+
+- **Was:** a six digit code with a ±30 second window and unlimited tries.
+- **Fix:** 5 tries per user and address on both the sign-in step and enrolment
+  confirmation, then a 15 minute lock.
+- **Tests:** `the_second_factor_refuses_a_sixth_code`,
+  `a_correct_code_still_signs_in_before_the_limit`.
+
+### S3. The reseller webhook URL was an SSRF door
+
+- **Was:** any URL was accepted and posted to from the server, and the answer
+  came back to the reseller as `last_status`.
+- **Fix:** `App\Support\WebhookUrlGuard`: https only, no credentials in the
+  URL, private and reserved ranges refused, the host resolved again immediately
+  before every send, redirects never followed (a 3xx is a recorded failure).
+- **Tests:** `a_webhook_cannot_point_at_the_servers_own_network`,
+  `a_name_that_resolves_inward_is_refused_at_send_time`,
+  `a_literal_internal_address_is_never_called_even_if_it_is_in_the_database`,
+  `a_redirect_from_the_endpoint_is_not_followed`,
+  `a_public_https_endpoint_is_still_accepted`.
+
+### S4. Unvalidated input answered 500 instead of 422
+
+- **Was:** `per_page` was cast (`min((int) 'abc', 50)`), so `abc` or `-5`
+  reached the database as a broken LIMIT; the web checkout passed the cart JSON
+  straight to `limit($line['quantity'])`.
+- **Fix:** `App\Support\PageSize` on every list endpoint (422 with a message),
+  the web cart validated line by line, and `OrderService` refuses a quantity
+  outside 1–10 whatever called it.
+- **Tests:** `a_broken_per_page_is_a_validation_error_not_a_crash`,
+  `a_broken_per_page_is_refused_on_the_partner_api_too`,
+  `a_negative_quantity_in_the_web_cart_is_refused_before_stock`,
+  `a_negative_quantity_on_the_api_is_a_validation_error`.
+
+### S5. `'unsafe-eval'` in the CSP
+
+- **Decision:** kept, with the reason on the line that grants it. The Alpine
+  build in `resources/js/app.js` compiles `x-data` expressions with the
+  `Function` constructor and the cart and checkout panels run on it; Alpine's
+  CSP build removes the need. Inline scripts stay forbidden.
+- **Test:** `the_csp_forbids_inline_scripts_and_frames`.
+
+### S6. Report dates were parsed raw, with an open range
+
+- **Fix:** `from`/`to` must be `Y-m-d`, `from` may not follow `to`, and a window
+  longer than 366 days is refused.
+- **Tests:** `a_report_window_must_be_a_date_and_must_be_bounded`,
+  `a_normal_report_window_still_answers`.
+
 ## Verified safe, with the test that proves it
 
 | Attack | What was tried | Result | Test |
@@ -44,7 +108,9 @@ and the test that keeps it fixed.
 | Code leak (API) | product payload with a real code in inventory | code value absent from the JSON | `redeemable_codes_are_not_exposed_by_the_public_api` |
 | Code leak (web) | a second customer opens the buyer's order page | **403**; only the buyer sees the codes | `only_the_buyer_sees_their_codes` |
 | Session fixation | session id before and after login | id is regenerated on login | `the_session_id_changes_on_login` |
-| Brute force | 6 login attempts in a minute from one IP | 6th returns **429** | `login_attempts_are_throttled_per_ip` |
+| Brute force (API) | 6 login attempts in a minute from one IP | 6th returns **429** (`throttle:auth`, 5/min per IP) | `login_attempts_are_throttled_per_ip` |
+| Brute force (web) | 6 attempts on the HTML login form, same address and email | 6th returns **429**; the window is 15 minutes, and the right password is refused too while it lasts | `the_web_login_refuses_a_sixth_attempt`, `a_locked_web_login_refuses_even_the_right_password` |
+| Second factor | 6 wrong codes on the 2FA step | 6th returns **429** (5 tries, 15 minute lock) | `the_second_factor_refuses_a_sixth_code` |
 | Inventory race | 20/40/60 simultaneous checkouts | 0 errors, 0 oversell (see `load-testing.md`) | `InventoryReservationTest` |
 
 ## Design-level protections
@@ -60,13 +126,15 @@ and the test that keeps it fixed.
 
 ## Known gaps (deliberately not hidden)
 
-1. **CSP still allows `'unsafe-eval'`** because Alpine evaluates expressions at
-   runtime. Adopting Alpine's CSP build removes the need and tightens the header.
-2. **No 2FA on admin accounts.** Fine for a portfolio build, not for production
-   with real money.
-3. **No audit log** of admin actions yet (who changed which price, who confirmed
-   which payment).
-4. **File uploads** are limited to the CSV import; there is no image upload
-   surface yet, so no image validation to review.
-5. **SQLite in development** serialises writers; production must run MySQL or
+1. **CSP still allows `'unsafe-eval'`** because the bundled Alpine build
+   evaluates `x-data` expressions at runtime. Adopting Alpine's CSP build
+   removes the need and tightens the header.
+2. **No rate limit on the CSV import** beyond the 5 000-line cap; the route is
+   admin-only, so the blast radius is the shop owner's own session.
+3. **No WAF or bot protection** in front of the login form; the per-address and
+   per-email counters are the whole defence.
+4. **SQLite in development** serialises writers; production must run MySQL or
    Postgres (see `system-design.md` §6).
+
+Two-factor authentication, the admin activity log and validated image uploads
+are in place and tested (`TwoFactorTest`, `ActivityLogTest`, `ProductImageTest`).

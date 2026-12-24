@@ -101,7 +101,7 @@ class CoinbaseCommerceGateway implements PaymentGateway
     private function assertConfigured(): void
     {
         if (! $this->isConfigured()) {
-            throw new RuntimeException('Coinbase Commerce is missing api_key or webhook_secret.');
+            throw GatewayNotConfiguredException::for($this->key());
         }
     }
 

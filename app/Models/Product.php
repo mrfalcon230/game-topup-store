@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Currency;
 use App\Support\LogsActivity;
+use App\Support\PriceList;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -133,13 +134,7 @@ class Product extends Model
      */
     public function discountPercent(): ?int
     {
-        $compareAt = $this->compare_at_price_minor;
-
-        if ($compareAt === null || $compareAt <= $this->price_minor || $compareAt <= 0) {
-            return null;
-        }
-
-        return (int) round(($compareAt - $this->price_minor) / $compareAt * 100);
+        return PriceList::discountPercent($this->compare_at_price_minor, $this->price_minor);
     }
 
     public function codes(): HasMany

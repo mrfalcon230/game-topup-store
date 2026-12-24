@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Product;
+use App\Support\PriceList;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,7 +20,17 @@ class ProductResource extends JsonResource
             'region' => $this->region,
             'description' => $this->description,
             'price_minor' => $this->price_minor,
-            'price' => number_format($this->price_minor / 100, 2, '.', ''),
+            'price' => PriceList::amount($this->price_minor, $this->currency),
+            'price_formatted' => PriceList::format($this->price_minor, $this->currency),
+            'compare_at_price_minor' => $this->compare_at_price_minor,
+            'compare_at_price' => $this->compare_at_price_minor !== null
+                ? PriceList::amount($this->compare_at_price_minor, $this->currency)
+                : null,
+            'compare_at_price_formatted' => $this->compare_at_price_minor !== null
+                ? PriceList::format($this->compare_at_price_minor, $this->currency)
+                : null,
+            'discount_percent' => $this->discountPercent(),
+            'prices' => PriceList::for($this->resource),
             'currency' => $this->currency->value,
             'image_url' => $this->image_url,
             'images' => $this->imageSizes(),

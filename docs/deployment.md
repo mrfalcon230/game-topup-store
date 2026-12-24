@@ -80,6 +80,20 @@ APP_ENV=production APP_DEBUG=false php artisan config:cache
   wrong (behind a proxy, set `TrustProxies` or `asset()` emits `http://` and the
   browser blocks it as mixed content).
 
+## Rate limits
+
+The storefront throttles per visitor, not per address: a signed-in user is
+keyed by their id, a guest by their session, and the address carries a loose
+600/minute ceiling only as a flood guard. That matters in Egypt, where one
+carrier NAT address can be thousands of people.
+
+The public API (`/api/v1/*`) has no cookie to key on, so it falls back to the
+address: **60 requests/minute per IP**, 600/minute once the caller is
+recognised by token or session. A reseller, a bot or a mobile app that calls
+the API from a single server will hit 60/minute quickly — issue it an API key
+(`/api/v1/reseller`) or raise the limit for that key, rather than opening the
+address up.
+
 ## Tests
 
 ```bash

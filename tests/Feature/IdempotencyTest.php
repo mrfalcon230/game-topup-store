@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\IdempotencyKey;
 use App\Models\Product;
 use App\Models\ProductCode;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
@@ -75,5 +77,37 @@ class IdempotencyTest extends TestCase
         $second->assertCreated();
         $this->assertNotSame($first->json('data.id'), $second->json('data.id'));
         $this->assertDatabaseCount('orders', 2);
+    }
+
+    #[Test]
+    public function losing_the_race_for_the_same_key_answers_409_instead_of_500(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $product = $this->product();
+
+        // Ten identical requests can reach the insert at the same moment. The
+        // unique index picks one winner; every other request must read as
+        // "still running", not as a server error. Postgres reports 23505 and
+        // names the constraint, which is what the middleware recognises.
+        IdempotencyKey::creating(function (): void {
+            throw new QueryException(
+                'pgsql',
+                'insert into "idempotency_keys" ("user_id", "key") values (?, ?)',
+                [],
+                new \RuntimeException('SQLSTATE[23505]: Unique violation: 7 ERROR: duplicate key value violates unique constraint "idempotency_keys_user_id_key_unique"'),
+            );
+        });
+
+        try {
+            $this->postJson('/api/v1/orders', [
+                'items' => [['product_id' => $product->id, 'quantity' => 1]],
+            ], ['Idempotency-Key' => 'race-key'])
+                ->assertStatus(409)
+                ->assertJsonPath('code', 'request_in_progress');
+
+            $this->assertDatabaseCount('orders', 0);
+        } finally {
+            IdempotencyKey::clearBootedModels();
+        }
     }
 }

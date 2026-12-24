@@ -94,18 +94,47 @@ class EnsureIdempotencyKey
         // The reservation row is a write like any other: under a burst of
         // retries it can lose the race for the write lock, so retry it instead
         // of returning a 500 to the client.
-        $record = retry(
-            times: 6,
-            callback: fn (): IdempotencyKey => IdempotencyKey::create([
-                'user_id' => $userId,
-                'key' => $key,
-                'request_hash' => $hash,
-                'expires_at' => now()->addHours(self::TTL_HOURS),
-            ]),
-            sleepMilliseconds: fn (int $attempt): int => $attempt * 100,
-            when: fn (\Throwable $e): bool => $e instanceof QueryException
-                && str_contains($e->getMessage(), 'database is locked'),
-        );
+        try {
+            $record = retry(
+                times: 6,
+                callback: fn (): IdempotencyKey => IdempotencyKey::create([
+                    'user_id' => $userId,
+                    'key' => $key,
+                    'request_hash' => $hash,
+                    'expires_at' => now()->addHours(self::TTL_HOURS),
+                ]),
+                sleepMilliseconds: fn (int $attempt): int => $attempt * 100,
+                when: fn (\Throwable $e): bool => $e instanceof QueryException
+                    && str_contains($e->getMessage(), 'database is locked'),
+            );
+        } catch (QueryException $e) {
+            // Ten requests can arrive with one key at the same instant; the
+            // unique index picks a winner and this branch is a loser. That is
+            // a retry, not a server error: replay the winner's answer when it
+            // has one, and say "still running" while it does not.
+            if (! $this->isDuplicateKey($e)) {
+                throw $e;
+            }
+
+            $winner = IdempotencyKey::query()
+                ->where('user_id', $userId)
+                ->where('key', $key)
+                ->first();
+
+            if ($winner === null || $winner->response_code === null) {
+                return $this->inProgress();
+            }
+
+            if (! hash_equals($winner->request_hash, $hash)) {
+                throw new IdempotencyConflictException;
+            }
+
+            return new JsonResponse(
+                json_decode((string) $winner->response_body, true),
+                $winner->response_code,
+                ['Idempotent-Replay' => 'true'],
+            );
+        }
 
         $response = $next($request);
 

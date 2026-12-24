@@ -26,6 +26,7 @@ class OrderService
     public function __construct(
         private readonly CurrencyService $currencies,
         private readonly DiscountService $discounts,
+        private readonly WalletService $wallets,
     ) {}
 
     /**
@@ -174,6 +175,9 @@ class OrderService
                 'status' => OrderStatus::Cancelled,
                 'cancelled_at' => now(),
             ]);
+
+            // Whatever the wallet covered goes back to the wallet.
+            $this->wallets->refund($order);
         });
 
         return $order->refresh()->load('items', 'payment');

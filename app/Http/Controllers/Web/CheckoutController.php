@@ -7,6 +7,8 @@ use App\Models\Order;
 use App\Payments\PaymentGatewayManager;
 use App\Services\OrderService;
 use App\Services\PaymentService;
+use App\Services\WalletService;
+use App\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly OrderService $orders,
         private readonly PaymentService $payments,
+        private readonly WalletService $wallets,
     ) {}
 
     public function show(PaymentGatewayManager $gateways): View
@@ -31,6 +34,7 @@ class CheckoutController extends Controller
             'email' => ['required', 'email', 'max:255'],
             'items' => ['required', 'json'],
             'discount_code' => ['nullable', 'string', 'max:40'],
+            'use_wallet' => ['nullable', 'boolean'],
         ]);
 
         /** @var array<int, array{product_id: int, quantity: int}> $lines */
@@ -51,12 +55,31 @@ class CheckoutController extends Controller
             return back()->withErrors(['items' => 'مفيش بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
         }
 
-        $order = DB::transaction(function () use ($lines, $request, $gateway, $validated): Order {
+        $order = DB::transaction(function () use ($lines, $request, $validated): Order {
             $order = $this->orders->create($request->user(), $lines, $validated['discount_code'] ?? null);
-            $this->payments->startCheckout($order, $gateway);
+
+            if ($request->boolean('use_wallet')) {
+                // Store credit covers as much of the bill as it can; the rest
+                // goes to the gateway.
+                $due = Money::of($order->total_minor, $order->currency);
+                $covered = $this->wallets->charge($request->user(), $order, $due);
+
+                $order->forceFill([
+                    'wallet_paid_minor' => $covered->minor,
+                    'total_minor' => $due->minor - $covered->minor,
+                ])->save();
+            }
 
             return $order;
         });
+
+        if ($order->total_minor === 0) {
+            // The wallet paid for everything, so there is nothing to send to a
+            // gateway — settle it and queue delivery.
+            $this->payments->markPaid($order);
+        } else {
+            $this->payments->startCheckout($order, $gateway);
+        }
 
         return redirect()
             ->route('orders.show', $order)

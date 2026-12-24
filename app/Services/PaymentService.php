@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Jobs\FulfillOrder;
+use App\Models\AdminAlert;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Payments\PaymentEvent;
@@ -114,6 +115,13 @@ class PaymentService
                 }
             } else {
                 $payment->update(['status' => PaymentStatus::Failed]);
+
+                app(AlertService::class)->raise(
+                    AdminAlert::TYPE_PAYMENT_FAILED,
+                    'دفعة فشلت: '.$order->reference,
+                    'البوابة '.$provider.' رجّعت فشل.',
+                    ['order_id' => $order->id, 'provider' => $provider],
+                );
             }
 
             return $payment;

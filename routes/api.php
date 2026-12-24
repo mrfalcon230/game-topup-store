@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ActivityLogController;
+use App\Http\Controllers\Api\V1\Admin\AlertController;
+use App\Http\Controllers\Api\V1\Admin\SupportAdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\SupportTicketController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Middleware\EnsureIdempotencyKey;
 use Illuminate\Support\Facades\Route;
@@ -39,12 +42,26 @@ Route::prefix('v1')->group(function (): void {
         Route::get('orders/{order}', [OrderController::class, 'show']);
         Route::post('orders/{order}/cancel', [OrderController::class, 'cancel']);
         Route::post('orders/{order}/checkout', [OrderController::class, 'checkout']);
+
+        // Support: a customer only ever sees their own tickets.
+        Route::get('tickets', [SupportTicketController::class, 'index']);
+        Route::post('tickets', [SupportTicketController::class, 'store']);
+        Route::get('tickets/{ticket}', [SupportTicketController::class, 'show']);
+        Route::post('tickets/{ticket}/messages', [SupportTicketController::class, 'reply']);
     });
 
     // Admin-only reporting.
     Route::middleware(['auth:sanctum', 'throttle:api', 'admin'])->group(function (): void {
         Route::get('admin/activity', [ActivityLogController::class, 'index']);
         Route::post('admin/uploads', [UploadController::class, 'store']);
+
+        Route::get('admin/alerts', [AlertController::class, 'index']);
+        Route::post('admin/alerts/{alert}/read', [AlertController::class, 'markRead']);
+
+        Route::get('admin/tickets', [SupportAdminController::class, 'index']);
+        Route::get('admin/tickets/{ticket}', [SupportAdminController::class, 'show']);
+        Route::post('admin/tickets/{ticket}/messages', [SupportAdminController::class, 'reply']);
+        Route::post('admin/tickets/{ticket}/close', [SupportAdminController::class, 'close']);
     });
 
     // Catalog administration.

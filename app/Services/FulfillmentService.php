@@ -7,9 +7,15 @@ use App\Enums\ProductCodeStatus;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Jobs\SendOrderWebhook;
+use App\Mail\OrderDeliveredMail;
+use App\Models\AdminAlert;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\ProductCode;
+use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * Turns a paid order into delivered codes. Codes are claimed with a locking
@@ -65,6 +71,49 @@ class FulfillmentService
 
         SendOrderWebhook::dispatch($order->refresh());
 
+        $this->notifyCustomer($order);
+        $this->warnAboutLowStock($order);
+
         return $order;
+    }
+
+    private function notifyCustomer(Order $order): void
+    {
+        $email = $order->user?->email;
+
+        if ($email === null) {
+            return;
+        }
+
+        try {
+            Mail::to($email)->queue(new OrderDeliveredMail($order->refresh()));
+        } catch (Throwable $e) {
+            // The order is delivered either way; the mail can be resent.
+            report($e);
+        }
+    }
+
+    private function warnAboutLowStock(Order $order): void
+    {
+        $threshold = (int) Setting::get('low_stock_threshold', '5');
+
+        foreach ($order->items as $item) {
+            $product = Product::query()->find($item->product_id);
+
+            if ($product === null) {
+                continue;
+            }
+
+            $remaining = $product->codes()->where('status', ProductCodeStatus::Available)->count();
+
+            if ($remaining <= $threshold) {
+                app(AlertService::class)->raise(
+                    AdminAlert::TYPE_LOW_STOCK,
+                    'المخزون قرّب يخلص: '.$product->name,
+                    'فضل '.$remaining.' كود متاح.',
+                    ['product_id' => $product->id, 'remaining' => $remaining],
+                );
+            }
+        }
     }
 }

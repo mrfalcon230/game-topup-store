@@ -126,6 +126,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('currencies/{code}', [Admin\CurrencyController::class, 'update'])->name('currencies.update');
     Route::post('currencies/refresh', [Admin\CurrencyController::class, 'refresh'])->name('currencies.refresh');
 
+    Route::get('activity', [Admin\ActivityLogController::class, 'index'])->name('activity.index');
+
     Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
     Route::post('reviews/{review}/approve', [Admin\ReviewController::class, 'approve'])->name('reviews.approve');
     Route::post('reviews/{review}/reject', [Admin\ReviewController::class, 'reject'])->name('reviews.reject');

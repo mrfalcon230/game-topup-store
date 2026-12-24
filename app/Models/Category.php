@@ -15,6 +15,8 @@ class Category extends Model
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
+    use \App\Support\LogsActivity;
+
     protected $fillable = [
         'meta_title',
         'meta_description',

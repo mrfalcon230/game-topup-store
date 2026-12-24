@@ -20,6 +20,7 @@ class ProductController extends Controller
             ->active()
             ->search($request->query('q'))
             ->when($request->query('platform'), fn ($query, $platform) => $query->where('platform', $platform))
+            ->with('images')
             ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
             ->orderBy('name')
             ->paginate(PageSize::for($request, 15, 50));
@@ -31,7 +32,7 @@ class ProductController extends Controller
     {
         abort_if(! $product->is_active && ! (request()->user()?->isAdmin() ?? false), 404);
 
-        return new ProductResource($product->loadCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')]));
+        return new ProductResource($product->loadCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])->load('images'));
     }
 
     public function store(StoreProductRequest $request): JsonResponse

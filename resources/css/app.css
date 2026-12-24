@@ -979,7 +979,7 @@ html { -webkit-text-size-adjust: 100%; }
 /* ---------- شبكة المنتجات ---------- */
 .tu-pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .tu-pcard { display: flex; flex-direction: column; background: var(--card); border: var(--s-1) solid var(--card-border); border-radius: var(--r-md); overflow: hidden; }
-.tu-pcard__art { position: relative; display: block; aspect-ratio: 16 / 10; background: var(--panel); }
+.tu-pcard__art { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--panel); }
 .tu-pcard__art img { width: 100%; height: 100%; object-fit: cover; }
 .tu-pcard__art .tu-art { position: absolute; inset: 0; justify-content: center; }
 .tu-pcard__off {
@@ -987,13 +987,14 @@ html { -webkit-text-size-adjust: 100%; }
     border-radius: var(--s-6); background: var(--brand-500); color: var(--on-brand);
     font: 700 var(--s-11)/var(--s-20) 'Inter', sans-serif; font-variant-numeric: tabular-nums;
 }
-.tu-pcard__b { display: flex; flex-direction: column; flex: 1; padding: var(--sp-2) var(--s-10) var(--s-10); }
+.tu-pcard__b { display: flex; flex-direction: column; flex: 1; gap: 2px; padding: 8px var(--s-10) var(--s-10); }
 .tu-pcard__t {
     font-size: var(--s-12); line-height: var(--s-17); font-weight: 600; color: var(--fg);
+    margin: 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    text-overflow: ellipsis; word-break: normal; min-height: var(--s-34);
+    text-overflow: ellipsis; word-break: normal;
 }
-.tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin-top: auto; padding-top: var(--s-6); flex-wrap: nowrap; white-space: nowrap; }
+.tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin: 0; padding-top: 0; flex-wrap: nowrap; white-space: nowrap; font-size: var(--s-11); line-height: var(--s-15); }
 .tu-pcard__p b { font: 700 var(--s-13)/var(--s-16) 'Inter', sans-serif; color: var(--fg); font-variant-numeric: tabular-nums; }
 .tu-pcard__p s { font: 500 var(--s-10)/var(--s-13) 'Inter', sans-serif; color: var(--fg-low); }
 
@@ -1004,7 +1005,7 @@ html { -webkit-text-size-adjust: 100%; }
     background: var(--header); border-top: var(--s-1) solid var(--border);
     padding: var(--s-6) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));
 }
-.tu-nav a { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); font-size: var(--s-10); line-height: var(--s-13); color: var(--fg-low); }
+.tu-nav a { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); font-size: var(--s-10); line-height: var(--s-13); color: var(--fg-mid); }
 .tu-nav a svg { width: var(--s-20); height: var(--s-20); }
 .tu-nav a.is-on { color: var(--brand-500); }
 @media (max-width: 1039px) { .tu-app { padding-bottom: 68px; } }
@@ -1308,7 +1309,9 @@ img.tu-art__img--contain {
 }
 
 .tu-ban__micro {
-    color: #6b7772;
+    /* 11px grey on the light section needs more than the muted ink: #6b7772
+       measured 4.16:1. */
+    color: #4c5751;
 }
 
 /* The platform letter that stands in when a logo is missing: 9.5px of grey

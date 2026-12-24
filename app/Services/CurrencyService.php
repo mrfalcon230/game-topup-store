@@ -103,6 +103,8 @@ class CurrencyService
     {
         Cache::forget(self::CACHE_KEY.'.map');
         Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::CACHE_KEY.'.enabled');
+        Cache::forget(self::CACHE_KEY.'.margins');
     }
 
     /**
@@ -110,33 +112,49 @@ class CurrencyService
      */
     public function margin(Currency $currency): array
     {
-        $row = CurrencyRate::query()->where('code', $currency->value)->first();
+        // Read once per request at most: a catalogue page converts every card
+        // in every currency, and a query per card is an N+1 on the hot path.
+        $margins = Cache::remember(self::CACHE_KEY.'.margins', 300, function (): array {
+            return CurrencyRate::query()->get()->mapWithKeys(fn (CurrencyRate $row): array => [
+                $row->code->value => [
+                    'type' => $row->margin_type ?? CurrencyRate::MARGIN_NONE,
+                    'value' => (float) ($row->margin_value ?? 0),
+                ],
+            ])->all();
+        });
 
-        return [
-            'type' => $row?->margin_type ?? CurrencyRate::MARGIN_NONE,
-            'value' => (float) ($row?->margin_value ?? 0),
-        ];
+        return $margins[$currency->value] ?? ['type' => CurrencyRate::MARGIN_NONE, 'value' => 0.0];
     }
 
     public function isEnabled(Currency $currency): bool
     {
-        return CurrencyRate::query()
-            ->where('code', $currency->value)
-            ->where('enabled', true)
-            ->exists();
+        foreach ($this->enabledRates() as $row) {
+            if ($row->code === $currency) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
+     * The currencies on sale, in the order the store shows them.
+     *
+     * Cached: the catalogue converts every product into every one of them, and
+     * a query per product was the other half of the API's N+1.
+     *
      * @return array<int, CurrencyRate>
      */
     public function enabledRates(): array
     {
-        return CurrencyRate::query()
-            ->where('enabled', true)
-            ->orderByDesc('is_base')
-            ->orderBy('code')
-            ->get()
-            ->all();
+        return Cache::remember(self::CACHE_KEY.'.enabled', 300, function (): array {
+            return CurrencyRate::query()
+                ->where('enabled', true)
+                ->orderByDesc('is_base')
+                ->orderBy('code')
+                ->get()
+                ->all();
+        });
     }
 
     /**

@@ -50,10 +50,26 @@ class AppServiceProvider extends ServiceProvider
         // Dates are written for Arabic readers everywhere in the app.
         Carbon::setLocale('ar');
 
-        // Throttles are keyed per token (or per IP before authentication) so
-        // one noisy client cannot exhaust the allowance of another.
-        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
-            ->by($request->user()?->id ?: $request->ip()));
+        // Throttles are keyed per visitor, not per address. Egyptian mobile
+        // carriers put thousands of people behind one NAT address, so an IP
+        // bucket locks a whole network out of the store: the signed-in user or
+        // the session is the visitor, and the address keeps a much higher
+        // ceiling only as a flood guard.
+        RateLimiter::for('api', function (Request $request) {
+            $visitor = $request->user()?->id
+                ? 'u:'.$request->user()->id
+                : ($request->hasSession() ? 's:'.$request->session()->getId() : null);
+
+            $limits = [Limit::perMinute(600)->by('ip:'.$request->ip())];
+
+            if ($visitor !== null) {
+                $limits[] = Limit::perMinute(60)->by($visitor);
+            } else {
+                $limits[] = Limit::perMinute(60)->by('ip:'.$request->ip());
+            }
+
+            return $limits;
+        });
 
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip()));

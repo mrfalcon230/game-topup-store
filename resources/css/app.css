@@ -1290,3 +1290,257 @@ img.tu-art__img--contain {
     object-fit: contain;
     background: #0b0f0d;
 }
+
+/* The promo banner sits on a white card in the light theme, so its own copy
+   cannot stay white: the CTA is green with white type, and the small print is
+   ink. Without this the banner read as white-on-white (1:1). */
+.tu-ban__cta,
+.tu-ban__cta:visited {
+    color: #ffffff;
+}
+
+.tu-ban__sub {
+    color: #4c5751;
+}
+
+.tu-ban__sub bdi {
+    color: #0b0f0d;
+}
+
+.tu-ban__micro {
+    color: #6b7772;
+}
+
+/* The platform letter that stands in when a logo is missing: 9.5px of grey
+   needs to be darker than the muted ink to clear 4.5:1. */
+.tu-pmark {
+    color: #414b45;
+}
+
+/* Last word on the promo banner: a rule inside the storefront's own block was
+   handing the CTA a near-black colour, which on the green button is 2.13:1.
+   This wins regardless of where that block sits. */
+.tu-ban a.tu-ban__cta,
+.tu-ban a.tu-ban__cta:visited,
+.tu-ban__cta,
+.tu-btn--on-dark {
+    color: #fff !important;
+}
+
+/* Slider dots: white fill with the accent ring reads on both the picture and
+   the card behind it, and the active dot is the accent itself. */
+.tu-ban__dot {
+    background: #fff;
+    border: 2px solid #14532d;
+}
+
+.tu-ban__dot--active {
+    background: #14532d;
+    border-color: #14532d;
+}
+
+/* The slider dots carry their own rules further up with a heavier selector;
+   this is the last word so a dot is white with the accent ring either way. */
+.tu-ban .tu-ban__dot {
+    background: #fff !important;
+    border: 2px solid #14532d !important;
+}
+
+.tu-ban .tu-ban__dot--active {
+    background: #14532d !important;
+    border-color: #14532d !important;
+}
+
+/* A disabled primary button keeps the accent but must still be readable: the
+   default 50% opacity put white type on a pale green (2.9:1). */
+.btn-primary:disabled,
+.btn-primary[disabled] {
+    opacity: 1;
+    background: #4c5751;
+    color: #fff;
+}
+
+/* The storefront's own element resets are heavier than a single class, and the
+   Tailwind button classes lose to them. These rules settle it for good: every
+   primary button in the store is the accent with white type, the stand-in
+   platform letter is dark enough to read, and a disabled button is a solid
+   muted grey instead of 50% opacity. */
+.tu-app button.btn-primary,
+.tu-app a.btn-primary {
+    background-color: #0f3d22 !important;
+    color: #fff !important;
+}
+
+.tu-app a.btn-primary.is-disabled,
+.tu-app a.btn-primary.pointer-events-none {
+    background-color: #4c5751 !important;
+    color: #fff !important;
+    opacity: 1 !important;
+}
+
+.tu-app .tu-pmark {
+    color: #414b45 !important;
+}
+
+/* The card frame follows the art: wide artwork fills a 4:3 frame, square
+   artwork fills a square one. Either way the picture fills the frame on the
+   store's own surface, so a card is the card, not a white box with a logo
+   floating in it. */
+.tu-card__art,
+.tu-pcard__art,
+.tu-art__frame {
+    aspect-ratio: 4 / 3;
+    background: #f5f5f5;
+}
+
+.tu-card__art:has(img.tu-art__img--contain),
+.tu-pcard__art:has(img.tu-art__img--contain),
+.tu-art__frame:has(img.tu-art__img--contain) {
+    aspect-ratio: 1 / 1;
+}
+
+img.tu-art__img,
+img.tu-art__img--contain {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #f5f5f5;
+}
+
+/* The picture fills the card frame whatever the artwork's own shape: the frame
+   carries the ratio, the image is pinned inside it, so a square file and a wide
+   file both fill the card instead of collapsing to zero height. */
+.tu-card__art,
+.tu-pcard__art,
+.tu-art__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: #f5f5f5;
+    aspect-ratio: 4 / 3;
+}
+
+.tu-card__art img,
+.tu-pcard__art img,
+.tu-art__frame img,
+img.tu-art__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* The hero picture keeps the banner's own sizing: forcing it to fill the row
+   squeezed the copy into a column one character wide. It is enlarged through
+   the banner's own frame instead, never by stretching the image. */
+.tu-ban__card {
+    height: auto;
+    max-height: 320px;
+    object-fit: contain;
+}
+
+/* The hero card is the product: on a desktop row it takes a third of the width
+   instead of sitting at 160px, and on a phone it keeps the banner's own size. */
+@media (min-width: 900px) {
+    .tu-ban__card {
+        width: 36% !important;
+        max-width: 420px !important;
+        height: auto !important;
+        object-fit: contain;
+    }
+}
+
+/* The banner is a row of copy and card, not a fixed-height box: the height
+   follows its content so there is no dead space above the words, and the two
+   columns are centred against each other. */
+.tu-ban {
+    height: auto;
+    min-height: 260px;
+}
+
+.tu-ban__in {
+    position: relative;
+    inset: auto;
+    padding-block: var(--sp-6);
+    justify-content: center;
+}
+
+@media (min-width: 900px) {
+    .tu-ban__in {
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-6);
+        padding-block: var(--sp-7);
+    }
+
+    .tu-ban__copy {
+        max-width: 58%;
+    }
+}
+
+/* The card art sits straight on the card: no panel, no inner border, no grey
+   plate behind it. The picture is the product, and a white box around it is
+   exactly what made the first version look like a template. */
+.tu-card__art,
+.tu-pcard__art,
+.tu-art__frame {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+/* On a phone the card comes first and the words follow; on a desktop the two
+   sit side by side, the picture taking 40% of the row. */
+.tu-ban__in {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.tu-ban__card {
+    order: -1;
+    width: 64%;
+    max-width: 260px;
+    margin-bottom: var(--sp-3);
+}
+
+@media (min-width: 900px) {
+    .tu-ban__in {
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-7);
+    }
+
+    .tu-ban__copy {
+        max-width: 56%;
+    }
+
+    .tu-ban__card {
+        order: 0;
+        width: 40%;
+        max-width: 460px;
+        margin-bottom: 0;
+    }
+}
+
+/* The value sits on the picture itself, the way every real gift-card shop does
+   it: twenty-five cards of one brand are told apart by the number, not by
+   reading the small print under each one. */
+.tu-pcard__amt {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    z-index: 2;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #0b0f0d;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    box-shadow: 0 1px 3px rgba(11, 15, 13, 0.18);
+}

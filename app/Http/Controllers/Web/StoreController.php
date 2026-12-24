@@ -35,7 +35,12 @@ class StoreController extends Controller
             ->when($sort === 'price_asc', fn ($query) => $query->orderBy('price_minor'))
             ->when($sort === 'price_desc', fn ($query) => $query->orderByDesc('price_minor'))
             ->when($sort === 'newest', fn ($query) => $query->orderByDesc('id'))
-            ->when(! in_array($sort, ['price_asc', 'price_desc', 'newest'], true), fn ($query) => $query->orderBy('platform')->orderBy('price_minor'))
+            // The default order mixes the platforms. Grouping by platform put
+            // every Apple card in a row, which reads as one product repeated
+            // rather than a shop with ten brands on the shelf.
+            ->when(! in_array($sort, ['price_asc', 'price_desc', 'newest'], true), fn ($query) => $query
+                ->orderByRaw('(id * 37) % 101')
+                ->orderBy('price_minor'))
             ->paginate(24)
             ->withQueryString();
 
@@ -43,6 +48,15 @@ class StoreController extends Controller
             'products' => $products,
             'platforms' => Product::query()->active()->distinct()->orderBy('platform')->pluck('platform'),
             'categories' => Category::query()->orderBy('position')->get(),
+            // One card per platform for the «الأكثر مبيعاً» row: ten brands on
+            // the first screen, never the same artwork twice in a row.
+            'popular' => $catalogue()
+                ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
+                ->orderBy('price_minor')
+                ->get()
+                ->unique('platform')
+                ->take(10)
+                ->values(),
             'shelves' => $catalogue()
                 ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
                 ->orderBy('price_minor')

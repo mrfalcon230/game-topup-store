@@ -34,7 +34,9 @@
         }
 
         $__dealItems = $__items->whereNotNull('compare_at_price_minor')->take(2);
-        $__popular = $__items->take(8);
+        // One card per platform, so the first row shows ten brands instead of
+        // eight prices of the same one.
+        $__popular = collect($popular ?? [])->take(10);
 
         // شرائح البانر: أول ٣ منتجات في الكتالوج، كل واحدة بسعرها من نفس صف
         // العملة. مفيش رقم مكتوب بإيدنا.
@@ -80,7 +82,7 @@
                                     <p class="tu-ban__t">{{ $__slideNames[$loop->index] }}</p>
                                 @endif
                                 <p class="tu-ban__sub">
-                                    {{ $__slideNames[$loop->index] }} — بـ <bdi dir="ltr">{{ $__slidePrices[$loop->index] }}</bdi>
+                                    {{ $__slideNames[$loop->index] }} — <bdi dir="ltr">{{ $__slidePrices[$loop->index] }}</bdi>
                                 </p>
                                 <a class="tu-ban__cta" href="{{ $__slideUrls[$loop->index] }}" @if ($loop->index !== 0) tabindex="-1" @endif>اشحن الآن</a>
                                 <p class="tu-ban__micro">الكود بيظهر في صفحة الطلب بعد الدفع</p>
@@ -204,45 +206,27 @@
 
         <div class="tu-pgrid">
             @foreach ($__popular as $product)
-                @php
-                    $__row = $__priceRows[$product->id] ?? null;
-                    $__n = trim((string) $product->name);
-                    $__cut = strrpos($__n, ' ');
-                    $__tail = $__cut === false ? '' : substr($__n, $__cut + 1);
-                    $__face = is_numeric($__tail) ? $__tail : '';
-                @endphp
-                <article class="tu-pcard">
-                    <a href="{{ route('store.show', $product) }}" class="tu-pcard__art">
-                        @if (\App\Support\BrandArt::url($product->platform) ?? $product->image_url)
-                            <img class="tu-art__img tu-art__img--{{ \App\Support\BrandArt::fit($product->platform) }}"
-                                 src="{{ \App\Support\BrandArt::url($product->platform) ?? $product->image_url }}"
-                                 alt="{{ $product->platform }} gift card"
-                                 loading="lazy" decoding="async">
-                        @else
-                            <span class="tu-art @if ($__face === '') tu-art--plain @endif">
-                                <span class="tu-art__mark">@include('partials.platform-mark', ['platform' => $product->platform, 'fallback' => mb_substr($product->platform, 0, 1)])</span>
-                                @if ($__face !== '')
-                                    <span class="tu-art__num">{{ $__face }}</span>
-                                @endif
-                                <span class="tu-art__cap">{{ $product->region }} GIFT CARD</span>
-                            </span>
-                        @endif
-                        @if (! empty($__row['discount_percent'] ?? null))
-                            <span class="tu-pcard__off"><bdi dir="ltr">-{{ $__row['discount_percent'] ?? null }}%</bdi></span>
-                        @endif
-                    </a>
-                    <div class="tu-pcard__b">
-                        <h3 class="tu-pcard__t">{{ $product->name }}</h3>
-                        <p class="tu-pcard__p">
-                            <b>{{ $__row['formatted'] ?? null }}</b>
-                            @if (! empty($__row['compare_at_price_formatted'] ?? null))
-                                <s>{{ $__row['compare_at_price_formatted'] ?? null }}</s>
-                            @endif
-                        </p>
-                    </div>
-                </article>
+                @include('store.partials.product-card', ['product' => $product])
             @endforeach
         </div>
+    </section>
+
+    {{-- ٤ب. كل البطاقات: نفس الكارت، مفلتر ومرقّم --}}
+    <section class="tu-wrap tu-sec" id="all-cards">
+        <div class="tu-sec__hd">
+            <h2 class="tu-sec__t">كل البطاقات</h2>
+            <span class="tu-filters__count">{{ $products->total() }} بطاقة</span>
+        </div>
+
+        @if (! $products->isEmpty())
+            <div class="tu-pgrid">
+                @foreach ($products as $product)
+                    @include('store.partials.product-card', ['product' => $product])
+                @endforeach
+            </div>
+
+            <div class="mt-6">{{ $products->links() }}</div>
+        @endif
     </section>
 
     {{-- ٥. عروض النهاردة --}}
@@ -288,70 +272,6 @@
         </section>
     @endif
 
-    {{-- ٦. رفوف الفئات --}}
-    @foreach ($platforms as $__plat)
-        @php $__items = collect($__shelves[$__plat] ?? [])->take(6); @endphp
-        @if (! $__items->isEmpty())
-            <section class="tu-wrap tu-sec">
-                <div class="tu-sec__hd">
-                    <h2 class="tu-sec__t">بطاقات {{ $__plat }}</h2>
-                    <a href="{{ route('store.index') }}?platform={{ urlencode($__plat) }}" class="tu-sec__more">
-                        شوف الكل
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-                    </a>
-                </div>
-
-                <div class="tu-shelf">
-                    @foreach ($__items as $product)
-                        @php
-                            $__row = $__priceRows[$product->id] ?? null;
-                            $__n = trim((string) $product->name);
-                            $__cut = strrpos($__n, ' ');
-                            $__tail = $__cut === false ? '' : substr($__n, $__cut + 1);
-                            $__face = is_numeric($__tail) ? $__tail : '';
-                        @endphp
-                        <article class="tu-card">
-                            <a href="{{ route('store.show', $product) }}" class="tu-card__art">
-                                @if ($product->image_url ?? null)
-                                    @php($__art = \App\Support\BrandArt::url($product->platform) ?? $product->image_url)
-                                <img class="tu-art__img tu-art__img--{{ \App\Support\BrandArt::fit($product->platform) }}"
-                                     src="{{ $__art }}" alt="{{ $product->platform }} gift card" loading="lazy" decoding="async">
-                                @else
-                                    <span class="tu-art @if ($__face === '') tu-art--plain @endif">
-                                        <span class="tu-art__mark">@include('partials.platform-mark', ['platform' => $product->platform, 'fallback' => mb_substr($product->platform, 0, 1)])</span>
-                                        @if ($__face !== '')
-                                            <span class="tu-art__num">{{ $__face }}</span>
-                                        @endif
-                                        <span class="tu-art__cap">{{ $product->region }} GIFT CARD</span>
-                                    </span>
-                                @endif
-                            </a>
-                            <div class="tu-card__b">
-                                <h3 class="tu-card__t">{{ $product->name }}</h3>
-                                <p class="tu-card__reg">
-                                    <span class="tu-reg">{{ $product->region }}</span>
-                                    <span>{{ $product->platform }}</span>
-                                </p>
-                                <div class="tu-card__price">
-                                    <span class="tu-price">{{ $__row['formatted'] ?? null }}</span>
-                                    @if (! empty($__row['discount_percent'] ?? null))
-                                        <s class="tu-was">{{ $__row['compare_at_price_formatted'] ?? null }}</s>
-                                        <span class="tu-badge"><bdi dir="ltr">-{{ $__row['discount_percent'] ?? null }}%</bdi></span>
-                                    @endif
-                                </div>
-                                @if ($product->available_codes_count > 0)
-                                    <p class="tu-stock"><i class="tu-dot"></i>تسليم فوري</p>
-                                @else
-                                    <p class="tu-stock tu-stock--out"><i class="tu-dot tu-dot--out"></i>غير متوفر</p>
-                                @endif
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-    @endforeach
-
     {{-- ٧. شريط الثقة --}}
     <section class="tu-wrap tu-sec">
         <div class="tu-trust">
@@ -380,26 +300,7 @@
     </section>
 
     {{-- ٨. فئات الفكة --}}
-    <section class="tu-wrap tu-sec">
-        <div class="tu-sec__hd">
-            <h2 class="tu-sec__t">اختار بالفكة</h2>
-        </div>
-        <div class="tu-denoms">
-            @foreach (collect($platforms)->take(3) as $__plat)
-                <div class="tu-den">
-                    <p class="tu-den__t">
-                        @include('partials.platform-mark', ['platform' => $__plat, 'fallback' => mb_substr($__plat, 0, 1)])
-                        {{ $__plat }}
-                    </p>
-                    <div class="tu-chips">
-                        <a href="{{ route('store.index') }}?platform={{ urlencode($__plat) }}" class="tu-chip"><bdi dir="ltr">500</bdi> ج.م</a>
-                        <a href="{{ route('store.index') }}?platform={{ urlencode($__plat) }}" class="tu-chip"><bdi dir="ltr">1,000</bdi> ج.م</a>
-                        <a href="{{ route('store.index') }}?platform={{ urlencode($__plat) }}" class="tu-chip"><bdi dir="ltr">2,000</bdi> ج.م</a>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </section>
+    
 
     {{-- ٩. شريط التنقّل السفلي — موبايل بس --}}
     <nav class="tu-nav" aria-label="التنقل">

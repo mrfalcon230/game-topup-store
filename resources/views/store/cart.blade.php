@@ -59,7 +59,7 @@
                     <dd><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="$store.money.format($store.cart.total)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500" x-text="$store.money.symbol">ج.م</bdi></span></dd>
                 </div>
             </dl>
-            <a href="{{ route('checkout.show') }}" class="btn-primary mt-5 w-full" :class="$store.cart.count === 0 && 'pointer-events-none opacity-50'">إتمام الشراء</a>
+            <a href="{{ route('checkout.show') }}" class="btn-primary mt-5 w-full" :class="$store.cart.count === 0 && 'pointer-events-none is-disabled'">إتمام الشراء</a>
             <a href="{{ route('store.index') }}" class="btn-ghost mt-2 w-full">أكمل التسوق</a>
         </aside>
     </div>

@@ -83,7 +83,19 @@ class WalletService
                 throw ValidationException::withMessages(['wallet' => 'مفيش رصيد كافي في المحفظة.']);
             }
 
-            $wallet->forceFill(['balance_minor' => $wallet->balance_minor - $spendable])->save();
+            // Conditional decrement: the balance only moves while it still
+            // holds the money, so two checkouts racing on one wallet can never
+            // spend the same pound twice or push the balance below zero.
+            $taken = Wallet::query()
+                ->whereKey($wallet->id)
+                ->where('balance_minor', '>=', $spendable)
+                ->decrement('balance_minor', $spendable);
+
+            if ($taken !== 1) {
+                throw ValidationException::withMessages(['wallet' => 'مفيش رصيد كافي في المحفظة.']);
+            }
+
+            $wallet->refresh();
 
             WalletTransaction::query()->create([
                 'wallet_id' => $wallet->id,
@@ -139,13 +151,25 @@ class WalletService
             $this->for($user);
 
             $wallet = Wallet::query()->where('user_id', $user->id)->lockForUpdate()->firstOrFail();
-            $after = $wallet->balance_minor + $signedAmount;
 
-            if ($after < 0) {
-                throw ValidationException::withMessages(['wallet' => 'الرصيد مش كافي.']);
+            if ($signedAmount < 0) {
+                // Take the money only if it is still there. The guard lives in
+                // the WHERE clause, so a concurrent spend cannot slip between
+                // the read and the write.
+                $moved = Wallet::query()
+                    ->whereKey($wallet->id)
+                    ->where('balance_minor', '>=', -$signedAmount)
+                    ->decrement('balance_minor', -$signedAmount);
+
+                if ($moved !== 1) {
+                    throw ValidationException::withMessages(['wallet' => 'الرصيد مش كافي.']);
+                }
+            } else {
+                Wallet::query()->whereKey($wallet->id)->increment('balance_minor', $signedAmount);
             }
 
-            $wallet->forceFill(['balance_minor' => $after])->save();
+            $wallet->refresh();
+            $after = $wallet->balance_minor;
 
             WalletTransaction::query()->create([
                 'wallet_id' => $wallet->id,

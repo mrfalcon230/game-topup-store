@@ -91,6 +91,7 @@ class ProductController extends Controller
             'region' => ['nullable', 'string', 'size:2'],
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:1'],
+            'compare_at_price' => ['nullable', 'numeric', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             'image' => ['nullable', 'file', 'max:4096'],
             'remove_image' => ['nullable', 'boolean'],
@@ -103,6 +104,10 @@ class ProductController extends Controller
             'region' => $data['region'] ?? 'EG',
             'description' => $data['description'] ?? null,
             'price_minor' => (int) round($data['price'] * 100),
+            // Null when the seller leaves it empty: no discount, no badge.
+            'compare_at_price_minor' => filled($data['compare_at_price'] ?? null)
+                ? (int) round(((float) $data['compare_at_price']) * 100)
+                : null,
             'currency' => $product?->currency ?? Currency::EGP,
             'is_active' => (bool) ($data['is_active'] ?? false),
         ];

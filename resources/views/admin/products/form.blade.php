@@ -35,6 +35,12 @@
                 <input class="input" id="price" name="price" type="number" step="0.01" min="1" value="{{ old('price', $product->exists ? number_format($product->price_minor / 100, 2, '.', '') : '') }}" required>
                 @error('price')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
+            <div>
+                <label class="label" for="compare_at_price">السعر قبل الخصم (اختياري)</label>
+                <input class="input" id="compare_at_price" name="compare_at_price" type="number" step="0.01" min="0" value="{{ old('compare_at_price', $product->compare_at_price_minor !== null ? number_format($product->compare_at_price_minor / 100, 2, '.', '') : '') }}">
+                <p class="mt-1 text-xs text-ink-500">سيبه فاضي لو مفيش خصم — البادج مش هتظهر.</p>
+                @error('compare_at_price')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
             <div class="flex items-end">
                 <label class="flex cursor-pointer items-center gap-2 text-sm">
                     <input type="hidden" name="is_active" value="0">

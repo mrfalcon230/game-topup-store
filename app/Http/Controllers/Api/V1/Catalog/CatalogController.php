@@ -141,10 +141,18 @@ class CatalogController extends Controller
                     $amount = $currencies->convert(Money::of($product->price_minor, $product->currency), $row->code);
                     $places = $row->code->exponent();
 
+                    $compareAt = $product->compare_at_price_minor !== null
+                        ? $currencies->convert(Money::of($product->compare_at_price_minor, $product->currency), $row->code)
+                        : null;
+
                     $prices[$row->code->value] = [
                         'amount_minor' => $amount->minor,
                         'decimals' => $places,
                         'formatted' => number_format($amount->minor / (10 ** $places), $places, '.', ''),
+                        'compare_at_price_minor' => $compareAt?->minor,
+                        'discount_percent' => ($compareAt !== null && $compareAt->minor > $amount->minor)
+                            ? (int) round(($compareAt->minor - $amount->minor) / $compareAt->minor * 100)
+                            : null,
                     ];
                 }
 
@@ -153,6 +161,8 @@ class CatalogController extends Controller
                     'sku' => $product->sku,
                     'base_currency' => $product->currency->value,
                     'base_price_minor' => $product->price_minor,
+                    'compare_at_price_minor' => $product->compare_at_price_minor,
+                    'discount_percent' => $product->discountPercent(),
                     'prices' => $prices,
                 ];
             });

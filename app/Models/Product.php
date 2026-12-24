@@ -30,6 +30,7 @@ class Product extends Model
         'description',
         'image_path',
         'price_minor',
+        'compare_at_price_minor',
         'supplier_stock',
         'manual_override',
         'currency',
@@ -82,6 +83,7 @@ class Product extends Model
     {
         return [
             'price_minor' => 'integer',
+            'compare_at_price_minor' => 'integer',
             'supplier_stock' => 'integer',
             'manual_override' => 'boolean',
             'currency' => Currency::class,
@@ -123,6 +125,21 @@ class Product extends Model
                 'size_bytes' => $image->size_bytes,
             ],
         ])->all();
+    }
+
+    /**
+     * The discount percentage, derived — never stored. Null when there is no
+     * compare-at price, or when it is not actually higher than the price.
+     */
+    public function discountPercent(): ?int
+    {
+        $compareAt = $this->compare_at_price_minor;
+
+        if ($compareAt === null || $compareAt <= $this->price_minor || $compareAt <= 0) {
+            return null;
+        }
+
+        return (int) round(($compareAt - $this->price_minor) / $compareAt * 100);
     }
 
     public function codes(): HasMany

@@ -42,10 +42,12 @@ class CatalogChangeRecorder
             'is_active' => (bool) $product->is_active,
         ], $product->name);
 
-        if ($action === 'updated' && $product->wasChanged('price_minor')) {
+        if ($action === 'updated' && $product->wasChanged(['price_minor', 'compare_at_price_minor'])) {
             $this->record('price', $product, 'updated', [
                 'sku' => $product->sku,
                 'price_minor' => (int) $product->price_minor,
+                'compare_at_price_minor' => $product->compare_at_price_minor,
+                'discount_percent' => $product->discountPercent(),
                 'currency' => $product->currency?->value,
             ], $product->name);
         }

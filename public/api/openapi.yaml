@@ -146,6 +146,8 @@ paths:
                         sku: { type: string }
                         base_currency: { type: string }
                         base_price_minor: { type: integer }
+                        compare_at_price_minor: { type: integer, nullable: true }
+                        discount_percent: { type: integer, nullable: true }
                         prices:
                           type: object
                           additionalProperties:
@@ -154,6 +156,8 @@ paths:
                               amount_minor: { type: integer }
                               decimals: { type: integer }
                               formatted: { type: string }
+                              compare_at_price_minor: { type: integer, nullable: true }
+                              discount_percent: { type: integer, nullable: true }
                   meta:
                     type: object
                     properties:
@@ -486,6 +490,11 @@ components:
         description: { type: string, nullable: true }
         currency: { type: string }
         price_minor: { type: integer }
+        compare_at_price_minor: { type: integer, nullable: true }
+        discount_percent:
+          type: integer
+          nullable: true
+          description: Derived from the price and the compare-at price; null when there is no discount.
         prices:
           type: array
           items:
@@ -495,6 +504,9 @@ components:
               amount_minor: { type: integer }
               decimals: { type: integer }
               formatted: { type: string }
+              compare_at_price_minor: { type: integer, nullable: true }
+              compare_at_price_formatted: { type: string, nullable: true }
+              discount_percent: { type: integer, nullable: true }
         image_url: { type: string, nullable: true }
         images:
           type: object

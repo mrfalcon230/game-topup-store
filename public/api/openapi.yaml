@@ -1,0 +1,551 @@
+openapi: 3.1.0
+info:
+  title: Topup Store API
+  version: 1.0.0
+  description: |
+    The store's API for resellers and partners.
+
+    Authentication uses an API key sent as `X-Api-Key` (or `Authorization: Bearer <key>`).
+    Every key carries scopes and its own rate limit. Prices come back in every enabled
+    currency, already converted, so a partner never has to do FX arithmetic.
+
+    Sync flow: call `GET /catalog/changes?since=<the last change you saw>` to pull a delta,
+    and register a webhook to be told when something changes.
+servers:
+  - url: https://your-store.example/api/v1
+    description: Production
+  - url: http://localhost:8000/api/v1
+    description: Local
+
+security:
+  - ApiKeyAuth: []
+
+tags:
+  - name: Catalog
+    description: Read-only catalog, stock and prices for partners.
+  - name: Reseller
+    description: Account balance, statements and orders paid from the balance.
+  - name: Keys
+    description: Self-service API key management.
+  - name: Webhooks
+    description: Where we POST catalog events.
+
+paths:
+  /catalog/categories:
+    get:
+      tags: [Catalog]
+      summary: List categories
+      security:
+        - ApiKeyAuth: [catalog:read]
+      responses:
+        '200':
+          description: Categories with their product counts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Category' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /catalog/products:
+    get:
+      tags: [Catalog]
+      summary: List products
+      security:
+        - ApiKeyAuth: [catalog:read]
+      parameters:
+        - { name: platform, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string }, description: Category slug }
+        - { name: updated_since, in: query, schema: { type: string, format: date-time } }
+        - { name: per_page, in: query, schema: { type: integer, maximum: 100, default: 50 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: A cursor-paginated page of products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Product' }
+                  links: { type: object }
+                  meta: { type: object }
+
+  /catalog/products/{id}:
+    get:
+      tags: [Catalog]
+      summary: One product
+      security:
+        - ApiKeyAuth: [catalog:read]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The product
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Product' }
+        '404': { description: Not found or inactive }
+
+  /catalog/stock:
+    get:
+      tags: [Catalog]
+      summary: Available stock per SKU
+      security:
+        - ApiKeyAuth: [stock:read]
+      responses:
+        '200':
+          description: Stock rows
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        sku: { type: string }
+                        product_id: { type: integer }
+                        available: { type: integer }
+                        in_stock: { type: boolean }
+                        supplier_stock: { type: integer, nullable: true }
+                        updated_at: { type: string, format: date-time }
+
+  /catalog/prices:
+    get:
+      tags: [Catalog]
+      summary: Every product priced in every enabled currency
+      security:
+        - ApiKeyAuth: [prices:read]
+      responses:
+        '200':
+          description: Prices plus the rates that produced them
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        product_id: { type: integer }
+                        sku: { type: string }
+                        base_currency: { type: string }
+                        base_price_minor: { type: integer }
+                        prices:
+                          type: object
+                          additionalProperties:
+                            type: object
+                            properties:
+                              amount_minor: { type: integer }
+                              decimals: { type: integer }
+                              formatted: { type: string }
+                  meta:
+                    type: object
+                    properties:
+                      base_currency: { type: string }
+                      rates: { type: object }
+
+  /catalog/changes:
+    get:
+      tags: [Catalog]
+      summary: Everything that changed since a moment
+      description: The delta feed for syncing. `next_since` in the response is what to send next time.
+      security:
+        - ApiKeyAuth: [catalog:read]
+      parameters:
+        - { name: since, in: query, schema: { type: string, format: date-time } }
+        - { name: types, in: query, schema: { type: string }, description: 'Comma list: product,price,stock,image' }
+        - { name: limit, in: query, schema: { type: integer, maximum: 500, default: 200 } }
+      responses:
+        '200':
+          description: Changes, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CatalogChange' }
+                  meta:
+                    type: object
+                    properties:
+                      count: { type: integer }
+                      next_since: { type: string, format: date-time, nullable: true }
+
+  /reseller/balance:
+    get:
+      tags: [Reseller]
+      summary: Balance and what is in flight
+      security:
+        - ApiKeyAuth: [orders:read]
+      responses:
+        '200':
+          description: Balance in the store's base currency
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      available_minor: { type: integer }
+                      reserved_minor: { type: integer }
+                      currency: { type: string }
+                      decimals: { type: integer }
+
+  /reseller/transactions:
+    get:
+      tags: [Reseller]
+      summary: Wallet statement
+      security:
+        - ApiKeyAuth: [orders:read]
+      parameters:
+        - { name: per_page, in: query, schema: { type: integer, maximum: 100, default: 25 } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Paginated wallet transactions }
+
+  /reseller/orders:
+    post:
+      tags: [Reseller]
+      summary: Place an order paid from the balance
+      description: |
+        The order, its stock reservation and the balance charge happen in one
+        transaction. Send an `Idempotency-Key` header so a retry never charges twice.
+      security:
+        - ApiKeyAuth: [orders:write]
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [product_id, quantity]
+                    properties:
+                      product_id: { type: integer }
+                      quantity: { type: integer, minimum: 1, maximum: 100 }
+                discount_code: { type: string, nullable: true }
+      responses:
+        '201':
+          description: Created and paid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Order' }
+                  balance:
+                    type: object
+                    properties:
+                      available_minor: { type: integer }
+                      currency: { type: string }
+        '402':
+          description: Not enough balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+                  code: { type: string, enum: [insufficient_balance] }
+                  available_minor: { type: integer }
+                  currency: { type: string }
+        '422': { description: Validation error, including out of stock }
+
+  /reseller/orders/{order}:
+    get:
+      tags: [Reseller]
+      summary: One of your orders
+      security:
+        - ApiKeyAuth: [orders:read]
+      parameters:
+        - { name: order, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Order' }
+        '403': { description: Not your order }
+
+  /reseller/keys:
+    get:
+      tags: [Keys]
+      summary: Your keys
+      security:
+        - ApiKeyAuth: [keys:manage]
+      responses:
+        '200':
+          description: Keys with their prefix, last use and status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ApiKey' }
+                  meta:
+                    type: object
+                    properties:
+                      active: { type: integer }
+                      max_active: { type: integer }
+    post:
+      tags: [Keys]
+      summary: Create a key
+      description: The full key is returned once, in this response, and never again.
+      security:
+        - ApiKeyAuth: [keys:manage]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, scopes]
+              properties:
+                name: { type: string }
+                scopes:
+                  type: array
+                  items:
+                    type: string
+                    enum: [catalog:read, stock:read, prices:read, orders:read, orders:write, webhooks:manage, keys:manage]
+                rate_limit_per_minute: { type: integer, minimum: 1, maximum: 10000 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  key: { $ref: '#/components/schemas/ApiKey' }
+                  plain_key: { type: string }
+        '403': { description: Scope escalation refused }
+        '422': { description: Too many active keys }
+
+  /reseller/keys/{key}/rotate:
+    post:
+      tags: [Keys]
+      summary: Replace a key
+      description: The old key stops working immediately; the new one is shown once.
+      security:
+        - ApiKeyAuth: [keys:manage]
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Rotated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  revoked_id: { type: integer }
+                  key: { $ref: '#/components/schemas/ApiKey' }
+                  plain_key: { type: string }
+
+  /reseller/keys/{key}:
+    delete:
+      tags: [Keys]
+      summary: Revoke a key
+      security:
+        - ApiKeyAuth: [keys:manage]
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Revoked }
+
+  /reseller/webhooks:
+    get:
+      tags: [Webhooks]
+      summary: Your webhook endpoints
+      security:
+        - ApiKeyAuth: [webhooks:manage]
+      responses:
+        '200': { description: Endpoints }
+    post:
+      tags: [Webhooks]
+      summary: Register an endpoint
+      description: The signing secret is returned once. Every delivery carries `X-Signature`, an HMAC-SHA256 of the raw body.
+      security:
+        - ApiKeyAuth: [webhooks:manage]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, events]
+              properties:
+                url: { type: string, format: uri }
+                events:
+                  type: array
+                  items:
+                    type: string
+                    enum: [product.updated, price.updated, stock.updated, image.updated]
+      responses:
+        '201': { description: Registered, with the secret shown once }
+
+  /reseller/webhooks/{webhook}:
+    delete:
+      tags: [Webhooks]
+      summary: Stop an endpoint
+      security:
+        - ApiKeyAuth: [webhooks:manage]
+      parameters:
+        - { name: webhook, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Stopped }
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid key
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              code: { type: string, enum: [missing_key, invalid_key] }
+    Forbidden:
+      description: The key lacks the required scope
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              code: { type: string, enum: [missing_scope, scope_escalation] }
+              required_scope: { type: string }
+    TooManyRequests:
+      description: Rate limit reached for this key
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              code: { type: string, enum: [rate_limited] }
+
+  schemas:
+    Category:
+      type: object
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        position: { type: integer }
+        products_count: { type: integer }
+        updated_at: { type: string, format: date-time }
+
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        sku: { type: string }
+        name: { type: string }
+        platform: { type: string }
+        region: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        currency: { type: string }
+        price_minor: { type: integer }
+        prices:
+          type: array
+          items:
+            type: object
+            properties:
+              currency: { type: string }
+              amount_minor: { type: integer }
+              decimals: { type: integer }
+              formatted: { type: string }
+        image_url: { type: string, nullable: true }
+        images:
+          type: object
+          nullable: true
+          properties:
+            thumb: { $ref: '#/components/schemas/ImageVariant' }
+            medium: { $ref: '#/components/schemas/ImageVariant' }
+            full: { $ref: '#/components/schemas/ImageVariant' }
+        stock: { type: integer }
+        updated_at: { type: string, format: date-time }
+
+    ImageVariant:
+      type: object
+      properties:
+        url: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        size_bytes: { type: integer }
+
+    CatalogChange:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [product, price, stock, image] }
+        action: { type: string, enum: [created, updated, deleted] }
+        subject_id: { type: integer }
+        subject_label: { type: string, nullable: true }
+        payload: { type: object }
+        changed_at: { type: string, format: date-time }
+
+    Order:
+      type: object
+      properties:
+        id: { type: integer }
+        reference: { type: string }
+        status: { type: string, enum: [pending, paid, fulfilled, cancelled] }
+        currency: { type: string }
+        exchange_rate: { type: number }
+        subtotal_minor: { type: integer }
+        discount_minor: { type: integer }
+        total_minor: { type: integer }
+        created_at: { type: string, format: date-time }
+
+    ApiKey:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        prefix: { type: string }
+        scopes: { type: array, items: { type: string } }
+        rate_limit_per_minute: { type: integer }
+        last_used_at: { type: string, format: date-time, nullable: true }
+        last_used_ip: { type: string, nullable: true }
+        active: { type: boolean }

@@ -8,7 +8,7 @@ Built with Laravel 12, PHP 8.3, Blade + Tailwind + Alpine, and PHPUnit. Ships in
 demo mode so you can run it in two minutes, then switch on a real payment
 gateway when you are ready.
 
-![tests](https://img.shields.io/badge/tests-135%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-264%20passing-brightgreen)
 
 ---
 
@@ -38,6 +38,16 @@ gateway when you are ready.
 - Currencies: rates, which currencies shoppers may pick, the base currency
 - Social sign-in: client keys per provider with a real connection test
 
+**Partner API**
+- API keys with scopes and a per-key rate limit
+- Catalog, stock and prices in every enabled currency, already converted
+- A delta feed (`/catalog/changes`) and signed webhooks for syncing
+- Orders paid from the account balance, atomically, with idempotent retries
+- Self-service key management: create, rotate, revoke, see last use and IP
+- Reference at `/api/docs` (served locally, works offline) and `docs/api-reseller.md`
+- Supplier feeds pulled in through database mappings: preview before saving,
+  markup, missing-item handling, and hand-edited prices are never overwritten
+
 **API**
 - Token auth (register, login, refresh, logout)
 - Catalog, orders, checkout, webhooks
@@ -52,7 +62,7 @@ gateway when you are ready.
 - Signed payment webhooks, idempotent settlement
 - Cached catalog pages, retired automatically when the catalog changes
 - Exchange rates refreshed on a schedule; checkout reads only the stored rate
-- 135 tests / 507 assertions, Pint-clean, GitHub Actions, Docker
+- 264 tests / 918 assertions, Pint-clean, GitHub Actions, Docker
 
 ## Requirements
 

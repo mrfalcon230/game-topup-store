@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\Admin\AlertController;
+use App\Http\Controllers\Api\V1\Admin\ReportController;
 use App\Http\Controllers\Api\V1\Admin\SupportAdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -57,6 +58,11 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('admin/alerts', [AlertController::class, 'index']);
         Route::post('admin/alerts/{alert}/read', [AlertController::class, 'markRead']);
+
+        Route::get('admin/reports/sales', [ReportController::class, 'sales']);
+        Route::get('admin/reports/products', [ReportController::class, 'products']);
+        Route::get('admin/reports/conversion', [ReportController::class, 'conversion']);
+        Route::get('admin/reports/sources', [ReportController::class, 'sources']);
 
         Route::get('admin/tickets', [SupportAdminController::class, 'index']);
         Route::get('admin/tickets/{ticket}', [SupportAdminController::class, 'show']);

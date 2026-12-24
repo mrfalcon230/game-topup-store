@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('catalog.cache')->group(function (): void {
+Route::middleware(['track.visit', 'catalog.cache'])->group(function (): void {
     Route::get('/', [Web\StoreController::class, 'index'])->name('store.index');
     Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
 });

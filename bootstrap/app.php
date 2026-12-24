@@ -5,6 +5,7 @@ use App\Http\Middleware\CacheStorefrontPage;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrackVisit;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'catalog.cache' => CacheStorefrontPage::class,
+            'track.visit' => TrackVisit::class,
         ]);
 
         $middleware->api(prepend: [

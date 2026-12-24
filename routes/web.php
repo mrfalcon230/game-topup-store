@@ -23,6 +23,11 @@ Route::middleware('guest')->group(function (): void {
 
 Route::post('/logout', [Web\AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Social sign-in. The controller answers 404 unless that provider's panel card
+// is enabled and its connection test has passed.
+Route::get('/auth/{provider}/redirect', [Web\SocialAuthController::class, 'redirect'])->name('social.redirect');
+Route::get('/auth/{provider}/callback', [Web\SocialAuthController::class, 'callback'])->name('social.callback');
+
 Route::middleware('auth')->group(function (): void {
     Route::get('/checkout', [Web\CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout', [Web\CheckoutController::class, 'store'])->name('checkout.store');
@@ -56,6 +61,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('payments', [Admin\PaymentGatewayController::class, 'index'])->name('payments.index');
     Route::put('payments/{key}', [Admin\PaymentGatewayController::class, 'update'])->name('payments.update');
     Route::post('payments/{key}/test', [Admin\PaymentGatewayController::class, 'test'])->name('payments.test');
+
+    Route::get('social', [Admin\SocialController::class, 'index'])->name('social.index');
+    Route::put('social/{provider}', [Admin\SocialController::class, 'update'])->name('social.update');
+    Route::post('social/{provider}/test', [Admin\SocialController::class, 'test'])->name('social.test');
 
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');

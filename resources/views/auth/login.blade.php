@@ -23,6 +23,8 @@
                 <button class="btn-primary w-full">دخول</button>
             </form>
 
+            @include('store.partials.social')
+
             <p class="mt-4 text-center text-xs text-ink-500">
                 مش عندك حساب؟ <a href="{{ route('register') }}" class="text-brand-600 hover:underline">سجّل</a>
             </p>

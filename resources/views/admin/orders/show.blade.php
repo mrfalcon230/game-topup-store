@@ -21,7 +21,7 @@
                         <tr class="border-t border-ink-100">
                             <td class="px-5 py-3">{{ $item->product_name }}</td>
                             <td class="px-3 py-3">{{ $item->quantity }}</td>
-                            <td class="px-5 py-3">{{ number_format($item->line_total_minor / 100, 2) }} ج.م</td>
+                            <td class="px-5 py-3"><x-price :minor="$item->line_total_minor" /></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -44,7 +44,7 @@
                 <p class="text-xs text-ink-500">الحالة</p>
                 <div class="mt-2">@include('partials.status', ['status' => $order->status->value])</div>
                 <dl class="mt-4 space-y-2 text-sm">
-                    <div class="flex justify-between"><dt class="text-ink-500">الإجمالي</dt><dd class="font-bold">{{ number_format($order->total_minor / 100, 2) }} ج.م</dd></div>
+                    <div class="flex justify-between"><dt class="text-ink-500">الإجمالي</dt><dd class="font-bold"><x-price :minor="$order->total_minor" /></dd></div>
                     <div class="flex justify-between"><dt class="text-ink-500">الدفع</dt><dd>{{ $order->payment?->status->value ?? '—' }}</dd></div>
                     <div class="flex justify-between"><dt class="text-ink-500">مدفوع في</dt><dd>{{ $order->paid_at?->format('m-d H:i') ?? '—' }}</dd></div>
                 </dl>

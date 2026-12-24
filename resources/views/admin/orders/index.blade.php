@@ -24,7 +24,7 @@
                         </td>
                         <td class="px-3 py-3.5">{{ $order->user->name }}</td>
                         <td class="px-3 py-3.5">@include('partials.status', ['status' => $order->status->value])</td>
-                        <td class="px-3 py-3.5">{{ number_format($order->total_minor / 100, 2) }} ج.م</td>
+                        <td class="px-3 py-3.5"><x-price :minor="$order->total_minor" /></td>
                         <td class="px-5 py-3.5 text-xs text-ink-500">{{ $order->created_at->format('Y-m-d H:i') }}</td>
                     </tr>
                 @endforeach

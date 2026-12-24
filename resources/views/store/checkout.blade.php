@@ -40,7 +40,7 @@
                 @endforelse
             </div>
 
-            <button class="btn-primary mt-6 w-full">ادفع {{ number_format(0, 2) }}<span x-text="' ' + ($store.cart.total / 100).toFixed(2) + ' ج.م'"></span></button>
+            <button class="btn-primary mt-6 w-full">ادفع <span class="whitespace-nowrap"><bdi dir="ltr" class="tabular-nums" x-text="($store.cart.total / 100).toFixed(2)"></bdi><bdi dir="ltr" class="text-xs font-medium opacity-80">ج.م</bdi></span></button>
             <p class="mt-3 text-center text-xs text-ink-500">بالضغط على الدفع أنت موافق على شروط الاستخدام.</p>
         </form>
 
@@ -53,13 +53,13 @@
                             <p class="font-medium" x-text="item.name"></p>
                             <p class="text-xs text-ink-500" x-text="'الكمية: ' + item.quantity"></p>
                         </div>
-                        <span class="font-medium" x-text="(item.price_minor * item.quantity / 100).toFixed(2) + ' ج.م'"></span>
+                        <span class="font-medium"><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="(item.price_minor * item.quantity / 100).toFixed(2)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500">ج.م</bdi></span></span>
                     </li>
                 </template>
             </ul>
             <div class="mt-4 flex justify-between border-t border-ink-100 pt-4 text-base font-bold">
                 <span>الإجمالي</span>
-                <span x-text="($store.cart.total / 100).toFixed(2) + ' ج.م'"></span>
+                <span><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="($store.cart.total / 100).toFixed(2)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500">ج.م</bdi></span></span>
             </div>
         </aside>
     </div>

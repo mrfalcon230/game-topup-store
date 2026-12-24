@@ -62,7 +62,7 @@
                     <p class="mt-1 text-xs text-ink-500">{{ $product->platform }} · {{ $product->region }}</p>
 
                     <div class="mt-4 flex items-end justify-between">
-                        <p class="text-lg font-bold">{{ number_format($product->price_minor / 100, 2) }} <span class="text-xs font-medium text-ink-500">ج.م</span></p>
+                        <p class="text-lg font-bold"><x-price :minor="$product->price_minor" /></p>
                         <div class="flex gap-2">
                             <a href="{{ route('store.show', $product) }}" class="btn-ghost !px-3 !py-2 text-xs">تفاصيل</a>
                             <button

@@ -33,7 +33,7 @@
 
         <aside class="card h-fit p-7">
             <p class="text-xs text-ink-500">السعر</p>
-            <p class="mt-1 text-3xl font-bold">{{ number_format($product->price_minor / 100, 2) }} <span class="text-sm font-medium text-ink-500">ج.م</span></p>
+            <p class="mt-1 text-3xl font-bold"><x-price :minor="$product->price_minor" /></p>
             <p class="mt-2 text-xs text-ink-500">شامل كل الرسوم.</p>
 
             <div class="mt-6 flex flex-col gap-2">

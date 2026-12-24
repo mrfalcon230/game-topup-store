@@ -29,7 +29,7 @@
                         <td class="px-5 py-3.5 font-medium">{{ $product->name }}</td>
                         <td class="px-3 py-3.5 font-mono text-xs text-ink-500">{{ $product->sku }}</td>
                         <td class="px-3 py-3.5 text-ink-700">{{ $product->platform }}</td>
-                        <td class="px-3 py-3.5">{{ number_format($product->price_minor / 100, 2) }} ج.م</td>
+                        <td class="px-3 py-3.5"><x-price :minor="$product->price_minor" /></td>
                         <td class="px-3 py-3.5">
                             <span class="badge {{ $product->available_codes_count > 2 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $product->available_codes_count }}</span>
                         </td>

@@ -84,6 +84,21 @@ class PaymentWebhookTest extends TestCase
     }
 
     #[Test]
+    public function the_webhook_settles_the_payment_opened_at_checkout(): void
+    {
+        Queue::fake();
+        $order = Order::factory()->create(['total_minor' => 20000]);
+        $checkout = app(\App\Services\PaymentService::class)->startCheckout($order);
+
+        $this->sendWebhook($this->payload($order))->assertStatus(202);
+
+        $this->assertDatabaseCount('payments', 1);
+        $this->assertSame($checkout->id, $order->refresh()->payment->id);
+        $this->assertSame(PaymentStatus::Succeeded, $order->payment->status);
+        $this->assertSame('evt_001', $order->payment->provider_event_id);
+    }
+
+    #[Test]
     public function a_failed_payment_leaves_the_order_pending(): void
     {
         Queue::fake();

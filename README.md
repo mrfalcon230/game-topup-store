@@ -49,7 +49,7 @@ php artisan queue:work
 php artisan test
 ```
 
-59 tests, 236 assertions, running against in-memory SQLite. The suite covers the
+60 tests, 241 assertions, running against in-memory SQLite. The suite covers the
 auth flow, catalog permissions, order pricing and stock rules, idempotency
 replays, webhook signatures, fulfillment, the outbound webhook, the rate
 limiters and the money value object.

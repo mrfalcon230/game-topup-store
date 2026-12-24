@@ -47,23 +47,32 @@ class PaymentService
         $order = Order::query()->where('reference', $payload['order_reference'] ?? null)->firstOrFail();
 
         return DB::transaction(function () use ($provider, $payload, $order): Payment {
-            $payment = Payment::query()->firstOrCreate(
-                ['provider_event_id' => $payload['event_id']],
-                [
-                    'order_id' => $order->id,
-                    'provider' => $provider,
-                    'provider_reference' => $payload['payment_reference'] ?? null,
-                    'amount_minor' => $payload['amount_minor'] ?? $order->total_minor,
-                    'currency' => $order->currency,
-                    'status' => PaymentStatus::Pending,
-                    'payload' => $payload,
-                ],
-            );
+            // A redelivered event: it already settled this order once.
+            $alreadyProcessed = Payment::query()
+                ->where('provider_event_id', $payload['event_id'])
+                ->first();
 
-            // A redelivered event: the row already exists, so nothing to settle.
-            if (! $payment->wasRecentlyCreated) {
-                return $payment;
+            if ($alreadyProcessed !== null) {
+                return $alreadyProcessed;
             }
+
+            // Settle the payment opened at checkout instead of creating a
+            // second row for the same order.
+            $payment = Payment::query()
+                ->where('order_id', $order->id)
+                ->whereNull('provider_event_id')
+                ->latest('id')
+                ->first()
+                ?? new Payment(['order_id' => $order->id]);
+
+            $payment->fill([
+                'provider' => $provider,
+                'provider_reference' => $payload['payment_reference'] ?? $payment->provider_reference,
+                'provider_event_id' => $payload['event_id'],
+                'amount_minor' => $payload['amount_minor'] ?? $order->total_minor,
+                'currency' => $order->currency,
+                'payload' => $payload,
+            ])->save();
 
             if (($payload['status'] ?? null) === 'succeeded') {
                 $payment->update(['status' => PaymentStatus::Succeeded, 'paid_at' => now()]);

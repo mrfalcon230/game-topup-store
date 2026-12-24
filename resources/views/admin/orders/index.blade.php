@@ -42,5 +42,10 @@
         </table>
     </section>
 
-    <div class="mt-4">{{ $orders->links() }}</div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-ink-500">
+            عرض {{ $orders->firstItem() ?? 0 }}–{{ $orders->lastItem() ?? 0 }} من {{ $orders->total() }} أوردر
+        </p>
+        {{ $orders->links() }}
+    </div>
 @endsection

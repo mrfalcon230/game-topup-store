@@ -33,10 +33,12 @@
                     </select>
                 </label>
                 <label class="text-xs text-ink-500">من تاريخ
-                    <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="input mt-1 w-full">
+                    <input type="text" name="from" value="{{ $filters['from'] ?? '' }}" placeholder="سنة-شهر-يوم" inputmode="numeric" dir="ltr" class="input mt-1 w-full text-start">
+                    <span class="mt-1 block text-[11px] text-ink-400">مثال: 2026-12-24</span>
                 </label>
                 <label class="text-xs text-ink-500">إلى تاريخ
-                    <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="input mt-1 w-full">
+                    <input type="text" name="to" value="{{ $filters['to'] ?? '' }}" placeholder="سنة-شهر-يوم" inputmode="numeric" dir="ltr" class="input mt-1 w-full text-start">
+                    <span class="mt-1 block text-[11px] text-ink-400">مثال: 2026-12-24</span>
                 </label>
                 <div class="md:col-span-5">
                     <button class="btn-primary">اعرض</button>
@@ -95,9 +97,9 @@
                                     @forelse ($shown as $field => $newValue)
                                         <div class="flex items-center gap-1 truncate">
                                             <span class="text-ink-500">{{ \App\Support\ActivityLabels::field($field) }}</span>
-                                            <span class="text-ink-400 line-through" dir="ltr">{{ \App\Support\ActivityLabels::forField($field, $before[$field] ?? null) }}</span>
+                                            <span class="text-ink-400 line-through" dir="ltr">{{ \App\Support\ActivityLabels::forField($field, $before[$field] ?? null) }}@if (str_ends_with($field, '_minor')) ج.م @endif</span>
                                             <span>→</span>
-                                            <span class="truncate text-emerald-700" dir="ltr">{{ \App\Support\ActivityLabels::forField($field, $newValue) }}</span>
+                                            <span class="truncate text-emerald-700" dir="ltr">{{ \App\Support\ActivityLabels::forField($field, $newValue) }}@if (str_ends_with($field, '_minor')) ج.م @endif</span>
                                         </div>
                                     @empty
                                         <span class="text-ink-500">—</span>

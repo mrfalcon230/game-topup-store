@@ -64,9 +64,15 @@ class ActivityLabels
 
     /** @var array<string, string> */
     public const VALUES = [
-        'pending' => 'في الانتظار',
+        'pending' => 'بانتظار الدفع',
         'paid' => 'مدفوع',
         'fulfilled' => 'اتسلّم',
+        'recorded' => 'مسجّل',
+        'settled' => 'متحصّل',
+        'confirmed' => 'متأكد',
+        'shipped' => 'اتشحن',
+        'delivered' => 'اتسلّم',
+        'processing' => 'بيتجهّز',
         'completed' => 'مكتمل',
         'cancelled' => 'ملغي',
         'canceled' => 'ملغي',
@@ -111,6 +117,25 @@ class ActivityLabels
         return self::FIELDS[$key] ?? $key;
     }
 
+    /** @var array<string, string> */
+    public const CURRENCIES = [
+        'EGP' => 'ج.م',
+        'USD' => 'دولار',
+        'EUR' => 'يورو',
+        'SAR' => 'ر.س',
+        'AED' => 'د.إ',
+        'KWD' => 'د.ك',
+        'QAR' => 'ر.ق',
+        'OMR' => 'ر.ع',
+        'BHD' => 'د.ب',
+        'JOD' => 'د.أ',
+    ];
+
+    public static function currency(mixed $code): string
+    {
+        return self::CURRENCIES[(string) $code] ?? (string) $code;
+    }
+
     public static function value(mixed $value): string
     {
         if ($value === null || $value === '') {
@@ -135,6 +160,16 @@ class ActivityLabels
     {
         if ($field === 'key' && is_scalar($value) && isset(self::FIELDS[(string) $value])) {
             return self::FIELDS[(string) $value];
+        }
+
+        if ($field === 'currency') {
+            return self::currency($value);
+        }
+
+        // A change of owner is a person: "عميل #2" tells the owner more than a
+        // bare id, and the name is not in the log row to look up.
+        if (str_ends_with($field, '_id') && is_numeric($value)) {
+            return 'عميل #'.(int) $value;
         }
 
         return self::money($field, $value);

@@ -144,12 +144,14 @@ class DashboardController extends Controller
             ->where('paid_at', '>=', $today)
             ->sum('total_minor');
 
+        $lowCount = $this->lowStock()->where('available_codes_count', '<', 3)->count();
+
         return view('admin.dashboard', [
             'stats' => [
                 ['label' => 'أوردرات النهاردة', 'value' => (string) Order::query()->where('created_at', '>=', $today)->count(), 'hint' => 'من أول اليوم'],
                 ['label' => 'إيراد النهاردة', 'value' => number_format($revenue / 100, 2).' ج.م', 'hint' => 'أوردرات مدفوعة', 'tone' => 'text-emerald-700'],
                 ['label' => 'بانتظار التسليم', 'value' => (string) Order::query()->where('status', OrderStatus::Paid)->count(), 'hint' => 'مدفوع ولم يُسلَّم', 'tone' => 'text-amber-700'],
-                ['label' => 'منتجات قربت تخلص', 'value' => (string) $this->lowStock()->where('available_codes_count', '<', 3)->count(), 'hint' => 'أقل من ٣ أكواد', 'tone' => 'text-rose-700'],
+                ['label' => 'منتجات قربت تخلص', 'value' => (string) $lowCount, 'hint' => $lowCount > 0 ? 'أقل من ٣ أكواد' : 'المخزون كله تمام', 'tone' => $lowCount > 0 ? 'text-rose-700' : 'text-ink-500'],
                 [
                     'label' => 'رسايل جديدة',
                     'value' => (string) ContactMessage::query()->unanswered()->count(),

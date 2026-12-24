@@ -7,6 +7,7 @@ use App\Payments\PaymentGatewayManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -43,6 +44,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Dates are written for Arabic readers everywhere in the app.
+        Carbon::setLocale('ar');
+
         // Throttles are keyed per token (or per IP before authentication) so
         // one noisy client cannot exhaust the allowance of another.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)

@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Services\CatalogCache;
+use App\Services\CurrencyService;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Serves the public catalog pages from cache.
+ *
+ * A thousand visitors looking at the same six products should not be a thousand
+ * sets of database queries. Only anonymous GETs of the catalog are cached; the
+ * CSRF token is swapped for a placeholder while rendering and put back per
+ * visitor when the page is served, so a cached form never carries someone
+ * else's token.
+ */
+class CacheStorefrontPage
+{
+    private const PLACEHOLDER = 'cached-page-token';
+
+    private const TTL_SECONDS = 60;
+
+    public function __construct(
+        private readonly CatalogCache $catalog,
+        private readonly CurrencyService $currencies,
+    ) {}
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (! $this->shouldCache($request)) {
+            $response = $next($request);
+            $response->headers->set('X-Catalog-Cache', 'bypass');
+
+            return $response;
+        }
+
+        $key = $this->key($request);
+        $cached = cache()->get($key);
+
+        if (is_string($cached)) {
+            return response($this->restoreToken($request, $cached), 200, [
+                'Content-Type' => 'text/html; charset=UTF-8',
+                'X-Catalog-Cache' => 'hit',
+            ]);
+        }
+
+        $real = $request->session()->token();
+        $request->session()->put('_token', self::PLACEHOLDER);
+
+        $response = $next($request);
+
+        $request->session()->put('_token', $real);
+
+        if ($response->getStatusCode() === 200) {
+            // The cached copy keeps the placeholder; this visitor gets their own
+            // token back before the page leaves the server.
+            $html = (string) $response->getContent();
+            cache()->put($key, $html, self::TTL_SECONDS);
+            $response->setContent($this->restoreToken($request, $html));
+        }
+
+        $response->headers->set('X-Catalog-Cache', 'miss');
+
+        return $response;
+    }
+
+    private function shouldCache(Request $request): bool
+    {
+        return $request->isMethod('GET')
+            && ! $request->user()
+            && $request->routeIs('store.index', 'store.show')
+            && cache()->get(CatalogCache::ENABLED_KEY, true) !== false;
+    }
+
+    private function key(Request $request): string
+    {
+        return implode(':', [
+            'storefront-page',
+            $this->catalog->version(),
+            $this->currencies->current()->value,
+            sha1($request->fullUrl()),
+        ]);
+    }
+
+    private function restoreToken(Request $request, string $html): string
+    {
+        return str_replace(self::PLACEHOLDER, (string) $request->session()->token(), $html);
+    }
+}

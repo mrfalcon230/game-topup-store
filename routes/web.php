@@ -10,8 +10,10 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', [Web\StoreController::class, 'index'])->name('store.index');
-Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
+Route::middleware('catalog.cache')->group(function (): void {
+    Route::get('/', [Web\StoreController::class, 'index'])->name('store.index');
+    Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
+});
 Route::get('/cart', [Web\CartController::class, 'index'])->name('cart.index');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 

@@ -15,6 +15,10 @@ Route::middleware(['track.visit', 'catalog.cache'])->group(function (): void {
     Route::get('/products/{product}', [Web\StoreController::class, 'show'])->name('store.show');
 });
 Route::get('/cart', [Web\CartController::class, 'index'])->name('cart.index');
+
+// Public order tracking: an order number and the contact it was placed with.
+Route::get('/track', [Web\TrackController::class, 'show'])->name('track.show');
+Route::post('/track', [Web\TrackController::class, 'lookup'])->middleware('throttle:auth')->name('track.lookup');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
 Route::middleware('guest')->group(function (): void {

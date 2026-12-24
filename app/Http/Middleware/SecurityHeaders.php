@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Baseline browser hardening. The CSP is strict about where scripts and frames
- * may come from; 'unsafe-eval' is the one concession, and the reason sits on the
+ * may come from.
  * line that grants it.
  */
 class SecurityHeaders
@@ -35,14 +35,9 @@ class SecurityHeaders
                 "default-src 'self'",
                 "img-src 'self' data: blob:",
                 "style-src 'self' 'unsafe-inline'",
-                // 'unsafe-eval' is required by the Alpine build in
-                // resources/js/app.js: it compiles x-data expressions with the
-                // Function constructor, and the cart and checkout panels are
-                // driven by them. Alpine's CSP build evaluates without eval and
-                // this token goes away when that build is adopted. Inline
-                // scripts stay forbidden, which is the part that stops an
-                // injected <script> from running.
-                "script-src 'self' 'unsafe-eval' 'nonce-{$nonce}'",
+                // No 'unsafe-eval': nothing on the site compiles code at runtime
+                // any more, so the browser can refuse it everywhere.
+                "script-src 'self' 'nonce-{$nonce}'",
                 "form-action 'self'",
                 "frame-ancestors 'none'",
                 "base-uri 'self'",

@@ -1,0 +1,266 @@
+/**
+ * The storefront's cart, in plain JavaScript.
+ *
+ * It used to be an Alpine store. Alpine evaluates every binding with the
+ * Function constructor, which forced `unsafe-eval` into the site's
+ * Content-Security-Policy on every page, including the admin panel that never
+ * needed it. The cart is the only interactive thing on the storefront, so it
+ * renders itself here and the policy can drop the concession.
+ *
+ * Money is kept in minor units end to end, exactly like the server: converting
+ * to a float early is how a cart and an invoice end up one piastre apart.
+ */
+
+const STORAGE_KEY = 'topup.cart';
+
+/** The visitor's currency, handed over by the server on <body data-topup>. */
+function serverCurrency() {
+    try {
+        const raw = document.body && document.body.dataset ? document.body.dataset.topup : null;
+
+        return raw ? JSON.parse(raw).currency : null;
+    } catch {
+        return null;
+    }
+}
+
+const currency = serverCurrency() || {
+    baseDecimals: 2,
+    rate: 1,
+    decimals: 2,
+    symbol: 'ج.م',
+};
+
+function fromBase(minor) {
+    return Math.round((minor / 10 ** currency.baseDecimals) * currency.rate * 10 ** currency.decimals);
+}
+
+export function money(minor) {
+    return (fromBase(minor) / 10 ** currency.decimals).toFixed(currency.decimals);
+}
+
+function read() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+export const cart = {
+    items: read(),
+
+    persist() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
+        } catch {
+            // Storage disabled: the cart lives for this page only.
+        }
+        document.dispatchEvent(new CustomEvent('cart:changed'));
+    },
+
+    add(product) {
+        const line = this.items.find((item) => item.id === product.id);
+
+        if (line) {
+            line.quantity += 1;
+        } else {
+            this.items.push({ ...product, quantity: 1 });
+        }
+
+        this.persist();
+    },
+
+    setQuantity(id, quantity) {
+        const line = this.items.find((item) => item.id === id);
+
+        if (!line) {
+            return;
+        }
+
+        line.quantity = Math.max(1, Number(quantity) || 1);
+        this.persist();
+    },
+
+    remove(id) {
+        this.items = this.items.filter((item) => item.id !== id);
+        this.persist();
+    },
+
+    clear() {
+        this.items = [];
+        this.persist();
+    },
+
+    get count() {
+        return this.items.reduce((total, item) => total + item.quantity, 0);
+    },
+
+    get total() {
+        return this.items.reduce((total, item) => total + item.price_minor * item.quantity, 0);
+    },
+};
+
+/** One cart line, built with DOM calls so a product name can never be markup. */
+function lineRow(item) {
+    const row = document.createElement('tr');
+    row.className = 'border-t border-ink-100';
+
+    const name = document.createElement('td');
+    name.className = 'px-5 py-4';
+    const title = document.createElement('p');
+    title.className = 'font-medium';
+    title.textContent = item.name;
+    const platform = document.createElement('p');
+    platform.className = 'mt-0.5 text-xs text-ink-500';
+    platform.textContent = item.platform || '';
+    name.append(title, platform);
+
+    const quantity = document.createElement('td');
+    quantity.className = 'px-3 py-4';
+    const box = document.createElement('div');
+    box.className = 'mx-auto flex w-28 items-center justify-center rounded-xl border border-ink-100';
+    const minus = document.createElement('button');
+    minus.className = 'px-3 py-1.5 text-ink-500';
+    minus.type = 'button';
+    minus.textContent = '−';
+    minus.addEventListener('click', () => cart.setQuantity(item.id, item.quantity - 1));
+    const field = document.createElement('input');
+    field.className = 'w-10 border-0 bg-transparent text-center text-sm outline-none';
+    field.value = item.quantity;
+    field.setAttribute('aria-label', 'الكمية');
+    field.addEventListener('change', () => cart.setQuantity(item.id, field.value));
+    const plus = document.createElement('button');
+    plus.className = 'px-3 py-1.5 text-ink-500';
+    plus.type = 'button';
+    plus.textContent = '+';
+    plus.addEventListener('click', () => cart.setQuantity(item.id, item.quantity + 1));
+    box.append(minus, field, plus);
+    quantity.append(box);
+
+    const lineTotal = document.createElement('td');
+    lineTotal.className = 'px-3 py-4 text-center font-medium';
+    const amount = document.createElement('span');
+    amount.className = 'whitespace-nowrap tabular-nums';
+    amount.dir = 'ltr';
+    amount.textContent = money(item.price_minor * item.quantity);
+    const symbol = document.createElement('span');
+    symbol.className = 'ms-1 text-xs font-medium text-ink-500';
+    symbol.textContent = currency.symbol;
+    lineTotal.append(amount, symbol);
+
+    const actions = document.createElement('td');
+    actions.className = 'px-5 py-4 text-end';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'text-xs text-rose-600 hover:underline';
+    remove.textContent = 'حذف';
+    remove.addEventListener('click', () => cart.remove(item.id));
+    actions.append(remove);
+
+    row.append(name, quantity, lineTotal, actions);
+
+    return row;
+}
+
+function renderBadge() {
+    document.querySelectorAll('[data-cart-count]').forEach((node) => {
+        node.textContent = String(cart.count);
+        node.hidden = cart.count === 0;
+    });
+}
+
+function renderCartPage() {
+    const rows = document.querySelector('[data-cart-rows]');
+    if (!rows) {
+        return;
+    }
+
+    const empty = document.querySelector('[data-cart-empty]');
+    const table = document.querySelector('[data-cart-table]');
+    const checkout = document.querySelector('[data-cart-checkout]');
+    const emptyState = cart.count === 0;
+
+    rows.replaceChildren(...cart.items.map(lineRow));
+
+    if (empty) empty.hidden = !emptyState;
+    if (table) table.hidden = emptyState;
+    if (checkout) {
+        checkout.classList.toggle('pointer-events-none', emptyState);
+        checkout.classList.toggle('is-disabled', emptyState);
+        checkout.setAttribute('aria-disabled', emptyState ? 'true' : 'false');
+    }
+
+}
+
+function renderTotals() {
+    // Totals appear on the cart page and again on checkout, so they are not
+    // tied to the cart table being on the page.
+    document.querySelectorAll('[data-cart-total]').forEach((node) => {
+        node.textContent = money(cart.total);
+    });
+    document.querySelectorAll('[data-cart-lines]').forEach((node) => {
+        node.textContent = String(cart.count);
+    });
+}
+
+function renderCheckoutSummary() {
+    const list = document.querySelector('[data-checkout-items]');
+    if (!list) {
+        return;
+    }
+
+    list.replaceChildren(
+        ...cart.items.map((item) => {
+            const row = document.createElement('li');
+            row.className = 'flex items-start justify-between gap-3';
+            const left = document.createElement('div');
+            const name = document.createElement('p');
+            name.className = 'font-medium';
+            name.textContent = item.name;
+            const qty = document.createElement('p');
+            qty.className = 'text-xs text-ink-500';
+            qty.textContent = 'الكمية: ' + item.quantity;
+            left.append(name, qty);
+            const price = document.createElement('span');
+            price.className = 'whitespace-nowrap font-medium tabular-nums';
+            price.dir = 'ltr';
+            price.textContent = money(item.price_minor * item.quantity) + ' ' + currency.symbol;
+            row.append(left, price);
+
+            return row;
+        }),
+    );
+}
+
+function render() {
+    renderBadge();
+    renderCartPage();
+    renderTotals();
+    renderCheckoutSummary();
+}
+
+export function initCart() {
+    // Add-to-cart buttons carry the product on data attributes, so the page
+    // needs no inline handler and the CSP keeps inline scripts refused.
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest && event.target.closest('[data-add-to-cart]');
+
+        if (!button) {
+            return;
+        }
+
+        event.preventDefault();
+        cart.add({
+            id: Number(button.dataset.id),
+            name: button.dataset.name,
+            platform: button.dataset.platform,
+            price_minor: Number(button.dataset.priceMinor),
+        });
+    });
+
+    document.addEventListener('cart:changed', render);
+    render();
+}

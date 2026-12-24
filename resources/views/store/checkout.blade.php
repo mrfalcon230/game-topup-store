@@ -6,7 +6,7 @@
     <h1 class="text-2xl font-bold">إتمام الشراء</h1>
     <p class="mt-1 text-sm text-ink-500">بياناتك بتوصل الكود على حسابك في صفحة تتبع الطلب.</p>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]" x-data="checkout()">
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <form method="POST" action="{{ route('checkout.store') }}" class="card p-7">
             @csrf
             <input type="hidden" name="items" :value="JSON.stringify($store.cart.items.map(i => ({ product_id: i.id, quantity: i.quantity })))">
@@ -40,26 +40,16 @@
                 @endforelse
             </div>
 
-            <button class="btn-primary mt-6 w-full">ادفع <span class="whitespace-nowrap"><bdi dir="ltr" class="tabular-nums" x-text="$store.money.format($store.cart.total)"></bdi><bdi dir="ltr" class="text-xs font-medium opacity-80" x-text="$store.money.symbol">ج.م</bdi></span></button>
+            <button class="btn-primary mt-6 w-full">ادفع <span class="whitespace-nowrap"><span class="tabular-nums" dir="ltr" data-cart-total>0.00</span> <span class="text-xs font-medium opacity-80">ج.م</span></span></button>
             <p class="mt-3 text-center text-xs text-ink-500">بالضغط على الدفع أنت موافق على شروط الاستخدام.</p>
         </form>
 
         <aside class="card h-fit p-6">
             <h2 class="text-base font-bold">الطلب</h2>
-            <ul class="mt-4 space-y-3 text-sm">
-                <template x-for="item in $store.cart.items" :key="item.id">
-                    <li class="flex items-start justify-between gap-3">
-                        <div>
-                            <p class="font-medium" x-text="item.name"></p>
-                            <p class="text-xs text-ink-500" x-text="'الكمية: ' + item.quantity"></p>
-                        </div>
-                        <span class="font-medium"><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="$store.money.format(item.price_minor * item.quantity)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500" x-text="$store.money.symbol">ج.م</bdi></span></span>
-                    </li>
-                </template>
-            </ul>
+            <ul class="mt-4 space-y-3 text-sm" data-checkout-items></ul>
             <div class="mt-4 flex justify-between border-t border-ink-100 pt-4 text-base font-bold">
                 <span>الإجمالي</span>
-                <span><span class="whitespace-nowrap "><bdi dir="ltr" class="tabular-nums" x-text="$store.money.format($store.cart.total)"></bdi><bdi dir="ltr" class="text-xs font-medium text-ink-500" x-text="$store.money.symbol">ج.م</bdi></span></span>
+                <span><span class="whitespace-nowrap tabular-nums" dir="ltr" data-cart-total>0.00</span> <span class="text-xs font-medium text-ink-500">ج.م</span></span>
             </div>
         </aside>
     </div>

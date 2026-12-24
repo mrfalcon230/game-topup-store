@@ -35,9 +35,6 @@
      the CSP forbids inline scripts, and a blocked script here would leave the
      cart converting in the wrong currency. --}}
 <body
-    {{-- Alpine needs a scope: without x-data on the body, every @click in the
-         storefront is inert and «أضف للسلة» does nothing. --}}
-    x-data
     class="tu-app"
     data-topup="{{ json_encode(['currency' => app(\App\Services\CurrencyService::class)->jsConfig()]) }}"
 >
@@ -85,22 +82,22 @@
 
                 <a href="{{ route('cart.index') }}" class="tu-ic tu-cart" aria-label="السلة">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h8.3a2 2 0 0 0 1.9-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
-                    <span class="tu-cart__n" x-show="$store.cart.count > 0" x-text="$store.cart.count">2</span>
+                    <span class="tu-cart__n" data-cart-count hidden>0</span>
                 </a>
 
                 @auth
                     @if (auth()->user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="tu-btn tu-btn--ghost" style="height:36px;font-size:14px">لوحة التحكم</a>
+                        <a href="{{ route('admin.dashboard') }}" class="tu-btn tu-btn--ghost" data-compact>لوحة التحكم</a>
                     @endif
                     <a href="{{ route('account.show') }}" class="tu-ic tu-ic--only-mobile" aria-label="حسابي">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
                     </a>
-                    <a href="{{ route('account.show') }}" class="tu-btn tu-btn--ghost" style="height:36px;font-size:14px">حسابي</a>
+                    <a href="{{ route('account.show') }}" class="tu-btn tu-btn--ghost" data-compact>حسابي</a>
                 @else
                     <a href="{{ route('login') }}" class="tu-ic tu-ic--only-mobile" aria-label="دخول">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
                     </a>
-                    <a href="{{ route('login') }}" class="tu-btn tu-btn--ghost" style="height:36px;font-size:14px">دخول</a>
+                    <a href="{{ route('login') }}" class="tu-btn tu-btn--ghost" data-compact>دخول</a>
                 @endauth
             </div>
         </div>

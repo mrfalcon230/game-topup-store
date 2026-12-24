@@ -82,7 +82,11 @@
                     type="button"
                     class="btn-primary w-full"
                     @disabled($product->available_codes_count === 0)
-                    @click="$store.cart.add({ id: {{ $product->id }}, name: @js($product->name), price_minor: {{ $product->price_minor }}, platform: @js($product->platform) })"
+                    data-add-to-cart
+                    data-id="{{ $product->id }}"
+                    data-name="{{ $product->name }}"
+                    data-platform="{{ $product->platform }}"
+                    data-price-minor="{{ $product->price_minor }}"
                 >أضف للسلة</button>
                 <a href="{{ route('cart.index') }}" class="btn-ghost w-full">روح للسلة</a>
             </div>

@@ -127,7 +127,11 @@ class SeoTest extends TestCase
         $response = $this->get('/products/'.$product->id);
         $csp = (string) $response->headers->get('Content-Security-Policy');
 
-        $this->assertMatchesRegularExpression("/script-src 'self' 'unsafe-eval' 'nonce-[A-Za-z0-9+\\/=]+'/", $csp);
+        // The storefront used to need 'unsafe-eval' for Alpine's expression
+        // compiler. The cart is plain JavaScript now, so the policy refuses
+        // eval outright and this test keeps it that way.
+        $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-[A-Za-z0-9+\\/=]+'/", $csp);
+        $this->assertStringNotContainsString("'unsafe-eval'", $csp);
         // Styles may be inline; scripts may not.
         preg_match('/script-src ([^;]+);/', $csp, $scriptSrc);
         $this->assertStringNotContainsString("'unsafe-inline'", $scriptSrc[1]);

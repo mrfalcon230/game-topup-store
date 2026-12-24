@@ -1752,3 +1752,30 @@ img.tu-art__img {
 @media (prefers-reduced-motion: reduce) {
     .ad .ad-skel { animation: none; }
 }
+
+/* Pagination: right-aligned buttons, the way every measured admin template
+   does it, with the accent on the current page only. */
+.ad nav[role="navigation"] {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ad nav[role="navigation"] span[aria-current="page"] span,
+.ad nav[role="navigation"] a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* The compact header buttons: the size lived in a style attribute on three
+   links, which the CSP allows for styles but keeps the markup harder to
+   restyle in one place. */
+.tu-btn[data-compact] {
+    height: 36px;
+    font-size: 14px;
+}

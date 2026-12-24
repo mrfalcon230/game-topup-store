@@ -8,7 +8,7 @@
 </head>
 <body class="ad min-h-screen overflow-x-hidden bg-ink-50">
     <div class="flex min-h-screen">
-        <aside class="hidden w-64 shrink-0 flex-col border-e border-ink-100 bg-white p-5 lg:flex">
+        <aside class="hidden w-[280px] shrink-0 flex-col border-e border-ink-100 bg-white p-5 lg:flex">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-ink-900 text-white">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10" stroke-linecap="round"/></svg>
@@ -55,7 +55,7 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex h-16 items-center gap-4 border-b border-ink-100 bg-white px-5">
+            <header class="flex h-[60px] items-center gap-4 border-b border-ink-100 bg-white px-5">
                 <div>
                     <p class="text-sm font-bold">@yield('heading', 'لوحة التحكم')</p>
                     <p class="text-xs text-ink-500">@yield('subheading', '')</p>

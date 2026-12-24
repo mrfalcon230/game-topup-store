@@ -1,0 +1,47 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
+use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Middleware\EnsureIdempotencyKey;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function (): void {
+
+    // Credentials endpoints are limited harder than the rest of the API.
+    Route::middleware('throttle:auth')->group(function (): void {
+        Route::post('auth/register', [AuthController::class, 'register']);
+        Route::post('auth/login', [AuthController::class, 'login']);
+    });
+
+    // Public catalog.
+    Route::middleware('throttle:api')->group(function (): void {
+        Route::get('products', [ProductController::class, 'index']);
+        Route::get('products/{product}', [ProductController::class, 'show']);
+    });
+
+    // Called by the payment gateway, never by a user.
+    Route::post('webhooks/payments/{provider}', PaymentWebhookController::class)
+        ->middleware('throttle:webhooks');
+
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+        Route::get('auth/me', [AuthController::class, 'me']);
+        Route::post('auth/refresh', [AuthController::class, 'refresh']);
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+
+        Route::get('orders', [OrderController::class, 'index']);
+        Route::post('orders', [OrderController::class, 'store'])
+            ->middleware(EnsureIdempotencyKey::class);
+        Route::get('orders/{order}', [OrderController::class, 'show']);
+        Route::post('orders/{order}/cancel', [OrderController::class, 'cancel']);
+        Route::post('orders/{order}/checkout', [OrderController::class, 'checkout']);
+    });
+
+    // Catalog administration.
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+        Route::post('products', [ProductController::class, 'store']);
+        Route::patch('products/{product}', [ProductController::class, 'update']);
+        Route::delete('products/{product}', [ProductController::class, 'destroy']);
+    });
+});

@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Exceptions\InvalidOrderTransitionException;
+use App\Exceptions\InvalidWebhookSignatureException;
+use App\Jobs\FulfillOrder;
+use App\Models\Order;
+use App\Models\Payment;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Everything that touches a payment: opening a checkout, and settling the
+ * gateway's webhook. The webhook is the only place an order becomes paid, and
+ * it is idempotent because gateways retry.
+ */
+class PaymentService
+{
+    public function startCheckout(Order $order): Payment
+    {
+        if ($order->status !== OrderStatus::Pending) {
+            throw InvalidOrderTransitionException::between($order->status, OrderStatus::Paid);
+        }
+
+        return $order->payment()->firstOrCreate(
+            ['order_id' => $order->id],
+            [
+                'provider' => config('payments.default'),
+                'provider_reference' => 'pay_'.Str::lower(Str::random(20)),
+                'amount_minor' => $order->total_minor,
+                'currency' => $order->currency,
+                'status' => PaymentStatus::Pending,
+            ],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    public function handleWebhook(string $provider, string $rawBody, ?string $signature, array $payload): Payment
+    {
+        $this->assertValidSignature($provider, $rawBody, $signature);
+
+        $order = Order::query()->where('reference', $payload['order_reference'] ?? null)->firstOrFail();
+
+        return DB::transaction(function () use ($provider, $payload, $order): Payment {
+            $payment = Payment::query()->firstOrCreate(
+                ['provider_event_id' => $payload['event_id']],
+                [
+                    'order_id' => $order->id,
+                    'provider' => $provider,
+                    'provider_reference' => $payload['payment_reference'] ?? null,
+                    'amount_minor' => $payload['amount_minor'] ?? $order->total_minor,
+                    'currency' => $order->currency,
+                    'status' => PaymentStatus::Pending,
+                    'payload' => $payload,
+                ],
+            );
+
+            // A redelivered event: the row already exists, so nothing to settle.
+            if (! $payment->wasRecentlyCreated) {
+                return $payment;
+            }
+
+            if (($payload['status'] ?? null) === 'succeeded') {
+                $payment->update(['status' => PaymentStatus::Succeeded, 'paid_at' => now()]);
+
+                if ($order->status->canTransitionTo(OrderStatus::Paid)) {
+                    $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
+                    FulfillOrder::dispatch($order);
+                }
+            } else {
+                $payment->update(['status' => PaymentStatus::Failed]);
+            }
+
+            return $payment;
+        });
+    }
+
+    private function assertValidSignature(string $provider, string $rawBody, ?string $signature): void
+    {
+        $secret = config("payments.providers.{$provider}.secret");
+
+        if (! is_string($secret) || $secret === '' || ! is_string($signature) || $signature === '') {
+            throw new InvalidWebhookSignatureException;
+        }
+
+        $expected = hash_hmac('sha256', $rawBody, $secret);
+
+        if (! hash_equals($expected, $signature)) {
+            throw new InvalidWebhookSignatureException;
+        }
+    }
+}

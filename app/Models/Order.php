@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Currency;
+use App\Enums\OrderStatus;
+use App\Support\Money;
+use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
+
+class Order extends Model
+{
+    /** @use HasFactory<OrderFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'reference',
+        'user_id',
+        'status',
+        'currency',
+        'subtotal_minor',
+        'total_minor',
+        'paid_at',
+        'fulfilled_at',
+        'cancelled_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'currency' => Currency::class,
+            'subtotal_minor' => 'integer',
+            'total_minor' => 'integer',
+            'paid_at' => 'datetime',
+            'fulfilled_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $order): void {
+            $order->reference ??= 'ORD-'.Str::upper(Str::random(10));
+        });
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+    public function total(): Money
+    {
+        return Money::of($this->total_minor, $this->currency);
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === OrderStatus::Pending;
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->status === OrderStatus::Paid;
+    }
+}

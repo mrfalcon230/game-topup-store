@@ -5,7 +5,7 @@
 @section('subheading', 'الأسعار بالجنيه المصري')
 
 @section('content')
-    <form method="POST" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" class="card max-w-2xl p-6">
+    <form method="POST" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" enctype="multipart/form-data" class="card max-w-2xl p-6">
         @csrf
         @if ($product->exists) @method('PUT') @endif
 
@@ -47,6 +47,20 @@
         <div class="mt-4">
             <label class="label" for="description">الوصف</label>
             <textarea class="input" id="description" name="description" rows="3">{{ old('description', $product->description) }}</textarea>
+        </div>
+
+        <div class="mt-4">
+            <label class="label" for="image">صورة المنتج</label>
+            @if ($product->image_url)
+                <img src="{{ $product->image_url }}" alt="" class="mb-2 h-24 w-24 rounded-xl border border-ink-100 object-cover">
+                <label class="flex items-center gap-2 text-xs text-ink-500">
+                    <input type="checkbox" name="remove_image" value="1" class="h-4 w-4 accent-brand-600">
+                    احذف الصورة الحالية
+                </label>
+            @endif
+            <input class="input" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+            <p class="mt-1 text-xs text-ink-500">JPG أو PNG أو WebP، أقصى ٤ ميجا.</p>
+            @error('image')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
         </div>
 
         <div class="mt-6 flex gap-2">

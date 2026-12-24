@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Currency;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\ImageService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,9 +28,15 @@ class ProductController extends Controller
         return view('admin.products.form', ['product' => new Product(['region' => 'EG', 'is_active' => true])]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ImageService $images): RedirectResponse
     {
-        Product::create($this->validated($request));
+        $data = $this->validated($request);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $images->store($request->file('image'), 'products', 'image');
+        }
+
+        Product::create($data);
 
         return redirect()->route('admin.products.index')->with('status', 'تم إضافة المنتج.');
     }
@@ -39,9 +46,17 @@ class ProductController extends Controller
         return view('admin.products.form', ['product' => $product]);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product, ImageService $images): RedirectResponse
     {
-        $product->update($this->validated($request, $product));
+        $data = $this->validated($request, $product);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $images->store($request->file('image'), 'products', 'image');
+        } elseif ($request->boolean('remove_image')) {
+            $data['image_path'] = null;
+        }
+
+        $product->update($data);
 
         return redirect()->route('admin.products.index')->with('status', 'تم تحديث المنتج.');
     }
@@ -59,6 +74,8 @@ class ProductController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:1'],
             'is_active' => ['nullable', 'boolean'],
+            'image' => ['nullable', 'file', 'max:4096'],
+            'remove_image' => ['nullable', 'boolean'],
         ]);
 
         return [

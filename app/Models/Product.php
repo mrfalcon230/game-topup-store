@@ -6,11 +6,13 @@ use App\Enums\Currency;
 use App\Support\LogsActivity;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -26,10 +28,49 @@ class Product extends Model
         'platform',
         'region',
         'description',
+        'image_path',
         'price_minor',
         'currency',
         'is_active',
     ];
+
+    /**
+     * Public URL for the product image, or null when the seller has not added
+     * one — the storefront then falls back to its generated artwork.
+     *
+     * @var array<int, string>
+     */
+    protected $appends = ['image_url'];
+
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => filled($this->image_path)
+            ? Storage::disk('public')->url($this->image_path)
+            : null);
+    }
+
+    protected static function booted(): void
+    {
+        // Replacing an image, or removing the product for good, takes the old
+        // file with it so the disk does not fill with orphans.
+        static::updated(function (self $product): void {
+            if (! $product->wasChanged('image_path')) {
+                return;
+            }
+
+            $previous = $product->getOriginal('image_path');
+
+            if (is_string($previous) && $previous !== '' && $previous !== $product->image_path) {
+                Storage::disk('public')->delete($previous);
+            }
+        });
+
+        static::forceDeleted(function (self $product): void {
+            if (filled($product->image_path)) {
+                Storage::disk('public')->delete($product->image_path);
+            }
+        });
+    }
 
     protected function casts(): array
     {

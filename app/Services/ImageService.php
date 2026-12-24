@@ -30,39 +30,39 @@ class ImageService
     /**
      * Store the image on the public disk and return its path.
      */
-    public function store(UploadedFile $file, string $directory = 'uploads'): string
+    public function store(UploadedFile $file, string $directory = 'uploads', string $field = 'file'): string
     {
         if ($file->getSize() > self::MAX_BYTES) {
-            throw ValidationException::withMessages(['file' => 'أقصى حجم للصورة ٤ ميجا.']);
+            throw ValidationException::withMessages([$field => 'أقصى حجم للصورة ٤ ميجا.']);
         }
 
         $path = $file->getRealPath();
 
         if ($path === false) {
-            throw ValidationException::withMessages(['file' => 'الملف مش مقروء.']);
+            throw ValidationException::withMessages([$field => 'الملف مش مقروء.']);
         }
 
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path);
 
         if (! isset(self::ALLOWED[$mime])) {
-            throw ValidationException::withMessages(['file' => 'الصور المسموحة: JPG أو PNG أو WebP بس.']);
+            throw ValidationException::withMessages([$field => 'الصور المسموحة: JPG أو PNG أو WebP بس.']);
         }
 
         $size = @getimagesize($path);
 
         if ($size === false || $size[0] < 1 || $size[1] < 1) {
-            throw ValidationException::withMessages(['file' => 'الملف ده مش صورة صالحة.']);
+            throw ValidationException::withMessages([$field => 'الملف ده مش صورة صالحة.']);
         }
 
         if ($size[0] > self::MAX_DIMENSION || $size[1] > self::MAX_DIMENSION) {
-            throw ValidationException::withMessages(['file' => 'أقصى أبعاد للصورة ٤٠٠٠ بكسل.']);
+            throw ValidationException::withMessages([$field => 'أقصى أبعاد للصورة ٤٠٠٠ بكسل.']);
         }
 
         $contents = (string) file_get_contents($path);
         $image = @imagecreatefromstring($contents);
 
         if ($image === false) {
-            throw ValidationException::withMessages(['file' => 'مقدرناش نقرا الصورة.']);
+            throw ValidationException::withMessages([$field => 'مقدرناش نقرا الصورة.']);
         }
 
         // Re-encode: a fresh file with only pixels in it.
@@ -83,7 +83,7 @@ class ImageService
         imagedestroy($image);
 
         if ($saved === false) {
-            throw ValidationException::withMessages(['file' => 'مقدرناش نحفظ الصورة.']);
+            throw ValidationException::withMessages([$field => 'مقدرناش نحفظ الصورة.']);
         }
 
         return $relative;

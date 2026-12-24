@@ -59,7 +59,7 @@
                 <tbody>
                     @forelse ($logs as $log)
                         <tr class="border-t border-ink-100 align-top">
-                            <td class="px-4 py-3 text-xs text-ink-500">{{ $log->created_at->format('Y-m-d H:i') }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-xs text-ink-500" title="{{ $log->created_at->format('Y-m-d H:i:s') }}">{{ $log->created_at->format('Y-m-d H:i') }}</td>
                             <td class="max-w-48 px-4 py-3 text-xs">
                                 <span class="block truncate" title="{{ $log->user?->name ?? 'النظام' }}">{{ $log->user?->name ?? 'النظام' }}</span>
                                 <span class="block truncate text-ink-500" title="{{ $log->user?->email }}">{{ $log->user?->email }}</span>
@@ -70,7 +70,7 @@
                                     <span class="block truncate text-ink-500" title="{{ $log->subject_label }}">{{ $log->subject_label }}</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-xs">
+                            <td class="whitespace-nowrap px-4 py-3 text-xs">
                                 @switch($log->action)
                                     @case('created') <span class="badge bg-emerald-50 text-emerald-700">إنشاء</span> @break
                                     @case('updated') <span class="badge bg-amber-50 text-amber-700">تعديل</span> @break
@@ -82,16 +82,28 @@
                                     $before = $log->changes['before'] ?? [];
                                     $after = $log->changes['after'] ?? [];
                                 @endphp
-                                @forelse ($after as $field => $newValue)
-                                    <div class="flex flex-wrap items-center gap-1">
-                                        <span class="font-mono text-ink-500">{{ $field }}</span>
-                                        <span class="text-rose-600 line-through">{{ is_scalar($before[$field] ?? null) ? $before[$field] : '—' }}</span>
-                                        <span>→</span>
-                                        <span class="text-emerald-700">{{ is_scalar($newValue) ? $newValue : json_encode($newValue, JSON_UNESCAPED_UNICODE) }}</span>
-                                    </div>
-                                @empty
-                                    <span class="text-ink-500">—</span>
-                                @endforelse
+                                @php
+                                    // Three changed fields is what fits one screen line; the
+                                    // rest live in the tooltip so a log row stays a row.
+                                    $shown = array_slice($after, 0, 3, true);
+                                    $rest = count($after) - count($shown);
+                                    $full = collect($after)->map(fn ($v, $k) => $k.': '.((is_scalar($before[$k] ?? null) ? $before[$k] : '—')).' → '.(is_scalar($v) ? $v : json_encode($v, JSON_UNESCAPED_UNICODE)))->implode(' | ');
+                                @endphp
+                                <div class="max-w-64" title="{{ $full }}">
+                                    @forelse ($shown as $field => $newValue)
+                                        <div class="flex items-center gap-1 truncate">
+                                            <span class="font-mono text-ink-500">{{ $field }}</span>
+                                            <span class="text-rose-600 line-through">{{ is_scalar($before[$field] ?? null) ? $before[$field] : '—' }}</span>
+                                            <span>→</span>
+                                            <span class="truncate text-emerald-700">{{ is_scalar($newValue) ? $newValue : json_encode($newValue, JSON_UNESCAPED_UNICODE) }}</span>
+                                        </div>
+                                    @empty
+                                        <span class="text-ink-500">—</span>
+                                    @endforelse
+                                    @if ($rest > 0)
+                                        <span class="text-ink-500">+{{ $rest }} تغييرات تانية</span>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

@@ -17,18 +17,26 @@ use Tests\TestCase;
 /**
  * The last code on the shelf and fifty shoppers pressing "pay" at once.
  *
- * These tests run the real service against a real database file in separate
- * processes, because the guarantee they check lives in the database (row locks
- * and a conditional update), not in PHP. A single-process test could never
- * catch a lost update.
+ * The guarantee these tests check lives in the database (row locks and a
+ * conditional update), so they run the real service against a real database in
+ * separate processes. A single-process test could never catch a lost update.
+ *
+ * The connection comes from OVERSELL_CONNECTION:
+ *   sqlite (default) — a throwaway database file next to the test
+ *   mysql            — a scratch database on the server in DB_HOST/DB_PORT
+ *
+ * Run it against MySQL to exercise the row locks the production schema relies
+ * on; SQLite locks the whole file, which hides a lost update.
  */
 class OversellUnderLoadTest extends TestCase
 {
     private const CONNECTION = 'oversell_load';
 
-    private const BUYERS = 50;
+    private int $buyers = 50;
 
     private string $databasePath = '';
+
+    private string $databaseName = '';
 
     protected function setUp(): void
     {
@@ -38,6 +46,25 @@ class OversellUnderLoadTest extends TestCase
             $this->markTestSkipped('pcntl is required to run buyers in parallel.');
         }
 
+        $this->buyers = (int) (getenv('OVERSELL_BUYERS') ?: 50);
+
+        $driver = getenv('OVERSELL_CONNECTION') ?: 'sqlite';
+
+        $driver === 'mysql' ? $this->useMysql() : $this->useSqlite();
+
+        DB::purge(self::CONNECTION);
+        Artisan::call('migrate', ['--database' => self::CONNECTION, '--force' => true]);
+        DB::setDefaultConnection(self::CONNECTION);
+
+        if ($driver === 'sqlite') {
+            // Write-ahead logging lets the buyers read while one of them
+            // writes, which is what a server database gives us.
+            DB::connection(self::CONNECTION)->statement('PRAGMA journal_mode=WAL');
+        }
+    }
+
+    private function useSqlite(): void
+    {
         $this->databasePath = tempnam(sys_get_temp_dir(), 'oversell').'.sqlite';
         touch($this->databasePath);
 
@@ -49,23 +76,47 @@ class OversellUnderLoadTest extends TestCase
                 'foreign_key_constraints' => true,
             ],
         ]);
+    }
 
-        DB::purge(self::CONNECTION);
-        Artisan::call('migrate', ['--database' => self::CONNECTION, '--force' => true]);
-        DB::setDefaultConnection(self::CONNECTION);
+    private function useMysql(): void
+    {
+        $this->databaseName = 'topup_oversell';
 
-        // Write-ahead logging lets the buyers read while one of them writes,
-        // which is what a real MySQL/Postgres deployment gives us.
-        DB::connection(self::CONNECTION)->statement('PRAGMA journal_mode=WAL');
+        $host = (string) (getenv('DB_HOST') ?: '127.0.0.1');
+        $port = (string) (getenv('DB_PORT') ?: '3306');
+        $user = (string) (getenv('DB_USERNAME') ?: 'root');
+        $password = (string) (getenv('DB_PASSWORD') ?: '');
+
+        $server = new \PDO("mysql:host={$host};port={$port}", $user, $password);
+        $server->exec('DROP DATABASE IF EXISTS `'.$this->databaseName.'`');
+        $server->exec('CREATE DATABASE `'.$this->databaseName.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+
+        config([
+            'database.connections.'.self::CONNECTION => [
+                'driver' => 'mysql',
+                'host' => $host,
+                'port' => $port,
+                'database' => $this->databaseName,
+                'username' => $user,
+                'password' => $password,
+                'charset' => 'utf8mb4',
+                'collation' => 'utf8mb4_unicode_ci',
+                'prefix' => '',
+                'strict' => true,
+                'engine' => null,
+            ],
+        ]);
     }
 
     protected function tearDown(): void
     {
         DB::purge(self::CONNECTION);
 
-        foreach ([$this->databasePath, $this->databasePath.'-wal', $this->databasePath.'-shm'] as $file) {
-            if ($file !== '' && file_exists($file)) {
-                @unlink($file);
+        if ($this->databasePath !== '') {
+            foreach ([$this->databasePath, $this->databasePath.'-wal', $this->databasePath.'-shm'] as $file) {
+                if (file_exists($file)) {
+                    @unlink($file);
+                }
             }
         }
 
@@ -73,17 +124,17 @@ class OversellUnderLoadTest extends TestCase
     }
 
     #[Test]
-    public function fifty_buyers_of_the_last_code_produce_exactly_one_order(): void
+    public function every_buyer_who_loses_the_race_is_told_it_sold_out(): void
     {
         $product = Product::factory()->pricedAt(10000)->create();
         ProductCode::factory()->create(['product_id' => $product->id]);
 
-        $buyers = User::factory()->count(self::BUYERS)->create();
+        $buyers = User::factory()->count($this->buyers)->create();
 
         $results = $this->runBuyers($buyers->all(), $product);
 
         $this->assertSame(1, $results['sold'], 'Exactly one buyer may win the last code.');
-        $this->assertSame(self::BUYERS - 1, $results['sold_out'], 'Every other buyer must be told it sold out.');
+        $this->assertSame($this->buyers - 1, $results['sold_out'], 'Every other buyer must be told it sold out.');
         $this->assertSame(0, $results['errors'], 'No buyer may fail with an unexpected error: '.$results['first_error']);
 
         $this->assertSame(1, Order::query()->count());
@@ -101,7 +152,6 @@ class OversellUnderLoadTest extends TestCase
     private function runBuyers(array $buyers, Product $product): array
     {
         $pipes = [];
-        $processes = [];
 
         foreach ($buyers as $buyer) {
             $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
@@ -114,14 +164,13 @@ class OversellUnderLoadTest extends TestCase
 
             if ($pid === 0) {
                 // Child: drop the inherited connection, then wait at the gate
-                // so all fifty shoppers really do press pay together.
+                // so all the shoppers really do press pay together.
                 fclose($pair[0]);
 
                 fread($pair[1], 1);
 
                 DB::purge();
                 DB::setDefaultConnection(self::CONNECTION);
-                DB::connection(self::CONNECTION)->statement('PRAGMA busy_timeout=10000');
 
                 try {
                     app(OrderService::class)->create($buyer, [
@@ -132,7 +181,7 @@ class OversellUnderLoadTest extends TestCase
                 } catch (InsufficientStockException) {
                     $message = 'sold_out';
                 } catch (\Throwable $e) {
-                    $message = 'error: '.$e->getMessage();
+                    $message = 'error: '.get_class($e).': '.$e->getMessage();
                 }
 
                 fwrite($pair[1], $message);
@@ -143,7 +192,6 @@ class OversellUnderLoadTest extends TestCase
 
             fclose($pair[1]);
             $pipes[$pid] = $pair[0];
-            $processes[$pid] = true;
         }
 
         $tally = ['sold' => 0, 'sold_out' => 0, 'errors' => 0, 'first_error' => ''];

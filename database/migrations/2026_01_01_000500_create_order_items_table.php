@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -20,6 +21,13 @@ return new class extends Migration
             $table->unsignedBigInteger('line_total_minor');
             $table->timestamps();
         });
+
+        // MySQL could not point product_codes at this table before it existed.
+        if (DB::connection()->getDriverName() === 'mysql') {
+            Schema::table('product_codes', function (Blueprint $table): void {
+                $table->foreign('order_item_id')->references('id')->on('order_items')->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void

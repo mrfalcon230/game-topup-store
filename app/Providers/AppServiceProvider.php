@@ -58,6 +58,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(120)
             ->by($request->ip()));
 
+        // Checkout is the one page that reserves stock and touches money, so a
+        // signed-in shopper gets a working allowance rather than an open door.
+        RateLimiter::for('checkout', fn (Request $request) => [
+            Limit::perMinute(12)->by('checkout:user:'.($request->user()?->id ?: $request->ip())),
+            Limit::perMinute(40)->by('checkout:ip:'.$request->ip()),
+        ]);
+
         // N+1 queries fail loudly while developing, but never in production.
         Model::preventLazyLoading($this->app->environment('local'));
     }

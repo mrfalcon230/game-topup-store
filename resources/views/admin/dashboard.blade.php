@@ -98,7 +98,7 @@
     {{-- Sales panel: the shape of the last fourteen days at a glance. Bars are
          plain divs, so there is no chart library to load and nothing to block
          the first paint. --}}
-    <section class="card mt-6 p-5 sm:p-6">
+    <section class="card mt-6 flex flex-col p-5 sm:h-[320px] sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h2 class="text-sm font-bold">مبيعات آخر ١٤ يوم</h2>
@@ -107,7 +107,7 @@
             <a href="{{ route('admin.orders.index') }}" class="text-xs text-brand-600 hover:underline">كل الأوردرات</a>
         </div>
 
-        <div class="mt-5 flex h-56 items-end gap-1.5 sm:h-64" role="img" aria-label="مبيعات آخر ١٤ يوم">
+        <div class="mt-5 flex h-56 items-end gap-1.5 sm:h-auto sm:min-h-0 sm:flex-1" role="img" aria-label="مبيعات آخر ١٤ يوم">
             @foreach ($salesSeries as $day)
                 <div class="group flex h-full flex-1 flex-col items-center justify-end gap-2">
                     <span class="text-[10px] text-ink-400 opacity-0 transition group-hover:opacity-100">{{ $day['total'] }}</span>

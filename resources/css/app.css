@@ -1761,11 +1761,12 @@ img.tu-art__img {
     .ad .ad-skel { animation: none; }
 }
 
-/* Pagination: right-aligned buttons, the way every measured admin template
-   does it, with the accent on the current page only. */
+/* Pagination sits at the bottom of the table on the right-hand side. The page
+   is RTL, so the right edge is the flex START: flex-end put the buttons on the
+   left, which is where they were before this rule existed. */
 .ad nav[role="navigation"] {
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
 }
 
 .ad nav[role="navigation"] span[aria-current="page"] span,

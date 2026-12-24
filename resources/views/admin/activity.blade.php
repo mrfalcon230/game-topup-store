@@ -50,8 +50,8 @@
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
                         <th class="px-4 py-3 text-start font-medium">الوقت</th>
-                        <th class="px-4 py-3 text-start font-medium">مين</th>
-                        <th class="px-4 py-3 text-start font-medium">إيه</th>
+                        <th class="w-48 px-4 py-3 text-start font-medium">مين</th>
+                        <th class="w-40 px-4 py-3 text-start font-medium">إيه</th>
                         <th class="px-4 py-3 text-start font-medium">العملية</th>
                         <th class="px-4 py-3 text-start font-medium">قبل → بعد</th>
                     </tr>
@@ -60,14 +60,14 @@
                     @forelse ($logs as $log)
                         <tr class="border-t border-ink-100 align-top">
                             <td class="px-4 py-3 text-xs text-ink-500">{{ $log->created_at->format('Y-m-d H:i') }}</td>
-                            <td class="px-4 py-3 text-xs">
-                                {{ $log->user?->name ?? 'النظام' }}
-                                <span class="block text-ink-500">{{ $log->user?->email }}</span>
+                            <td class="max-w-48 px-4 py-3 text-xs">
+                                <span class="block truncate" title="{{ $log->user?->name ?? 'النظام' }}">{{ $log->user?->name ?? 'النظام' }}</span>
+                                <span class="block truncate text-ink-500" title="{{ $log->user?->email }}">{{ $log->user?->email }}</span>
                             </td>
-                            <td class="px-4 py-3 text-xs">
-                                {{ class_basename($log->subject_type) }}
+                            <td class="max-w-40 px-4 py-3 text-xs">
+                                <span class="block truncate" title="{{ class_basename($log->subject_type) }}">{{ class_basename($log->subject_type) }}</span>
                                 @if ($log->subject_label)
-                                    <span class="block text-ink-500">{{ $log->subject_label }}</span>
+                                    <span class="block truncate text-ink-500" title="{{ $log->subject_label }}">{{ $log->subject_label }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-xs">

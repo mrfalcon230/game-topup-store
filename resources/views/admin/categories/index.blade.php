@@ -39,7 +39,7 @@
             <div class="space-y-3" id="cat-tree">
                 @forelse ($roots as $root)
                     <div class="rounded-xl border border-ink-100" data-cat-row="{{ $root->id }}">
-                        <div class="flex items-center gap-2 px-3 py-2.5">
+                        <div class="flex flex-wrap items-center gap-2 px-3 py-2.5">
                             <span class="cursor-grab select-none rounded-lg border border-ink-100 px-2 py-1 text-ink-500" data-cat-handle title="اسحب للترتيب">⋮⋮</span>
                             <span class="grid h-8 w-8 place-items-center rounded-lg bg-ink-50 text-ink-700">
                                 {!! $ui::icon($root->icon ?? 'box', 18) !!}
@@ -47,8 +47,8 @@
                             @if ($root->image_path)
                                 <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($root->image_path) }}" alt="" class="h-8 w-8 rounded-lg object-cover">
                             @endif
-                            <span class="font-medium text-ink-900">{{ $root->name }}</span>
-                            <span class="text-xs text-ink-500">/{{ $root->slug }}</span>
+                            <span class="min-w-0 truncate font-medium text-ink-900" title="{{ $root->name }}">{{ $root->name }}</span>
+                            <span class="min-w-0 truncate text-xs text-ink-500">/{{ $root->slug }}</span>
                             @unless ($root->visible)
                                 <span class="badge bg-amber-50 text-amber-700">مخفية</span>
                             @endunless
@@ -65,12 +65,12 @@
                         @if ($root->children->isNotEmpty())
                             <ul class="border-t border-ink-100 px-3 py-2 text-sm">
                                 @foreach ($root->children as $child)
-                                    <li class="flex items-center gap-2 py-1.5 ps-4">
+                                    <li class="flex flex-wrap items-center gap-2 py-1.5 ps-4">
                                         <span class="text-ink-500">↳</span>
                                         <span class="grid h-6 w-6 place-items-center rounded-md bg-ink-50 text-ink-600">
                                             {!! $ui::icon($child->icon ?? 'tag', 14) !!}
                                         </span>
-                                        <span class="text-ink-700">{{ $child->name }}</span>
+                                        <span class="min-w-0 truncate text-ink-700" title="{{ $child->name }}">{{ $child->name }}</span>
                                         <span class="text-xs text-ink-500">({{ $child->products_count }} منتج)</span>
                                         @unless ($child->visible)
                                             <span class="badge bg-amber-50 text-amber-700">مخفية</span>

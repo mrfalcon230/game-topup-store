@@ -28,14 +28,14 @@ class BrandArt
 
     public static function url(?string $platform): ?string
     {
-        $file = self::ART[$platform ?? ''] [0] ?? null;
+        $file = self::ART[$platform ?? ''][0] ?? null;
 
         return $file === null ? null : '/img/brands/cards/'.$file;
     }
 
     public static function fit(?string $platform): string
     {
-        return self::ART[$platform ?? ''] [1] ?? 'cover';
+        return self::ART[$platform ?? ''][1] ?? 'cover';
     }
 
     public static function isDark(?string $platform): bool

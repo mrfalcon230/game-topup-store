@@ -1591,3 +1591,164 @@ img.tu-art__img {
 .tu-pbuy {
     width: 100%;
 }
+
+/* ---------------------------------------------------------------------------
+   Admin panel, measured against the five paid templates in the dashboard spec.
+   Scoped to .ad so none of it leaks into the storefront, where the same class
+   names carry the shop's own look.
+
+   Two radii only: 10px for controls, 16px for cards. Borders, not shadows.
+   Tables read as rows, not as a spreadsheet: a 12px muted header on no fill,
+   a hairline between rows, 56px rows on list pages and 44px on the log.
+--------------------------------------------------------------------------- */
+.ad {
+    --ad-border: #e5e7eb;
+    --ad-border-strong: #d1d5dc;
+    --ad-hover: #f9fafb;
+    --ad-muted: #6a7282;
+    --ad-faint: #99a1af;
+    --ad-body: #364153;
+}
+
+.ad .card {
+    border-radius: 16px;
+    border-color: var(--ad-border);
+    box-shadow: none;
+}
+
+.ad .btn,
+.ad .btn-primary,
+.ad .btn-ghost,
+.ad .input,
+.ad select.input,
+.ad textarea.input {
+    border-radius: 10px;
+}
+
+.ad .input,
+.ad select.input {
+    min-height: 44px;
+    border-color: var(--ad-border-strong);
+}
+
+.ad .input:focus,
+.ad select.input:focus {
+    border-color: #0f3d22;
+    box-shadow: 0 0 0 3px rgba(15, 61, 34, 0.12);
+}
+
+.ad .label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ad-muted);
+}
+
+.ad .badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 8px;
+}
+
+.ad table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ad thead {
+    background: transparent;
+}
+
+.ad thead th {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ad-muted);
+    background: transparent;
+    padding: 12px 20px;
+    white-space: nowrap;
+}
+
+.ad tbody td {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ad-body);
+    padding: 16px 20px;
+    border-top: 1px solid #f1f3f5;
+    vertical-align: middle;
+}
+
+.ad tbody tr {
+    height: 56px;
+}
+
+.ad tbody tr:hover {
+    background: var(--ad-hover);
+}
+
+/* The audit log is a dense table: same anatomy, smaller rhythm. */
+.ad table.is-dense tbody td {
+    font-size: 12px;
+    padding: 10px 16px;
+}
+
+.ad table.is-dense tbody tr {
+    height: 44px;
+}
+
+.ad table.is-dense thead th {
+    padding: 10px 16px;
+}
+
+/* Empty, loading and error states: one shape each, so a screen never shows a
+   blank box and never leaves the owner guessing whether it is still working. */
+.ad .ad-state {
+    display: grid;
+    place-items: center;
+    gap: 6px;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.ad .ad-state__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--ad-hover);
+    color: var(--ad-faint);
+    font-size: 20px;
+}
+
+.ad .ad-state__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e2939;
+}
+
+.ad .ad-state__body {
+    font-size: 13px;
+    color: var(--ad-muted);
+    max-width: 44ch;
+}
+
+.ad .ad-state--error .ad-state__icon {
+    background: #fef2f2;
+    color: #e7000b;
+}
+
+.ad .ad-skel {
+    background: linear-gradient(90deg, #f1f3f5 25%, #f9fafb 37%, #f1f3f5 63%);
+    background-size: 400% 100%;
+    animation: ad-shimmer 1.4s ease infinite;
+    border-radius: 8px;
+    height: 12px;
+}
+
+@keyframes ad-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ad .ad-skel { animation: none; }
+}

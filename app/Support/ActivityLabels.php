@@ -40,6 +40,10 @@ class ActivityLabels
         'enabled' => 'مفعّل',
         'sort_order' => 'الترتيب',
         'low_stock_threshold' => 'حد التنبيه',
+        'category_id' => 'الفئة',
+        'sku' => 'كود المخزن',
+        'image_path' => 'الصورة',
+        'description' => 'الوصف',
         'key' => 'الإعداد',
         'value' => 'القيمة',
         'paid_at' => 'تاريخ الدفع',
@@ -120,6 +124,20 @@ class ActivityLabels
         $raw = (string) $value;
 
         return self::VALUES[$raw] ?? $raw;
+    }
+
+    /**
+     * A change to a settings row puts the setting's own name in the value
+     * column, so the value needs the same map as the keys or the owner reads
+     * "low_stock_threshold" in the middle of an Arabic sentence.
+     */
+    public static function forField(string $field, mixed $value): string
+    {
+        if ($field === 'key' && is_scalar($value) && isset(self::FIELDS[(string) $value])) {
+            return self::FIELDS[(string) $value];
+        }
+
+        return self::money($field, $value);
     }
 
     /**

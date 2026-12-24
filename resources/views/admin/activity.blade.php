@@ -46,7 +46,7 @@
         </section>
 
         <section class="card overflow-hidden">
-            <table class="w-full text-sm">
+            <table class="is-dense w-full text-sm">
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
                         <th class="px-4 py-3 text-start font-medium">الوقت</th>
@@ -89,15 +89,15 @@
                                     // rest live in the tooltip so a log row stays a row.
                                     $shown = array_slice($after, 0, 3, true);
                                     $rest = count($after) - count($shown);
-                                    $full = collect($after)->map(fn ($v, $k) => \App\Support\ActivityLabels::field($k).': '.\App\Support\ActivityLabels::money($k, $before[$k] ?? null).' → '.\App\Support\ActivityLabels::money($k, $v))->implode(' | ');
+                                    $full = collect($after)->map(fn ($v, $k) => \App\Support\ActivityLabels::field($k).': '.\App\Support\ActivityLabels::forField($k, $before[$k] ?? null).' → '.\App\Support\ActivityLabels::forField($k, $v))->implode(' | ');
                                 @endphp
                                 <div class="max-w-64" title="{{ $full }}">
                                     @forelse ($shown as $field => $newValue)
                                         <div class="flex items-center gap-1 truncate">
                                             <span class="text-ink-500">{{ \App\Support\ActivityLabels::field($field) }}</span>
-                                            <span class="text-rose-600 line-through" dir="ltr">{{ \App\Support\ActivityLabels::money($field, $before[$field] ?? null) }}</span>
+                                            <span class="text-ink-400 line-through" dir="ltr">{{ \App\Support\ActivityLabels::forField($field, $before[$field] ?? null) }}</span>
                                             <span>→</span>
-                                            <span class="truncate text-emerald-700" dir="ltr">{{ \App\Support\ActivityLabels::money($field, $newValue) }}</span>
+                                            <span class="truncate text-emerald-700" dir="ltr">{{ \App\Support\ActivityLabels::forField($field, $newValue) }}</span>
                                         </div>
                                     @empty
                                         <span class="text-ink-500">—</span>
@@ -109,7 +109,15 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-xs text-ink-500">مفيش عمليات مطابقة.</td></tr>
+                        <tr>
+                            <td colspan="5">
+                                @include('admin.partials.empty', [
+                                    'icon' => 'search',
+                                    'title' => 'مفيش عمليات مطابقة',
+                                    'body' => 'جرّب توسّع المدة أو تشيل الفلاتر.',
+                                ])
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>

@@ -32,14 +32,24 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($recentOrders as $order)
+                    @forelse ($recentOrders as $order)
                         <tr class="border-t border-ink-100">
                             <td class="px-5 py-3"><a href="{{ route('admin.orders.show', $order) }}" class="font-mono text-xs hover:text-brand-600">{{ $order->reference }}</a></td>
                             <td class="px-3 py-3">@include('partials.status', ['status' => $order->status->value])</td>
                             <td class="px-3 py-3"><x-price :minor="$order->total_minor" :currency="$order->currency" :convert="false" /></td>
                             <td class="px-5 py-3 text-xs text-ink-500">{{ $order->created_at->format('m-d H:i') }}</td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="4">
+                                @include('admin.partials.empty', [
+                                    'icon' => 'receipt',
+                                    'title' => 'مفيش أوردرات النهاردة',
+                                    'body' => 'الطلبات الجديدة بتظهر هنا أول ما تيجي.',
+                                ])
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </section>
@@ -62,7 +72,13 @@
                         </span>
                     </li>
                 @empty
-                    <li class="px-5 py-4 text-sm text-ink-500">مفيش منتج قرب يخلص — كل المخزون فوق الحد.</li>
+                    <li>
+                        @include('admin.partials.empty', [
+                            'icon' => 'check',
+                            'title' => 'المخزون كله فوق الحد',
+                            'body' => 'مفيش منتج قرب يخلص دلوقتي.',
+                        ])
+                    </li>
                 @endforelse
             </ul>
         </section>

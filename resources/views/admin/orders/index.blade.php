@@ -17,7 +17,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($orders as $order)
+                @forelse ($orders as $order)
                     <tr class="border-t border-ink-100 hover:bg-ink-50/60">
                         <td class="px-5 py-3.5">
                             <a href="{{ route('admin.orders.show', $order) }}" class="font-mono text-xs font-medium hover:text-brand-600">{{ $order->reference }}</a>
@@ -27,7 +27,17 @@
                         <td class="px-3 py-3.5"><x-price :minor="$order->total_minor" :currency="$order->currency" :convert="false" /></td>
                         <td class="px-5 py-3.5 text-xs text-ink-500">{{ $order->created_at->format('Y-m-d H:i') }}</td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="5">
+                            @include('admin.partials.empty', [
+                                'icon' => 'receipt',
+                                'title' => 'مفيش أوردرات لسه',
+                                'body' => 'أول ما حد يشتري، الطلب هيظهر هنا بحالته وإجماليه.',
+                            ])
+                        </td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </section>

@@ -290,4 +290,19 @@ if (document.readyState === 'loading') {
     initFilePickers();
 }
 
+// A retry button in an error state. The handler lives here because the page CSP
+// blocks inline JavaScript, and a dead retry button is worse than none.
+function initReloadButtons() {
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('[data-reload]');
+        if (button) window.location.reload();
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initReloadButtons);
+} else {
+    initReloadButtons();
+}
+
 Alpine.start();

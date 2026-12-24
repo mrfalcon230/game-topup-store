@@ -6,7 +6,7 @@
     <title>@yield('title', 'لوحة التحكم') — توب أب</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen overflow-x-hidden bg-ink-50">
+<body class="ad min-h-screen overflow-x-hidden bg-ink-50">
     <div class="flex min-h-screen">
         <aside class="hidden w-64 shrink-0 flex-col border-e border-ink-100 bg-white p-5 lg:flex">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">

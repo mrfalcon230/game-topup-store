@@ -26,6 +26,10 @@ Route::get('/refund-policy', [Web\PageController::class, 'show'])->defaults('pag
 Route::get('/terms', [Web\PageController::class, 'show'])->defaults('page', 'terms')->name('pages.terms');
 Route::get('/privacy', [Web\PageController::class, 'show'])->defaults('page', 'privacy')->name('pages.privacy');
 Route::get('/faq', [Web\PageController::class, 'show'])->defaults('page', 'faq')->name('pages.faq');
+
+// Public order tracking: an order number and the contact it was placed with.
+Route::get('/track', [Web\TrackController::class, 'show'])->name('track.show');
+Route::post('/track', [Web\TrackController::class, 'lookup'])->middleware('throttle:auth')->name('track.lookup');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
 Route::middleware('guest')->group(function (): void {
@@ -65,6 +69,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/checkout', [Web\CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     Route::get('/orders/{order:reference}', [Web\OrderController::class, 'show'])->name('orders.show');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
+    Route::get('/account/wallet', [Web\AccountController::class, 'wallet'])->name('account.wallet');
+    Route::post('/products/{product}/reviews', [Web\ReviewController::class, 'store'])->name('reviews.store');
 });
 
 /*
@@ -114,6 +120,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('currencies', [Admin\CurrencyController::class, 'index'])->name('currencies.index');
     Route::put('currencies/{code}', [Admin\CurrencyController::class, 'update'])->name('currencies.update');
     Route::post('currencies/refresh', [Admin\CurrencyController::class, 'refresh'])->name('currencies.refresh');
+
+    Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
+    Route::post('reviews/{review}/approve', [Admin\ReviewController::class, 'approve'])->name('reviews.approve');
+    Route::post('reviews/{review}/reject', [Admin\ReviewController::class, 'reject'])->name('reviews.reject');
+
+    Route::get('coupons', [Admin\DiscountCodeController::class, 'index'])->name('coupons.index');
+    Route::post('coupons', [Admin\DiscountCodeController::class, 'store'])->name('coupons.store');
+    Route::put('coupons/{coupon}', [Admin\DiscountCodeController::class, 'update'])->name('coupons.update');
+    Route::post('coupons/{coupon}/toggle', [Admin\DiscountCodeController::class, 'toggle'])->name('coupons.toggle');
+
+    Route::get('wallets', [Admin\WalletController::class, 'index'])->name('wallets.index');
+    Route::post('wallets/{user}/adjust', [Admin\WalletController::class, 'adjust'])->name('wallets.adjust');
 
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');

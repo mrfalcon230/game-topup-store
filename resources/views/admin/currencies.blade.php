@@ -50,6 +50,12 @@
                                     @csrf
                                     @method('PUT')
                                     <input class="input w-32 font-mono text-xs" name="rate" value="{{ $row->rate }}" @readonly($row->is_base)>
+                                    <select class="input w-24 text-xs" name="margin_type" @disabled($row->is_base)>
+                                        <option value="none" @selected($row->margin_type === 'none')>بدون هامش</option>
+                                        <option value="percent" @selected($row->margin_type === 'percent')>هامش %</option>
+                                        <option value="fixed" @selected($row->margin_type === 'fixed')>هامش مبلغ</option>
+                                    </select>
+                                    <input class="input w-20 font-mono text-xs" name="margin_value" value="{{ (float) $row->margin_value }}" @readonly($row->is_base)>
                                     <label class="flex items-center gap-1.5 text-xs">
                                         <input type="checkbox" name="enabled" value="1" class="h-4 w-4 accent-brand-600" @checked($row->enabled)>
                                         مفعّلة
@@ -83,6 +89,9 @@
 
         <section class="card px-5 py-4 text-sm leading-6 text-ink-600">
             <p class="font-bold text-ink-900">إزاي الأسعار بتتحوّل</p>
+            <p class="mt-1">
+                الهامش بيتحسب قبل ما السعر يظهر للعميل: نسبة % بتتضاف على سعر الصرف، والمبلغ الثابت بيتضاف على السعر النهائي بالعملة اللي العميل شايفها.
+            </p>
             <p class="mt-1">
                 سعر المنتج محفوظ بالعملة الأساسية. العميل لما يختار عملة، السعر بيتحول بسعر الصرف المحفوظ
                 وبيتقرّب بعدد منازل العملة نفسها — ٢ للجنيه والريال والدولار، و٣ للدينار الكويتي والبحريني والريال العماني.

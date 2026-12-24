@@ -29,6 +29,69 @@
             <div class="mt-6 rounded-xl border border-dashed border-ink-100 p-4 text-sm text-ink-500">
                 الكود بيوصلك في صفحة تتبع الطلب بمجرد تأكيد الدفع، وممكن تستخدمه على حسابك في {{ $product->platform }}.
             </div>
+
+            <section class="mt-8">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-lg font-bold">تقييمات العملاء</h2>
+                    @if ($ratingCount > 0)
+                        <span class="text-sm text-ink-600">
+                            <bdi dir="ltr">{{ str_repeat('★', (int) round($ratingAverage)) }}{{ str_repeat('☆', 5 - (int) round($ratingAverage)) }}</bdi>
+                            {{ number_format($ratingAverage, 1) }} من ٥ · {{ $ratingCount }} مراجعة
+                        </span>
+                    @else
+                        <span class="text-sm text-ink-500">لسه مفيش تقييمات.</span>
+                    @endif
+                </div>
+
+                @if (session('status'))
+                    <p class="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</p>
+                @endif
+
+                @error('rating')
+                    <p class="mt-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</p>
+                @enderror
+
+                @auth
+                    @if ($canReview)
+                        <form method="POST" action="{{ route('reviews.store', $product) }}" class="card mt-4 space-y-3 p-5">
+                            @csrf
+                            <p class="text-sm font-bold">قيّم المنتج</p>
+                            <label class="text-xs text-ink-500">التقييم
+                                <select name="rating" class="input mt-1 w-40">
+                                    @for ($star = 5; $star >= 1; $star--)
+                                        <option value="{{ $star }}" @selected(old('rating') == $star)>{{ $star }} نجوم</option>
+                                    @endfor
+                                </select>
+                            </label>
+                            <label class="block text-xs text-ink-500">رأيك (اختياري)
+                                <textarea name="body" rows="3" class="input mt-1 w-full" maxlength="1000">{{ old('body') }}</textarea>
+                            </label>
+                            <button class="btn-primary">ابعت التقييم</button>
+                        </form>
+                    @elseif ($myReview)
+                        <p class="mt-3 rounded-xl bg-ink-50 px-4 py-3 text-sm text-ink-600">
+                            انت قيّمت المنتج ده بالفعل — تقييمك {{ $myReview->status === 'approved' ? 'منشور' : 'في انتظار المراجعة' }}.
+                        </p>
+                    @endif
+                @endauth
+
+                @if ($reviews->isNotEmpty())
+                    <ul class="mt-5 space-y-3">
+                        @foreach ($reviews as $review)
+                            <li class="card p-5">
+                                <div class="flex items-center justify-between gap-3">
+                                    <p class="text-sm font-medium">{{ $review->user?->name ?? 'عميل' }}</p>
+                                    <bdi dir="ltr" class="text-sm text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</bdi>
+                                </div>
+                                @if ($review->body)
+                                    <p class="mt-2 text-sm text-ink-600">{{ $review->body }}</p>
+                                @endif
+                                <p class="mt-2 text-xs text-ink-500">{{ $review->created_at->format('Y-m-d') }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
         </section>
 
         <aside class="card h-fit p-7">

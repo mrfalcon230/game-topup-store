@@ -113,16 +113,37 @@ class DiscountService
     {
         $excluded = $code->excludedProductIds();
 
-        if ($excluded === []) {
+        if ($code->scope === DiscountCode::SCOPE_ALL && $excluded === []) {
             return $subtotal;
         }
+
+        // Which category each product in the cart belongs to, read once for the
+        // whole cart instead of per line.
+        $categories = $code->scope === DiscountCode::SCOPE_CATEGORY
+            ? \App\Models\Product::query()
+                ->whereIn('id', array_column($lines, 'product_id'))
+                ->pluck('category_id', 'id')
+                ->all()
+            : [];
 
         $eligible = Money::of(0, $subtotal->currency);
 
         foreach ($lines as $line) {
-            if (! in_array($line['product_id'], $excluded, true)) {
-                $eligible = $eligible->add($line['line_total']);
+            $productId = $line['product_id'];
+
+            if (in_array($productId, $excluded, true)) {
+                continue;
             }
+
+            if ($code->scope === DiscountCode::SCOPE_PRODUCT && $productId !== $code->scope_id) {
+                continue;
+            }
+
+            if ($code->scope === DiscountCode::SCOPE_CATEGORY && ($categories[$productId] ?? null) !== $code->scope_id) {
+                continue;
+            }
+
+            $eligible = $eligible->add($line['line_total']);
         }
 
         return $eligible;

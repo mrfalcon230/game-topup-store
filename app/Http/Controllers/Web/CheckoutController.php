@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Payments\PaymentGatewayManager;
@@ -67,23 +68,30 @@ class CheckoutController extends Controller
             return back()->withErrors(['items' => 'مفيش بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
         }
 
-        $order = DB::transaction(function () use ($lines, $request, $validated): Order {
-            $order = $this->orders->create($request->user(), $lines, $validated['discount_code'] ?? null);
+        try {
+            $order = DB::transaction(function () use ($lines, $request, $validated): Order {
+                $order = $this->orders->create($request->user(), $lines, $validated['discount_code'] ?? null);
 
-            if ($request->boolean('use_wallet')) {
-                // Store credit covers as much of the bill as it can; the rest
-                // goes to the gateway.
-                $due = Money::of($order->total_minor, $order->currency);
-                $covered = $this->wallets->charge($request->user(), $order, $due);
+                if ($request->boolean('use_wallet')) {
+                    // Store credit covers as much of the bill as it can; the rest
+                    // goes to the gateway.
+                    $due = Money::of($order->total_minor, $order->currency);
+                    $covered = $this->wallets->charge($request->user(), $order, $due);
 
-                $order->forceFill([
-                    'wallet_paid_minor' => $covered->minor,
-                    'total_minor' => $due->minor - $covered->minor,
-                ])->save();
-            }
+                    $order->forceFill([
+                        'wallet_paid_minor' => $covered->minor,
+                        'total_minor' => $due->minor - $covered->minor,
+                    ])->save();
+                }
 
-            return $order;
-        });
+                return $order;
+            });
+        } catch (DomainException $e) {
+            // A rule refused the sale — the last code went to someone else, the
+            // coupon is spent, the line is gone. The shopper gets the reason on
+            // the form, with the cart still there, not a blank error page.
+            return back()->withErrors(['items' => $e->getMessage()])->withInput();
+        }
 
         if ($order->total_minor === 0) {
             // The wallet paid for everything, so there is nothing to send to a

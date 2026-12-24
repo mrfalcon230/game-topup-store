@@ -101,3 +101,26 @@ k6 run load/k6.js             # or: node load/http-load.mjs <url> <paths> 200 60
 With php-fpm + opcache + MySQL, the same code path should be re-measured; the
 app-side numbers above (19 ms/request, 4 queries, zero N+1) are what predict the
 result.
+
+
+## Round two — with the catalog cache and currency conversion in place
+
+Same rig (1 vCPU, PHP built-in server with `PHP_CLI_SERVER_WORKERS=8`, **no
+opcache in this build**), warm cache, 12 seconds per run:
+
+| Concurrency | Path | p50 | p95 | rps |
+| --- | --- | --- | --- | --- |
+| 5 | `/` (cached) | 255 ms | 267 ms | 10.1 |
+| 5 | `/` (cache off) | 308 ms | 348 ms | 8.8 |
+| 100 | `/` | 5.35 s | 6.0 s | 16.7 |
+| 250 | `/` | 6.9 s | 12.8 s | 20.8 |
+
+Reading: the server is the ceiling, not the app. Every request costs ~250 ms
+just to boot PHP here, so eight workers top out around 16–20 rps no matter what
+the code does. The cache still removed 53 ms per request and ~15% more
+throughput at low concurrency; on production hardware the saved queries matter
+far more than they do on a box where bootstrap dominates. `docs/deployment.md`
+has the production recipe (php-fpm, opcache, Redis) where the real ceiling is
+measured.
+
+The `429`s in the API column are the rate limiter doing its job.

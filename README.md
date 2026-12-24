@@ -8,7 +8,7 @@ Built with Laravel 12, PHP 8.3, Blade + Tailwind + Alpine, and PHPUnit. Ships in
 demo mode so you can run it in two minutes, then switch on a real payment
 gateway when you are ready.
 
-![tests](https://img.shields.io/badge/tests-111%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-135%20passing-brightgreen)
 
 ---
 
@@ -21,6 +21,10 @@ gateway when you are ready.
 - Checkout with the payment methods you enable
 - Order tracking with a status timeline and the delivered codes
 - Customer account with order history
+- Nine currencies (EGP, SAR, AED, USD, KWD, QAR, OMR, BHD, JOD) with a switcher,
+  stored exchange rates and the right number of decimals per currency
+- Sign in with Google, Facebook or Apple — each one appears only after the
+  store owner's keys pass a connection test
 - RTL Arabic interface, self-hosted Arabic font, responsive layout
 
 **Admin panel**
@@ -31,6 +35,8 @@ gateway when you are ready.
 - Users and roles
 - Store settings (name, support email, low-stock threshold)
 - Payment gateways: enter keys, test the connection, see which are live
+- Currencies: rates, which currencies shoppers may pick, the base currency
+- Social sign-in: client keys per provider with a real connection test
 
 **API**
 - Token auth (register, login, refresh, logout)
@@ -44,7 +50,9 @@ gateway when you are ready.
 - Stock reserved at checkout, released on cancel or after 30 minutes
 - Queued fulfillment and outbound webhooks with retry and backoff
 - Signed payment webhooks, idempotent settlement
-- 111 tests / 409 assertions, Pint-clean, GitHub Actions, Docker
+- Cached catalog pages, retired automatically when the catalog changes
+- Exchange rates refreshed on a schedule; checkout reads only the stored rate
+- 135 tests / 507 assertions, Pint-clean, GitHub Actions, Docker
 
 ## Requirements
 

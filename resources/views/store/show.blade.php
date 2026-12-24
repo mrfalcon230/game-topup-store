@@ -53,8 +53,8 @@
         <div class="tu-pmedia">
             <div class="tu-art__frame">
                 <img class="tu-art__img tu-art__img--cover"
-                     src="{{ \App\Support\StoreArt::cardUrl($product->id) }}"
-                     alt="{{ $product->platform }} gift card" width="480" height="360" decoding="async">
+                     src="{{ \App\Support\StoreArt::brandUrl($product->platform) }}"
+                     alt="{{ $product->platform }} gift card" width="1200" height="1600" decoding="async">
             </div>
         </div>
 

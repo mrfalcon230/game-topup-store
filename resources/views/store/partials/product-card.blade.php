@@ -4,9 +4,10 @@
     $__cut = strrpos($__n, ' ');
     $__tail = $__cut === false ? '' : substr($__n, $__cut + 1);
     $__face = is_numeric($__tail) ? $__tail : '';
-    $__art = \App\Support\StoreArt::cardUrl($product->id, $__position ?? null);
-    // The stored name carries the amount ("PlayStation 5500"); the picture and
-    // the price pill already say that, so the title says what the thing is.
+    $__art = \App\Support\StoreArt::brandUrl($product->platform);
+    // The name carries the amount ("PlayStation 5500") and nothing else: the
+    // price is drawn once, under the title, from the currency row. A price on
+    // the picture and again under the name read as two different numbers.
     $__group = $product->category?->parent?->name ?? $product->category?->name;
     // The catalogue stores ISO codes; the card is read by people.
     $__region = ['EG' => 'مصر', 'SA' => 'السعودية', 'AE' => 'الإمارات', 'US' => 'أمريكا', 'TR' => 'تركيا'][$product->region] ?? $product->region;
@@ -27,17 +28,14 @@
                 <span class="tu-art__cap">{{ $product->region }} GIFT CARD</span>
             </span>
         @endif
-        @if (! empty($__row['formatted'] ?? null))
-            <span class="tu-pcard__amt"><bdi dir="ltr">{{ $__row['formatted'] }}</bdi></span>
-        @endif
     </a>
     <div class="tu-pcard__b">
-        <h3 class="tu-pcard__t">{{ $product->platform }}</h3>
+        <h3 class="tu-pcard__t">{{ $product->name }}</h3>
         <p class="tu-pcard__p">
-            <span class="tu-pcard__cat">{{ $__group === $product->platform ? 'كارت شحن · '.$__region : $__group }}</span>
-            @if (! empty($__row['compare_at_price_formatted'] ?? null))
-                <s>{{ $__row['compare_at_price_formatted'] ?? null }}</s>
+            @if (! empty($__row['formatted'] ?? null))
+                <b><x-price :minor="$__row['amount_minor']" :currency="$__row['currency']" :convert="false" /></b>
             @endif
         </p>
+        <span class="tu-pcard__cat">{{ $__group === $product->platform ? 'كارت شحن · '.$__region : $__group }}</span>
     </div>
 </article>

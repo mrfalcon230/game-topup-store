@@ -2,94 +2,88 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Str;
+
 /**
  * The store's own artwork.
  *
- * Every image here was rendered for this shop: no brand logos, no real card
- * numbers, no company marks. Card faces are blank on purpose — the name, the
- * price and the platform are HTML next to the picture, so a price change never
- * needs a new image and the text stays selectable and translatable.
+ * Two sets of files, both rendered for this shop:
  *
- * Two forms of each file: `<name>.webp` is the render on the light studio
- * background, `<name>-transparent.webp` is the RGBA cutout. The cutout is used
- * where the picture sits on a surface of our own choosing (hero, product
- * cards); the background version is used where the studio floor is the point
- * (category tiles).
+ * - `public/img/brands/<platform>.webp` — one picture per brand, 1200x1600
+ *   (3:4). Every price of that brand shows the same picture, because the thing
+ *   being sold is the brand; the amount is HTML under the title, so a price
+ *   change never needs a new image.
+ * - `public/img/categories/<slug>.webp` — one square picture per category, for
+ *   the "how to shop" tiles.
+ *
+ * Nothing is drawn at runtime: the old GD card composer wrote a picture per
+ * product from logo files that were never in the repository, so a fresh clone
+ * served a missing image for every product.
  */
 class StoreArt
 {
     /**
-     * Eight card renders in the order they cycle through the catalogue. The
-     * sand card appears twice so the run of dark cards never gets long enough
-     * to read as one dark block.
-     *
-     * @var array<int, string>
+     * The hero picture. A new render drops in as hero-02.webp (or any higher
+     * number) and is picked up with no code change; hero-01 is the fallback.
      */
-    private const CARDS = [
-        'product-card-01-emerald',
-        'product-card-02-navy',
-        'product-card-07-sand',
-        'product-card-03-graphite',
-        'product-card-04-oxblood',
-        'product-card-05-plum',
-        'product-card-06-teal',
-        'product-card-08-slate',
-    ];
-
-    /**
-     * Category tiles by the kind of thing the category sells. A platform we do
-     * not list falls back to the cards tile, which is the shop's own subject.
-     *
-     * @var array<string, string>
-     */
-    private const CATEGORY_TILES = [
-        'playstation' => 'category-02-games',
-        'xbox' => 'category-02-games',
-        'nintendo' => 'category-02-games',
-        'steam' => 'category-02-games',
-        'roblox' => 'category-02-games',
-        'valorant' => 'category-02-games',
-        'spotify' => 'category-03-streaming',
-        'netflix' => 'category-03-streaming',
-        'google-play' => 'category-01-cards',
-        'apple' => 'category-01-cards',
-        'wallet' => 'category-05-wallet',
-        'mobile' => 'category-04-mobile',
-        'social' => 'category-06-social',
-    ];
-
     public static function hero(): string
     {
+        // The finished hero lives at /img/hero.webp. A later render can also
+        // arrive as /img/art/hero-02.webp and is picked up without a code
+        // change; hero-01 is the last fallback.
+        if (is_file(public_path('img/hero.webp'))) {
+            return '/img/hero.webp';
+        }
+
+        for ($n = 9; $n > 1; $n--) {
+            $file = sprintf('/img/art/hero-%02d.webp', $n);
+
+            if (is_file(public_path(ltrim($file, '/')))) {
+                return $file;
+            }
+        }
+
         return '/img/art/hero-01.webp';
     }
 
     /**
-     * The card render for a product, chosen by its place in the grid.
+     * The hero picture and the size the file really is, so the <img> reserves
+     * the right box whatever ratio the next render arrives in.
      *
-     * Position, not id: two products whose ids differ by a multiple of the
-     * palette length would otherwise land on the same colour and sit next to
-     * each other, which is exactly the "same card twice" look we are avoiding.
+     * @return array{url: string, width: int, height: int}
      */
-    public static function cardUrl(int $productId, ?int $position = null): string
+    public static function heroImage(): array
     {
-        $index = $position === null ? $productId : $position;
-        $name = self::CARDS[$index % count(self::CARDS)];
+        $url = self::hero();
+        $size = @getimagesize(public_path(ltrim($url, '/')));
 
-        return '/img/art/'.$name.'-transparent.webp';
+        return [
+            'url' => $url,
+            'width' => $size === false ? 1600 : (int) $size[0],
+            'height' => $size === false ? 800 : (int) $size[1],
+        ];
     }
 
+    /**
+     * The brand picture for a product. The catalogue stores the platform, so
+     * the card never guesses from an id or a position in the grid.
+     */
+    public static function brandUrl(?string $platform): string
+    {
+        $slug = Str::slug((string) $platform);
+        $file = '/img/brands/'.$slug.'.webp';
+
+        return is_file(public_path(ltrim($file, '/'))) ? $file : self::hero();
+    }
+
+    /**
+     * The square picture for a category tile, by the category's slug.
+     */
     public static function categoryUrl(?string $slug): string
     {
-        $tile = self::CATEGORY_TILES[strtolower((string) $slug)] ?? 'category-01-cards';
+        $slug = Str::slug((string) $slug);
+        $file = '/img/categories/'.$slug.'.webp';
 
-        return '/img/art/'.$tile.'.webp';
-    }
-
-    /** The cutout of a category tile, for places that draw their own surface. */
-    public static function categoryCutoutUrl(?string $slug): string
-    {
-        $tile = self::CATEGORY_TILES[strtolower((string) $slug)] ?? 'category-01-cards';
-
-        return '/img/art/'.$tile.'-transparent.webp';
+        return is_file(public_path(ltrim($file, '/'))) ? $file : '/img/categories/01-cards.webp';
     }
 }

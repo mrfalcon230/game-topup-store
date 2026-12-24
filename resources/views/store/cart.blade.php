@@ -14,6 +14,9 @@
                 <a href="{{ route('store.index') }}" class="btn-primary mt-5">روح للمنتجات</a>
             </div>
 
+            {{-- On a phone the four columns are wider than the screen; the
+                 wrapper scrolls instead of the card clipping the delete link. --}}
+            <div class="overflow-x-auto">
             <table class="w-full text-sm" data-cart-table hidden>
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
@@ -25,6 +28,7 @@
                 </thead>
                 <tbody data-cart-rows></tbody>
             </table>
+            </div>
         </section>
 
         <aside class="card h-fit p-6">

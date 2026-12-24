@@ -1271,7 +1271,9 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-art__frame {
     position: relative;
     display: block;
-    aspect-ratio: 4 / 3;
+    /* The brand art is 1200x1600 (3:4), so the frame is 3:4 too: a matching
+       ratio with object-fit: cover crops nothing. */
+    aspect-ratio: 3 / 4;
     background: #f5f5f5;
     border-radius: 12px;
     overflow: hidden;
@@ -1392,7 +1394,7 @@ img.tu-art__img--contain {
 .tu-card__art,
 .tu-pcard__art,
 .tu-art__frame {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 4;
     background: #f5f5f5;
 }
 
@@ -1412,7 +1414,8 @@ img.tu-art__img--contain {
 
 /* The picture fills the card frame whatever the artwork's own shape: the frame
    carries the ratio, the image is pinned inside it, so a square file and a wide
-   file both fill the card instead of collapsing to zero height. */
+   file both fill the card instead of collapsing to zero height. The brand art
+   is 1200x1600, so the frame is 3:4 and cover crops nothing. */
 .tu-card__art,
 .tu-pcard__art,
 .tu-art__frame {
@@ -1420,7 +1423,7 @@ img.tu-art__img--contain {
     display: block;
     overflow: hidden;
     background: #f5f5f5;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 4;
 }
 
 .tu-card__art img,
@@ -1850,6 +1853,11 @@ img.tu-art__img {
 .tu-tile {
     position: relative;
     display: block;
+    /* A square frame for a square render: the tile used to keep the old 84px
+       strip height and clip the picture to a slice of the card. The artwork is
+       1:1, so the frame is too and the whole picture shows. */
+    aspect-ratio: 1 / 1;
+    height: auto;
     border-radius: 16px;
     overflow: hidden;
     background: #F6F7F9;
@@ -1874,4 +1882,15 @@ img.tu-art__img {
     color: #0b0f0d;
     font-size: 12px;
     font-weight: 700;
+}
+
+/* The cart table is four columns in a card as wide as a phone: the paddings and
+   the quantity stepper were wide enough to push the delete link outside the
+   card, where overflow: hidden cut it in half. Tighten the cells on a phone
+   instead of shrinking the type. */
+@media (max-width: 560px) {
+    [data-cart-table] th,
+    [data-cart-table] td { padding-inline: 4px; }
+    [data-cart-table] .w-28 { width: 78px; }
+    [data-cart-table] td:first-child { padding-inline-start: 12px; }
 }

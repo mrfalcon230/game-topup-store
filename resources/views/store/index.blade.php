@@ -70,9 +70,10 @@
         {{-- The hero is one rendered scene: the objects sit in its left half and
              the right 40% is empty, which is where the Arabic headline goes.
              The words are HTML over the picture, never baked into it. --}}
+        @php $__heroArt = \App\Support\StoreArt::heroImage(); @endphp
         <section class="tu-hero">
-            <img class="tu-hero__img" src="{{ \App\Support\StoreArt::hero() }}"
-                 alt="" width="1600" height="800" fetchpriority="high" decoding="async">
+            <img class="tu-hero__img" src="{{ $__heroArt['url'] }}"
+                 alt="" width="{{ $__heroArt['width'] }}" height="{{ $__heroArt['height'] }}" fetchpriority="high" decoding="async">
             <div class="tu-hero__copy">
                 <span class="tu-ban__kick">{{ $__slidePlats[0] }}</span>
                 <h1 class="tu-ban__t">اشحن أي حساب في ثواني</h1>
@@ -112,15 +113,15 @@
         </div>
         <div class="tu-tiles">
             @foreach ([
-                ['category-01-cards', 'بطاقات شحن', ['PlayStation', 'Xbox', 'Google Play', 'Apple']],
-                ['category-02-games', 'ألعاب', ['Steam', 'Nintendo', 'Roblox', 'Valorant']],
-                ['category-03-streaming', 'اشتراكات', ['Spotify', 'Netflix']],
-                ['category-04-mobile', 'موبايل', ['Google Play', 'Apple']],
-                ['category-05-wallet', 'محافظ رقمية', ['PlayStation', 'Xbox']],
-                ['category-06-social', 'سوشيال', ['Roblox', 'Spotify']],
+                ['01-cards', 'بطاقات شحن', ['PlayStation', 'Xbox', 'Google Play', 'Apple']],
+                ['02-games', 'ألعاب', ['Steam', 'Nintendo', 'Roblox', 'Valorant']],
+                ['03-streaming', 'اشتراكات', ['Spotify', 'Netflix']],
+                ['04-mobile', 'موبايل', ['Google Play', 'Apple']],
+                ['05-wallet', 'محافظ رقمية', ['PlayStation', 'Xbox']],
+                ['06-social', 'سوشيال', ['Roblox', 'Spotify']],
             ] as [$__tile, $__label, $__plats])
                 <a class="tu-tile" href="{{ route('store.index') }}?platform={{ urlencode($__plats[0]) }}">
-                    <img class="tu-tile__img" src="/img/art/{{ $__tile }}.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async">
+                    <img class="tu-tile__img" src="/img/categories/{{ $__tile }}.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async">
                     <span class="tu-tile__t">{{ $__label }}</span>
                 </a>
             @endforeach

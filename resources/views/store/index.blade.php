@@ -67,40 +67,22 @@
          مفيش عنوان عن المتجر. الارتفاع ثابت فالـCLS صفر، والحركة كلها
          transform/opacity على الـtrack والشرائح بس. --}}
     @if ($__hero)
-        <section class="tu-ban" data-tu-slider aria-roledescription="carousel" aria-label="أحدث العروض">
-            <div class="tu-ban__track">
-                @foreach ($__slideItems as $__s)
-                    <div class="tu-ban__slide{{ $loop->index === 0 ? ' is-on' : '' }}">
-                        <div class="tu-ban__in">
-                            {{-- Two columns: the words, then the card the banner is
-                                 selling. The picture is the product's own image. --}}
-                            <div class="tu-ban__copy">
-                                <span class="tu-ban__kick">{{ $__slidePlats[$loop->index] }}</span>
-                                @if ($loop->index === 0)
-                                    <h1 class="tu-ban__t">اشحن أي حساب في ثواني</h1>
-                                @else
-                                    <p class="tu-ban__t">{{ $__slideNames[$loop->index] }}</p>
-                                @endif
-                                <p class="tu-ban__sub">
-                                    {{ $__slideNames[$loop->index] }} — <bdi dir="ltr">{{ $__slidePrices[$loop->index] }}</bdi>
-                                </p>
-                                <a class="tu-ban__cta" href="{{ $__slideUrls[$loop->index] }}" @if ($loop->index !== 0) tabindex="-1" @endif>اشحن الآن</a>
-                                <p class="tu-ban__micro">الكود بيظهر في صفحة الطلب بعد الدفع</p>
-                            </div>
-                            @if ($__s->image_url)
-                                <img class="tu-ban__card" src="{{ \App\Support\BrandArt::url($__s->platform) ?? $__s->image_url }}" alt="{{ $__s->platform }} gift card" width="200" height="200" loading="{{ $loop->index === 0 ? 'eager' : 'lazy' }}" decoding="async">
-                            @endif
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-            <div class="tu-ban__dots">
-                @foreach ($__slideItems as $__s)
-                    <button type="button" class="tu-ban__dot{{ $loop->index === 0 ? ' is-on' : '' }}" aria-label="الشريحة {{ $loop->index + 1 }} من {{ $__slideCount }}" aria-current="{{ $loop->index === 0 ? 'true' : 'false' }}"></button>
-                @endforeach
+        {{-- The hero is one rendered scene: the objects sit in its left half and
+             the right 40% is empty, which is where the Arabic headline goes.
+             The words are HTML over the picture, never baked into it. --}}
+        <section class="tu-hero">
+            <img class="tu-hero__img" src="{{ \App\Support\StoreArt::hero() }}"
+                 alt="" width="1600" height="800" fetchpriority="high" decoding="async">
+            <div class="tu-hero__copy">
+                <span class="tu-ban__kick">{{ $__slidePlats[0] }}</span>
+                <h1 class="tu-ban__t">اشحن أي حساب في ثواني</h1>
+                <p class="tu-ban__sub">
+                    {{ $__slideNames[0] }} — <bdi dir="ltr">{{ $__slidePrices[0] }}</bdi>
+                </p>
+                <a class="tu-ban__cta" href="{{ $__slideUrls[0] }}">اشحن الآن</a>
+                <p class="tu-ban__micro">الكود بيظهر في صفحة الطلب بعد الدفع</p>
             </div>
         </section>
-
     @endif
 
     {{-- ٢. شريط الثقة + سطر الإثبات الحيّ (داتا من الـAPI، مش ادعاء) --}}
@@ -194,7 +176,9 @@
         </section>
     @endif
 
-    {{-- ٤. شبكة المنتجات — بتبدأ من أول شاشة --}}
+    {{-- ٤. شبكة المنتجات — بتبدأ من أول شاشة. بتختفي لما الزائر يفلتر، لأن
+         «الأكثر مبيعاً» سطر لكل منصة ومش معناه حاجة وهو مفلتر على منصة واحدة. --}}
+    @unless (request()->hasAny(['platform', 'max', 'sort', 'q', 'category']))
     <section class="tu-wrap tu-sec">
         <div class="tu-sec__hd">
             <h2 class="tu-sec__t">الأكثر مبيعاً</h2>
@@ -210,6 +194,7 @@
             @endforeach
         </div>
     </section>
+    @endunless
 
     {{-- ٤ب. كل البطاقات: نفس الكارت، مفلتر ومرقّم --}}
     <section class="tu-wrap tu-sec" id="all-cards">

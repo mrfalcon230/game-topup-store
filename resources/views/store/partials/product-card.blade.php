@@ -4,12 +4,12 @@
     $__cut = strrpos($__n, ' ');
     $__tail = $__cut === false ? '' : substr($__n, $__cut + 1);
     $__face = is_numeric($__tail) ? $__tail : '';
-    $__art = \App\Support\BrandArt::url($product->platform) ?? $product->image_url;
+    $__art = \App\Support\StoreArt::cardUrl($product->id);
 @endphp
 <article class="tu-pcard">
     <a href="{{ route('store.show', $product) }}" class="tu-pcard__art">
         @if ($__art)
-            <img class="tu-art__img tu-art__img--{{ \App\Support\BrandArt::fit($product->platform) }}"
+            <img class="tu-art__img tu-art__img--cover"
                  src="{{ $__art }}" alt="{{ $product->platform }} gift card"
                  loading="lazy" decoding="async">
         @else

@@ -1779,3 +1779,40 @@ img.tu-art__img {
     height: 36px;
     font-size: 14px;
 }
+
+/* The hero: one rendered scene with the Arabic copy over its empty right side.
+   On a phone the picture stacks above the words, because 40% of a phone width
+   is not a column. */
+.tu-hero {
+    position: relative;
+    margin-top: 18px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #F6F7F9;
+}
+
+.tu-hero__img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tu-hero__copy {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 5%;
+    width: 40%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+@media (max-width: 900px) {
+    .tu-hero__copy {
+        position: static;
+        width: auto;
+        padding: 18px 18px 22px;
+    }
+}

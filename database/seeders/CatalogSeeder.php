@@ -9,7 +9,6 @@ use App\Models\Product;
 use App\Models\ProductCode;
 use App\Support\ProductCard;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -57,14 +56,15 @@ class CatalogSeeder extends Seeder
                 ]),
             ]);
 
-        Storage::disk('public')->makeDirectory('products');
 
         foreach ($rows as [$platform, $amount, $tier]) {
             $price = $amount * 100;
             $sku = Str::upper(Str::slug($platform, '')).'-EG-'.$amount.'-'.$tier;
-            $path = 'products/'.Str::lower($sku).'.png';
+            // The card the store shows is the shop's own render, chosen by the
+            // product id in App\Support\StoreArt. Nothing is drawn or written
+            // per product at seed time, so a price change never needs an image.
+            $path = null;
 
-            Storage::disk('public')->put($path, ProductCard::draw($platform, $amount));
 
             $product = Product::create([
                 'category_id' => $categories[$platform]->id,

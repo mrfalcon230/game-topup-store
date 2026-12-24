@@ -52,8 +52,8 @@
         {{-- عمود ١: الصورة لوحدها، والحاوية بعرض الصورة مش بعرض الشاشة --}}
         <div class="tu-pmedia">
             <div class="tu-art__frame">
-                <img class="tu-art__img tu-art__img--{{ \App\Support\BrandArt::fit($product->platform) }}"
-                     src="{{ \App\Support\BrandArt::url($product->platform) ?? '' }}"
+                <img class="tu-art__img tu-art__img--cover"
+                     src="{{ \App\Support\StoreArt::cardUrl($product->id) }}"
                      alt="{{ $product->platform }} gift card" width="480" height="360" decoding="async">
             </div>
         </div>

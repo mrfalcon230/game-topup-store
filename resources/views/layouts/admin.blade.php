@@ -6,7 +6,7 @@
     <title>@yield('title', 'لوحة التحكم') — توب أب</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-ink-50">
+<body class="min-h-screen overflow-x-hidden bg-ink-50">
     <div class="flex min-h-screen">
         <aside class="hidden w-64 shrink-0 flex-col border-e border-ink-100 bg-white p-5 lg:flex">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
@@ -65,7 +65,10 @@
                 </div>
             </header>
 
-            <main class="flex-1 p-5 lg:p-7">
+            {{-- min-w-0 lets the content column shrink: without it a wide table
+                 pushes the whole flex row past the viewport and shoves the
+                 sidebar off the screen. --}}
+            <main class="min-w-0 flex-1 p-5 lg:p-7">
                 @if (session('error'))
                     <div class="mb-5 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ session('error') }}</div>
                 @endif

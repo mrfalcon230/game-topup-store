@@ -44,7 +44,9 @@
             </table>
         </section>
 
-        <section class="card overflow-hidden">
+        {{-- An empty panel should look empty, not look broken: when there is
+             nothing to warn about the card shrinks to one line. --}}
+        <section class="card h-fit overflow-hidden">
             <div class="border-b border-ink-100 px-5 py-4">
                 <h2 class="text-sm font-bold">مخزون قرب يخلص</h2>
             </div>
@@ -60,7 +62,7 @@
                         </span>
                     </li>
                 @empty
-                    <li class="px-5 py-8 text-center text-sm text-ink-500">المخزون كويس.</li>
+                    <li class="px-5 py-4 text-sm text-ink-500">مفيش منتج قرب يخلص — كل المخزون فوق الحد.</li>
                 @endforelse
             </ul>
         </section>

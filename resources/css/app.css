@@ -1544,3 +1544,50 @@ img.tu-art__img {
     line-height: 1.5;
     box-shadow: 0 1px 3px rgba(11, 15, 13, 0.18);
 }
+
+/* Whatever the page wrapper, a primary button is the accent with white type:
+   the track page places one outside the storefront's own scope, where the
+   scoped rules never reached it and it rendered white on white. */
+.btn-primary {
+    background-color: #0f3d22 !important;
+    color: #fff !important;
+}
+
+.btn-primary:hover {
+    background-color: #0b2e19 !important;
+}
+
+/* The discount badge on a card: the accent red with white type, spelled out so
+   it cannot inherit a white-on-white pair from a theme block. */
+.tu-pcard__off {
+    background: #b42318 !important;
+    color: #fff !important;
+}
+
+/* The product page art is a picture, not the page: 480px at most, so the buy
+   box and the description keep the row instead of being pushed under a
+   screen-tall image. */
+.tu-art__frame {
+    max-width: 480px;
+    margin-inline: auto;
+}
+
+/* Discount badges on the deal cards: the accent red with white type. */
+.tu-deal .tu-badge,
+.tu-badge.tu-badge--off {
+    background: #b42318 !important;
+    color: #fff !important;
+}
+
+/* The product page is two columns that start at the top: the picture on one
+   side, the name, price and buy box on the other. The picture column is as
+   wide as the picture, never as wide as the screen. */
+.tu-pmedia {
+    max-width: 480px;
+    width: 100%;
+    margin-inline: auto;
+}
+
+.tu-pbuy {
+    width: 100%;
+}

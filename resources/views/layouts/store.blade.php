@@ -35,6 +35,9 @@
      the CSP forbids inline scripts, and a blocked script here would leave the
      cart converting in the wrong currency. --}}
 <body
+    {{-- Alpine needs a scope: without x-data on the body, every @click in the
+         storefront is inert and «أضف للسلة» does nothing. --}}
+    x-data
     class="tu-app"
     data-topup="{{ json_encode(['currency' => app(\App\Services\CurrencyService::class)->jsConfig()]) }}"
 >

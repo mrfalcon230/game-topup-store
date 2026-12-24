@@ -1,0 +1,41 @@
+# Render blueprint for the storefront.
+#
+# One Docker web service, no database service: the app runs on SQLite and the
+# entrypoint rebuilds it on every boot, because a free instance gets a fresh
+# filesystem on each deploy.
+services:
+  - type: web
+    name: topup-store
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      # The owner's sign-in. Render generates the password, so it is never in
+      # the repository, a README or a log; read it from the dashboard.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        generateValue: true

@@ -36,4 +36,5 @@ USER www-data
 EXPOSE 8000
 
 ENTRYPOINT ["entrypoint"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# Render routes to whatever port the service listens on and passes it as $PORT.
+CMD ["sh", "-c", "php artisan serve --host=0.0.0.0 --port=${PORT:-8000}"]

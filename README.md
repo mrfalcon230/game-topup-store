@@ -1,23 +1,44 @@
 # Topup — a digital goods store, ready to sell
 
+<p align="center"><img src="docs/brand/logo.svg" width="96" alt="Topup Store logo"></p>
+
+**بالعربي:** متجر شحن رقمي كامل — كتالوج وسلة ودفع ببوابات مصرية وخليجية، تسليم أكواد أوتوماتيك، لوحة تحكم، وواجهة API للموزّعين — بواجهة عربية من اليمين للشمال.
+
+**Writing:** [mrfalcon230.github.io](https://mrfalcon230.github.io) — notes from building this store: the bugs that showed up in production, the numbers measured, and the decisions I took back.
+
 A complete storefront for selling game top-ups, gift cards and digital codes:
 catalog, cart, checkout, payment gateways, automatic code delivery, an admin
 panel, and a JSON API for anything else you want to build on top.
 
-Built with Laravel 12, PHP 8.3, Blade + Tailwind + Alpine, and PHPUnit. Ships in
-demo mode so you can run it in two minutes, then switch on a real payment
-gateway when you are ready.
+Built with Laravel 12, PHP 8.2+ (tested on 8.3), Blade + Tailwind + plain
+JavaScript, and PHPUnit. No Alpine: the cart and checkout are hand-written JS,
+so the Content-Security-Policy needs no `'unsafe-eval'`. Ships in demo mode so
+you can run it in two minutes, then switch on a real payment gateway when you
+are ready.
 
-![tests](https://img.shields.io/badge/tests-264%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-393%20methods-brightgreen)
 
 ---
+
+## Screenshots
+
+Real pages from the demo build (`php artisan migrate --seed`), Arabic interface,
+right to left:
+
+| Storefront | Product grid |
+| --- | --- |
+| ![Storefront home](docs/screenshots/storefront-home.png) | ![Product grid](docs/screenshots/storefront-grid.png) |
+
+| Cart | Admin dashboard |
+| --- | --- |
+| ![Cart](docs/screenshots/cart.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
 
 ## What you get
 
 **Storefront**
 - Product grid with search, platform filters and categories
 - Product page with stock and delivery expectations
-- Cart (Alpine + `localStorage`) — shoppers can browse before signing in
+- Cart (plain JS + `localStorage`) — shoppers can browse before signing in
 - Checkout with the payment methods you enable
 - Order tracking with a status timeline and the delivered codes
 - Customer account with order history
@@ -68,7 +89,7 @@ gateway when you are ready.
 
 | Component | Version |
 | --- | --- |
-| PHP | 8.3+ with `pdo`, `mbstring`, `openssl`, `sqlite3` or `pdo_mysql` |
+| PHP | 8.2+ with `pdo`, `mbstring`, `openssl`, `sqlite3` or `pdo_mysql` |
 | Composer | 2.x |
 | Node | 20+ (only to build CSS/JS) |
 | Database | SQLite (default), MySQL 8, or PostgreSQL |
@@ -90,6 +111,9 @@ php artisan queue:work     # second terminal: delivers codes
 ```
 
 Seeded logins: `admin@topup.test` and `customer@topup.test`, both `password`.
+
+> **Before any public deployment, change these.** The seed exists so the demo runs out of the box;
+> a live store must not keep a known admin password. Set a strong one and drop the demo accounts.
 
 **Docker:**
 
@@ -145,7 +169,7 @@ Every key in `.env.example` has a comment saying where to find it.
 ## Tests
 
 ```bash
-php artisan test      # 111 tests, 409 assertions
+php artisan test      # 393 test methods
 ./vendor/bin/pint --test
 ```
 

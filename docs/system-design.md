@@ -5,10 +5,10 @@ How this service is put together, why, and where it breaks first.
 ## 1. Shape of the system
 
 ```
-Browser (Blade + Alpine)          API clients (mobile, partners)
+Browser (Blade + plain JS)          API clients (mobile, partners)
             \                        /
              \                      /
-        HTTP  →  Laravel 12 (PHP 8.3)  →  MySQL/Postgres or SQLite
+        HTTP  →  Laravel 12 (PHP 8.2+)  →  MySQL/Postgres or SQLite
                     │
                     ├── Services: OrderService, PaymentService, FulfillmentService
                     ├── Queue (database/Redis): FulfillOrder, SendOrderWebhook

@@ -79,13 +79,16 @@ and the test that keeps it fixed.
   `a_negative_quantity_in_the_web_cart_is_refused_before_stock`,
   `a_negative_quantity_on_the_api_is_a_validation_error`.
 
-### S5. `'unsafe-eval'` in the CSP
+### S5. `'unsafe-eval'` in the CSP — **Resolved (2026-12-24)**
 
-- **Decision:** kept, with the reason on the line that grants it. The Alpine
-  build in `resources/js/app.js` compiles `x-data` expressions with the
-  `Function` constructor and the cart and checkout panels run on it; Alpine's
-  CSP build removes the need. Inline scripts stay forbidden.
-- **Test:** `the_csp_forbids_inline_scripts_and_frames`.
+- **Was:** the header allowed `'unsafe-eval'` because Alpine compiles `x-data`
+  expressions with the `Function` constructor at runtime.
+- **Fix:** Alpine was removed. The cart and checkout panels are plain
+  JavaScript in `resources/js/cart.js` and `resources/js/app.js`, so nothing on
+  the site compiles code at runtime and `'unsafe-eval'` is gone from the header.
+  Inline scripts stay forbidden.
+- **Tests:** `the_csp_forbids_inline_scripts_and_frames`, and the storefront
+  response is asserted not to contain `'unsafe-eval'`.
 
 ### S6. Report dates were parsed raw, with an open range
 
@@ -126,9 +129,10 @@ and the test that keeps it fixed.
 
 ## Known gaps (deliberately not hidden)
 
-1. **CSP still allows `'unsafe-eval'`** because the bundled Alpine build
-   evaluates `x-data` expressions at runtime. Adopting Alpine's CSP build
-   removes the need and tightens the header.
+1. ~~**CSP still allows `'unsafe-eval'`** because the bundled Alpine build
+   evaluates `x-data` expressions at runtime.~~ **Resolved 2026-12-24:** Alpine
+   was removed in favour of plain JavaScript, and the header no longer grants
+   `'unsafe-eval'` (see S5).
 2. **No rate limit on the CSV import** beyond the 5 000-line cap; the route is
    admin-only, so the blast radius is the shop owner's own session.
 3. **No WAF or bot protection** in front of the login form; the per-address and

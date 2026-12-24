@@ -86,7 +86,7 @@
                                 <p class="tu-ban__micro">الكود بيظهر في صفحة الطلب بعد الدفع</p>
                             </div>
                             @if ($__s->image_url)
-                                <img class="tu-ban__card" src="{{ $__s->image_url }}" alt="" width="200" height="200" loading="{{ $loop->index === 0 ? 'eager' : 'lazy' }}" decoding="async">
+                                <img class="tu-ban__card" src="{{ \App\Support\BrandArt::url($__s->platform) ?? $__s->image_url }}" alt="{{ $__s->platform }} gift card" width="200" height="200" loading="{{ $loop->index === 0 ? 'eager' : 'lazy' }}" decoding="async">
                             @endif
                         </div>
                     </div>
@@ -213,8 +213,11 @@
                 @endphp
                 <article class="tu-pcard">
                     <a href="{{ route('store.show', $product) }}" class="tu-pcard__art">
-                        @if ($product->image_url ?? null)
-                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
+                        @if (\App\Support\BrandArt::url($product->platform) ?? $product->image_url)
+                            <img class="tu-art__img tu-art__img--{{ \App\Support\BrandArt::fit($product->platform) }}"
+                                 src="{{ \App\Support\BrandArt::url($product->platform) ?? $product->image_url }}"
+                                 alt="{{ $product->platform }} gift card"
+                                 loading="lazy" decoding="async">
                         @else
                             <span class="tu-art @if ($__face === '') tu-art--plain @endif">
                                 <span class="tu-art__mark">@include('partials.platform-mark', ['platform' => $product->platform, 'fallback' => mb_substr($product->platform, 0, 1)])</span>
@@ -310,7 +313,9 @@
                         <article class="tu-card">
                             <a href="{{ route('store.show', $product) }}" class="tu-card__art">
                                 @if ($product->image_url ?? null)
-                                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                                    @php($__art = \App\Support\BrandArt::url($product->platform) ?? $product->image_url)
+                                <img class="tu-art__img tu-art__img--{{ \App\Support\BrandArt::fit($product->platform) }}"
+                                     src="{{ $__art }}" alt="{{ $product->platform }} gift card" loading="lazy" decoding="async">
                                 @else
                                     <span class="tu-art @if ($__face === '') tu-art--plain @endif">
                                         <span class="tu-art__mark">@include('partials.platform-mark', ['platform' => $product->platform, 'fallback' => mb_substr($product->platform, 0, 1)])</span>

@@ -17,6 +17,12 @@
                 @endif
             </div>
 
+            <div class="tu-art__frame mt-5">
+                <img class="tu-art__img tu-art__img--{{ \App\Support\BrandArt::fit($product->platform) }}"
+                     src="{{ \App\Support\BrandArt::url($product->platform) ?? '' }}"
+                     alt="{{ $product->platform }} gift card" width="480" height="360" decoding="async">
+            </div>
+
             <h1 class="mt-4 text-2xl font-bold">{{ $product->name }}</h1>
             <p class="mt-3 leading-8 text-ink-500">{{ $product->description }}</p>
 

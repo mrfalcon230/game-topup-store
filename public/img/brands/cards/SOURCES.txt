@@ -1,0 +1,52 @@
+Official platform card images and logo tiles
+
+Checked 24 Dec 2026. Images came from official company pages or their linked official asset hosts. No AI-generated images were used. Product art was left uncropped; PNG conversion only changes encoding. Logo tiles use official marks on simple solid backgrounds, with proportions preserved and a category label added.
+
+playstation.png — official product art. Source asset 400×267; output 400×267. Gift-bow gift-card faceplate, offered on the official page as a customizable PlayStation card design.
+  Direct asset: https://gmedia.playstation.com/is/image/SIEPDC/gift-card-faceplate-ribbon-image-block-en-01-07july23
+  Official page: https://www.playstation.com/en-us/playstation-gift-cards/
+
+xbox.png — official product art. Source asset 834×470; output 834×470. Official Xbox Gift Card product image from Microsoft Store.
+  Direct asset: https://cdn-dynmedia-1.microsoft.com/is/image/microsoftcorp/en-CP-GiftCards-Refresh-Xbox?wid=834&hei=470&fit=crop&resSharp=1
+  Official page: https://www.microsoft.com/en-us/store/b/gift-cards
+
+google-play.png — official product art. Source asset 950×600; output 950×600. Official Google Play catalog product image; listing is the US $10–$100 item.
+  Direct asset: https://play-gift-code.static.usercontent.goog/blackhawknetwork/TXYDKJV936RS0J3XCG1ZKL8804/10012025080000110339/MASTER_IMAGE/LC13S4RX9GYJBVQDWY2XW777JJ_0930202501:53:58.PNG
+  Official page: https://play.google.com/store/giftcards
+
+apple.png — official product art. Source asset 2982×1176; output 2982×1176. Official Apple Gift Card lineup artwork.
+  Direct asset: https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/apple-gift-cards-landing-202611?wid=2982&hei=1176&fmt=jpeg&qlt=90&.v=U0EzaXNyc2ZlYWVYR0IxNTgwM2hBMjNhVmxYYWx1OXRCMENUUGNKazhMWDdNdktaODg4Q2pUb3oxbHJXYnlHTUJ3b1EyanZvd0crOUVVd3ZSZWl3MmVGampnNDRPaGpoNVNKSS9nazFReGJBcUt3Rno1cFpXTVFlbE1hRjQ0OXY
+  Official page: https://www.apple.com/shop/gift-cards
+
+nintendo.png — official product art. Source asset 6875×3867; output 6875×3867. Official Nintendo eShop card lineup artwork.
+  Direct asset: https://assets.nintendo.com/image/upload/ar_16:9,b_auto:border,c_lpad/b_white/f_auto/q_auto/dpr_2.0/ncom/en_US/gift-cards/POSAorDRI_ContentCards_NewPOSADenoms_LineUp_Wht
+  Official page: https://www.nintendo.com/us/retail-offers/nintendo-eshop-cards/
+
+steam.png — official logo tile, output 1200×1200; SVG viewBox 278×84; rendered logo 1000×302; category label: DIGITAL GIFT CARD. Logo was not distorted; background is a flat design choice, not original card art.
+  Direct logo asset: https://cdn.fastly.steamstatic.com/store//about/logo_steam.svg
+  Official page: https://store.steampowered.com/about/our-company
+
+roblox.png — official logo tile, output 1200×1200; SVG viewBox 800×148; rendered logo 1000×185; category label: GIFT CARD. Logo was not distorted; background is a flat design choice, not original card art.
+  Direct logo asset: https://about.roblox.com/images/Roblox_Logo_White.svg
+  Official page: https://about.roblox.com/press-kit
+
+spotify.png — official logo tile, output 1200×1200; PNG original 3432×940; logo reduced to 1000px width in the tile; category label: PREMIUM SUBSCRIPTION. Logo was not distorted; background is a flat design choice, not original card art.
+  Direct logo asset: https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Full_Logo_RGB_Green.png
+  Official page: https://newsroom.spotify.com/media-kit/logo-and-brand-assets/
+
+netflix.png — official logo tile, output 1200×1200; SVG viewBox 309×83; rendered logo 1000×269; category label: MEMBERSHIP. Logo was not distorted; background is a flat design choice, not original card art.
+  Direct logo asset: https://images.ctfassets.net/y2ske730sjqp/821Wg4N9hJD8vs5FBcCGg/9eaf66123397cc61be14e40174123c40/Vector__3_.svg?w=460
+  Official page: https://brand.netflix.com/en/assets/logos/
+
+valorant.png — official logo tile, output 1200×1200; PNG original 736×138; displayed at native size on 1200×1200 tile, not enlarged; category label: GAME CREDITS. Logo was not distorted; background is a flat design choice, not original card art.
+  Direct logo asset: https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/7b76209193f1bfe190d3ae6ef8728328870be9c3-736x138.png?accountingTag=VAL
+  Official page: https://playvalorant.com/en-us/
+
+Use and product caveats:
+- Google Play art is the official US-catalog listing for a $10–$100 Google Play gift card. Google Play gift cards are region/currency-specific. The direct product page is included below; use an Egypt-region image only if the store’s product is Egypt-region.
+- Google’s official Android brand guidelines say Google Play trademark use in marketing creatives requires brand-team approval and direct other uses to Partner Marketing Hub. The image here is the Google catalog item art; this does not grant third-party commercial reuse. Guidelines: https://developer.android.com/distribute/marketing-tools/brand-guidelines?authuser=0
+- Steam’s generic official digital-card preview is only 270×255. The larger 460×216 selector image is the US $5 option, so this pack uses the official Steam logo tile instead of presenting $5 as a general Steam product. Source page: https://store.steampowered.com/digitalgiftcards/selectgiftcard/
+- Spotify’s official support page says gift cards are no longer available for purchase. Its file is labeled as a Premium subscription logo tile, not gift-card artwork. Source: https://support.spotify.com/us/article/gift-cards/
+- Netflix’s source is its official wordmark asset, not a gift-card front. The tile uses the red wordmark on a dark background, with the category label separated; the brand page’s logo rules were followed. Brand rules: https://brand.netflix.com/en/assets/logos/
+- Roblox and VALORANT use official press/site logos, not card artwork. The current VALORANT homepage logo file found is 736×138; it is displayed at native size with no upscaling. No separate retail reuse license is claimed. For live commercial store use, confirm each mark’s applicable rights; this pack is prepared for the portfolio project.
+- The source pages are US-facing for PlayStation, Xbox, Steam, Google Play, Apple, and Nintendo; card designs and denominations can vary by market.

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PaymentGatewaySetting extends Model
 {
+    use LogsActivity;
+
     public const STATUS_UNTESTED = 'untested';
 
     public const STATUS_OK = 'ok';

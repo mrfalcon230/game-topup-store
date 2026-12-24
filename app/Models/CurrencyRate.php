@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Currency;
+use App\Support\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CurrencyRate extends Model
 {
+    use LogsActivity;
+
     protected $fillable = [
         'code',
         'rate',

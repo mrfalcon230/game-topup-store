@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
@@ -37,6 +38,11 @@ Route::prefix('v1')->group(function (): void {
         Route::get('orders/{order}', [OrderController::class, 'show']);
         Route::post('orders/{order}/cancel', [OrderController::class, 'cancel']);
         Route::post('orders/{order}/checkout', [OrderController::class, 'checkout']);
+    });
+
+    // Admin-only reporting.
+    Route::middleware(['auth:sanctum', 'throttle:api', 'admin'])->group(function (): void {
+        Route::get('admin/activity', [ActivityLogController::class, 'index']);
     });
 
     // Catalog administration.

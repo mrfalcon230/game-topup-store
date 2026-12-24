@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -13,6 +14,8 @@ use Illuminate\Support\Collection;
  */
 class SocialProvider extends Model
 {
+    use LogsActivity;
+
     public const STATUS_UNTESTED = 'untested';
 
     public const STATUS_OK = 'ok';

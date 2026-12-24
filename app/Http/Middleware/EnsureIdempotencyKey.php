@@ -6,6 +6,7 @@ use App\Exceptions\IdempotencyConflictException;
 use App\Exceptions\MissingIdempotencyKeyException;
 use App\Models\IdempotencyKey;
 use Closure;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -67,7 +68,7 @@ class EnsureIdempotencyKey
                 'expires_at' => now()->addHours(self::TTL_HOURS),
             ]),
             sleepMilliseconds: fn (int $attempt): int => $attempt * 100,
-            when: fn (\Throwable $e): bool => $e instanceof \Illuminate\Database\QueryException
+            when: fn (\Throwable $e): bool => $e instanceof QueryException
                 && str_contains($e->getMessage(), 'database is locked'),
         );
 

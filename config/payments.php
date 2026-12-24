@@ -1,22 +1,59 @@
 <?php
 
+use App\Payments\FakeGateway;
+use App\Payments\FawryGateway;
+use App\Payments\KashierGateway;
+use App\Payments\PaymobGateway;
+use App\Payments\TapGateway;
+
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Payment providers
+    | Default gateway
     |--------------------------------------------------------------------------
     |
-    | Each provider signs its webhook with an HMAC of the raw request body.
-    | The secret is per provider so a leaked key can be rotated one at a time.
+    | Used by the storefront checkout. Each gateway is only offered when its
+    | credentials are present, so a fresh clone runs on the fake gateway.
     |
     */
 
     'default' => env('PAYMENT_PROVIDER', 'fakegateway'),
 
-    'providers' => [
+    'gateways' => [
+
         'fakegateway' => [
+            'driver' => FakeGateway::class,
             'secret' => env('FAKEGATEWAY_WEBHOOK_SECRET'),
+        ],
+
+        'paymob' => [
+            'driver' => PaymobGateway::class,
+            'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
+            'api_key' => env('PAYMOB_API_KEY'),
+            'integration_id' => env('PAYMOB_INTEGRATION_ID'),
+            'iframe_id' => env('PAYMOB_IFRAME_ID'),
+            'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
+        ],
+
+        'kashier' => [
+            'driver' => KashierGateway::class,
+            'mid' => env('KASHIER_MID'),
+            'api_key' => env('KASHIER_API_KEY'),
+            'mode' => env('KASHIER_MODE', 'test'),
+        ],
+
+        'tap' => [
+            'driver' => TapGateway::class,
+            'secret_key' => env('TAP_SECRET_KEY'),
+            'webhook_verified' => env('TAP_WEBHOOK_VERIFIED', false),
+        ],
+
+        'fawry' => [
+            'driver' => FawryGateway::class,
+            'merchant_code' => env('FAWRY_MERCHANT_CODE'),
+            'security_key' => env('FAWRY_SECURITY_KEY'),
+            'signature_verified' => env('FAWRY_SIGNATURE_VERIFIED', false),
         ],
     ],
 
@@ -24,10 +61,6 @@ return [
     |--------------------------------------------------------------------------
     | Outbound webhook
     |--------------------------------------------------------------------------
-    |
-    | Where the API reports fulfilled orders back to the merchant. Signed with
-    | the same HMAC scheme used on inbound webhooks.
-    |
     */
 
     'outbound_webhook' => [

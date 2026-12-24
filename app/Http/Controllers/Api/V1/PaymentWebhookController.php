@@ -3,24 +3,20 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Payments\PaymentGatewayManager;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PaymentWebhookController extends Controller
 {
-    public function __invoke(Request $request, string $provider, PaymentService $payments): JsonResponse
+    public function __invoke(Request $request, string $provider, PaymentGatewayManager $gateways, PaymentService $payments): JsonResponse
     {
-        $payload = json_decode($request->getContent(), true);
+        abort_unless(is_array(json_decode($request->getContent(), true)), 400, 'The webhook body must be JSON.');
+        abort_unless($gateways->has($provider), 404, 'Unknown payment gateway.');
 
-        abort_unless(is_array($payload), 400, 'The webhook body must be JSON.');
-
-        $payment = $payments->handleWebhook(
-            $provider,
-            $request->getContent(),
-            $request->header('X-Signature'),
-            $payload,
-        );
+        $event = $gateways->driver($provider)->parseWebhook($request);
+        $payment = $payments->settle($event);
 
         return response()->json([
             'received' => true,

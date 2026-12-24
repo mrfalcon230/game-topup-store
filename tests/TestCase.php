@@ -24,7 +24,7 @@ abstract class TestCase extends BaseTestCase
     protected function sendWebhook(array $payload, ?string $signature = null, string $provider = 'fakegateway'): TestResponse
     {
         $body = json_encode($payload, JSON_THROW_ON_ERROR);
-        $signature ??= hash_hmac('sha256', $body, (string) config("payments.providers.{$provider}.secret"));
+        $signature ??= hash_hmac('sha256', $body, (string) config("payments.gateways.{$provider}.secret"));
 
         return $this->call(
             'POST',

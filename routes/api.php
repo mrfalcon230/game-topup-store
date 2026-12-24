@@ -23,7 +23,8 @@ Route::prefix('v1')->group(function (): void {
 
     // Called by the payment gateway, never by a user.
     Route::post('webhooks/payments/{provider}', PaymentWebhookController::class)
-        ->middleware('throttle:webhooks');
+        ->middleware('throttle:webhooks')
+        ->name('webhooks.payments');
 
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         Route::get('auth/me', [AuthController::class, 'me']);

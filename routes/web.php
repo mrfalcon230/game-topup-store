@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/checkout', [Web\CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     Route::get('/orders/{order:reference}', [Web\OrderController::class, 'show'])->name('orders.show');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
+    Route::get('/account/wallet', [Web\AccountController::class, 'wallet'])->name('account.wallet');
 });
 
 /*
@@ -86,6 +87,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('currencies', [Admin\CurrencyController::class, 'index'])->name('currencies.index');
     Route::put('currencies/{code}', [Admin\CurrencyController::class, 'update'])->name('currencies.update');
     Route::post('currencies/refresh', [Admin\CurrencyController::class, 'refresh'])->name('currencies.refresh');
+
+    Route::get('wallets', [Admin\WalletController::class, 'index'])->name('wallets.index');
+    Route::post('wallets/{user}/adjust', [Admin\WalletController::class, 'adjust'])->name('wallets.adjust');
 
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');

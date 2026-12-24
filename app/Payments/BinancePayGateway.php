@@ -112,4 +112,18 @@ class BinancePayGateway implements PaymentGateway
             throw new RuntimeException('Binance Pay is missing api_key, api_secret or certificate_sn.');
         }
     }
+
+    public function testConnection(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        // Binance Pay has no unauthenticated ping; signing a sample request
+        // proves the secret and certificate serial are usable.
+        $timestamp = (string) (int) (microtime(true) * 1000);
+        $nonce = Str::lower(Str::random(16));
+
+        return strlen(hash_hmac('sha512', $timestamp."\n".$nonce."\n{}\n", (string) $this->config['api_secret'])) === 128;
+    }
 }

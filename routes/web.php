@@ -53,6 +53,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('users', [Admin\UserController::class, 'index'])->name('users.index');
     Route::patch('users/{user}/role', [Admin\UserController::class, 'updateRole'])->name('users.role');
 
+    Route::get('payments', [Admin\PaymentGatewayController::class, 'index'])->name('payments.index');
+    Route::put('payments/{key}', [Admin\PaymentGatewayController::class, 'update'])->name('payments.update');
+    Route::post('payments/{key}/test', [Admin\PaymentGatewayController::class, 'test'])->name('payments.test');
+
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 

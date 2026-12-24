@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\PaymentGatewaySetting;
 use App\Payments\PaymentGatewayManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -13,9 +14,31 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(PaymentGatewayManager::class, fn ($app) => new PaymentGatewayManager(
-            (array) $app['config']->get('payments.gateways', []),
-        ));
+        // Bound (not singleton) so a gateway configured from the admin panel is
+        // picked up by the next resolution, not the next process.
+        $this->app->bind(PaymentGatewayManager::class, function ($app): PaymentGatewayManager {
+            $saved = [];
+            $ready = [];
+
+            try {
+                foreach (PaymentGatewaySetting::query()->where('enabled', true)->get() as $setting) {
+                    $saved[$setting->key] = $setting->credentials ?? [];
+
+                    if ($setting->isReady()) {
+                        $ready[] = $setting->key;
+                    }
+                }
+            } catch (\Throwable) {
+                // Before the first migration the store still has to boot, and
+                // environment credentials are enough.
+            }
+
+            return new PaymentGatewayManager(
+                (array) $app['config']->get('payments.gateways', []),
+                $saved,
+                $ready,
+            );
+        });
     }
 
     public function boot(): void

@@ -34,4 +34,10 @@ interface PaymentGateway
 
     /** Asks the gateway to refund an amount in minor units. */
     public function refund(Payment $payment, int $amountMinor): void;
+
+    /**
+     * Checks the configured credentials against the provider.
+     * Returns true when the provider answered and the keys are accepted.
+     */
+    public function testConnection(): bool;
 }

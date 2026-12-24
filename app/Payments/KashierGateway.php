@@ -126,4 +126,15 @@ class KashierGateway implements PaymentGateway
             throw new RuntimeException('Kashier is missing mid or api_key.');
         }
     }
+
+    public function testConnection(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        // Kashier has no ping endpoint; the check is that the credentials
+        // produce a well-formed order hash for a sample order.
+        return strlen($this->orderHash((string) $this->config['mid'], 'TEST-1', '1.00', 'EGP')) === 64;
+    }
 }

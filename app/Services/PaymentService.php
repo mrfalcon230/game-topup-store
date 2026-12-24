@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  */
 class PaymentService
 {
-    public function startCheckout(Order $order): Payment
+    public function startCheckout(Order $order, ?string $gateway = null): Payment
     {
         if ($order->status !== OrderStatus::Pending) {
             throw InvalidOrderTransitionException::between($order->status, OrderStatus::Paid);
@@ -28,7 +28,7 @@ class PaymentService
         return $order->payment()->firstOrCreate(
             ['order_id' => $order->id],
             [
-                'provider' => config('payments.default'),
+                'provider' => $gateway ?? config('payments.default'),
                 'provider_reference' => 'pay_'.Str::lower(Str::random(20)),
                 'amount_minor' => $order->total_minor,
                 'currency' => $order->currency,

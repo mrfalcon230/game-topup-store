@@ -110,4 +110,16 @@ class NowPaymentsGateway implements PaymentGateway
             throw new RuntimeException('NOWPayments is missing api_key or ipn_secret.');
         }
     }
+
+    public function testConnection(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        return Http::withHeaders(['x-api-key' => (string) $this->config['api_key']])
+            ->timeout(15)
+            ->get('https://api.nowpayments.io/v1/status')
+            ->successful();
+    }
 }

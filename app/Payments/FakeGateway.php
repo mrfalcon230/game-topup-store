@@ -77,4 +77,9 @@ class FakeGateway implements PaymentGateway
     {
         // Nothing to call in the fake gateway; the state change is local.
     }
+
+    public function testConnection(): bool
+    {
+        return $this->isConfigured();
+    }
 }

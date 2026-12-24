@@ -138,4 +138,16 @@ class StripeGateway implements PaymentGateway
             throw new RuntimeException('Stripe is missing secret_key or webhook_secret.');
         }
     }
+
+    public function testConnection(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        return Http::withToken((string) $this->config['secret_key'])
+            ->timeout(15)
+            ->get('https://api.stripe.com/v1/balance')
+            ->successful();
+    }
 }

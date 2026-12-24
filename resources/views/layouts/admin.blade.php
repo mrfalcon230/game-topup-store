@@ -23,6 +23,7 @@
                         ['admin.products.index', 'المنتجات', 'M4 7h16v13H4zM4 7l2-3h12l2 3'],
                         ['admin.codes.index', 'مخزون الأكواد', 'M4 6h16v4H4zM4 14h16v4H4z'],
                         ['admin.orders.index', 'الأوردرات', 'M6 3h12v18l-6-4-6 4z'],
+                        ['admin.payments.index', 'بوابات الدفع', 'M2 7h20v10H2zM2 11h20M6 15h2'],
                         ['admin.users.index', 'المستخدمين', 'M16 21v-2a4 4 0 0 0-8 0v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'],
                         ['admin.settings.edit', 'الإعدادات', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a7.9 7.9 0 0 0 0-6l2-1-2-3.4-2 1a8 8 0 0 0-5.2-3l-.2-2h-4l-.2 2a8 8 0 0 0-5.2 3l-2-1L0 8l2 1a7.9 7.9 0 0 0 0 6l-2 1 2 3.4 2-1a8 8 0 0 0 5.2 3l.2 2h4l.2-2a8 8 0 0 0 5.2-3l2 1 2-3.4z'],
                     ];
@@ -57,6 +58,10 @@
             </header>
 
             <main class="flex-1 p-5 lg:p-7">
+                @if (session('error'))
+                    <div class="mb-5 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ session('error') }}</div>
+                @endif
+
                 @if (session('status'))
                     <div class="mb-5 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
                 @endif

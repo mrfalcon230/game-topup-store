@@ -194,4 +194,15 @@ class PaymobGateway implements PaymentGateway
             throw new RuntimeException('Paymob is missing api_key, integration_id, iframe_id or hmac_secret.');
         }
     }
+
+    public function testConnection(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        return $this->http()->post($this->base().'/api/auth/tokens', [
+            'api_key' => $this->config['api_key'],
+        ])->successful();
+    }
 }

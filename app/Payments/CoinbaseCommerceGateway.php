@@ -104,4 +104,16 @@ class CoinbaseCommerceGateway implements PaymentGateway
             throw new RuntimeException('Coinbase Commerce is missing api_key or webhook_secret.');
         }
     }
+
+    public function testConnection(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        return Http::withHeaders(['X-CC-Api-Key' => (string) $this->config['api_key']])
+            ->timeout(15)
+            ->get('https://api.commerce.coinbase.com/charges?limit=1')
+            ->successful();
+    }
 }

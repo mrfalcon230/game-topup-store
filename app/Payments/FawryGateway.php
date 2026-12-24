@@ -56,4 +56,9 @@ class FawryGateway implements PaymentGateway
     {
         throw new RuntimeException('Fawry refunds are not implemented.');
     }
+
+    public function testConnection(): bool
+    {
+        return false;
+    }
 }

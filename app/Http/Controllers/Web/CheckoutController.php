@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Payments\PaymentGatewayManager;
 use App\Services\OrderService;
 use App\Services\PaymentService;
 use Illuminate\Contracts\View\View;
@@ -18,9 +19,9 @@ class CheckoutController extends Controller
         private readonly PaymentService $payments,
     ) {}
 
-    public function show(): View
+    public function show(PaymentGatewayManager $gateways): View
     {
-        return view('store.checkout');
+        return view('store.checkout', ['gateways' => $gateways->available()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -38,9 +39,20 @@ class CheckoutController extends Controller
             return back()->withErrors(['items' => 'السلة فاضية.'])->withInput();
         }
 
-        $order = DB::transaction(function () use ($lines, $request): Order {
+        $available = app(PaymentGatewayManager::class)->available();
+        $gateway = $request->string('gateway')->toString();
+
+        if ($gateway === '' || ! array_key_exists($gateway, $available)) {
+            $gateway = (string) array_key_first($available);
+        }
+
+        if ($gateway === '') {
+            return back()->withErrors(['items' => 'مفيش بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
+        }
+
+        $order = DB::transaction(function () use ($lines, $request, $gateway): Order {
             $order = $this->orders->create($request->user(), $lines);
-            $this->payments->startCheckout($order);
+            $this->payments->startCheckout($order, $gateway);
 
             return $order;
         });

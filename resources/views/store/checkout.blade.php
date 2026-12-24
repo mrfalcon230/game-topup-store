@@ -27,19 +27,18 @@
 
             <h2 class="mt-7 text-base font-bold">طريقة الدفع</h2>
             <div class="mt-3 space-y-2">
-                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-brand-500 bg-brand-50/50 p-4">
-                    <input type="radio" name="payment_method" value="card" checked class="h-4 w-4 accent-brand-600">
-                    <span class="text-sm font-medium">بطاقة بنكية</span>
-                    <span class="ms-auto text-xs text-ink-500">فيزا / ماستركارد</span>
-                </label>
-                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-ink-100 p-4">
-                    <input type="radio" name="payment_method" value="wallet" class="h-4 w-4 accent-brand-600">
-                    <span class="text-sm font-medium">محفظة إلكترونية</span>
-                    <span class="ms-auto text-xs text-ink-500">فودافون كاش</span>
-                </label>
+                @forelse ($gateways as $key => $label)
+                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-ink-100 p-4 hover:border-brand-500 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/50">
+                        <input type="radio" name="gateway" value="{{ $key }}" class="h-4 w-4 accent-brand-600" @checked($loop->first)>
+                        <span class="text-sm font-medium">{{ $label }}</span>
+                        <span class="ms-auto text-xs text-ink-500">آمن</span>
+                    </label>
+                @empty
+                    <p class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">
+                        مفيش بوابة دفع متاحة دلوقتي. البائع محتاج يضبط مفاتيح بوابة من لوحة التحكم ويعدّي اختبار الاتصال.
+                    </p>
+                @endforelse
             </div>
-
-            @error('items')<p class="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ $message }}</p>@enderror
 
             <button class="btn-primary mt-6 w-full">ادفع {{ number_format(0, 2) }}<span x-text="' ' + ($store.cart.total / 100).toFixed(2) + ' ج.م'"></span></button>
             <p class="mt-3 text-center text-xs text-ink-500">بالضغط على الدفع أنت موافق على شروط الاستخدام.</p>

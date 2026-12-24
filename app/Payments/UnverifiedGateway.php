@@ -58,4 +58,9 @@ class UnverifiedGateway implements PaymentGateway
             (string) ($this->config['reason'] ?? 'its API documentation could not be verified at build time.'),
         );
     }
+
+    public function testConnection(): bool
+    {
+        return false;
+    }
 }

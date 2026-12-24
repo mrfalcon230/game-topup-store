@@ -56,4 +56,9 @@ class TapGateway implements PaymentGateway
     {
         throw new RuntimeException('Tap refunds are not implemented.');
     }
+
+    public function testConnection(): bool
+    {
+        return false;
+    }
 }

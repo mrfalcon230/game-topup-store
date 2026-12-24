@@ -103,4 +103,18 @@ class BtcPayGateway implements PaymentGateway
             throw new RuntimeException('BTCPay is missing host, store_id, api_key or webhook_secret.');
         }
     }
+
+    public function testConnection(): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        $host = rtrim((string) $this->config['host'], '/');
+
+        return Http::withToken((string) $this->config['api_key'])
+            ->timeout(15)
+            ->get("{$host}/api/v1/stores/{$this->config['store_id']}")
+            ->successful();
+    }
 }

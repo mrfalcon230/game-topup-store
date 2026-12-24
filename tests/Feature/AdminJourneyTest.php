@@ -288,11 +288,14 @@ class AdminJourneyTest extends TestCase
                 $this->assertSame(true, (bool) $priceChange->changes['before']['is_active']);
                 $this->assertSame(false, (bool) $priceChange->changes['after']['is_active']);
 
+                // The screen is Arabic: the owner reads «مفعّل», not the column
+                // name the audit trail stores.
                 $this->asOwner()
                     ->get('/admin/activity')
                     ->assertOk()
                     ->assertSee('سجل العمليات')
-                    ->assertSee('is_active');
+                    ->assertSee('مفعّل')
+                    ->assertDontSee('is_active');
             });
 
             $this->step('١٥. تغيير هامش العملة بيغيّر السعر اللي العميل بيشوفه', function () use (&$product, &$customer): void {

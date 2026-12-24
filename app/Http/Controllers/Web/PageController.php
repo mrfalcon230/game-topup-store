@@ -72,8 +72,18 @@ class PageController extends Controller
     {
         abort_unless(isset(self::PAGES[$page]), 404);
 
+        $page_ = self::PAGES[$page];
+
+        // The owner can add one section of their own to the terms and privacy
+        // pages from the admin panel. The rest of the policy stays in code so a
+        // mistyped save cannot empty a page a buyer is entitled to read.
+        $extra = \App\Models\Setting::get($page.'_note', '');
+        if ($extra !== '' && $extra !== null) {
+            $page_['sections'][] = ['إضافة من المتجر', $extra];
+        }
+
         return view('pages.static', [
-            'page' => self::PAGES[$page],
+            'page' => $page_,
             'slug' => $page,
         ]);
     }

@@ -5,6 +5,7 @@ use App\Http\Middleware\CacheStorefrontPage;
 use App\Http\Middleware\EnsureApiScope;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Middleware\MaintenanceMode;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackVisit;
 use Illuminate\Auth\AuthenticationException;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             | Request::HEADER_X_FORWARDED_PROTO);
 
         $middleware->append(SecurityHeaders::class);
+        $middleware->web(append: [MaintenanceMode::class]);
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,

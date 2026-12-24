@@ -2,23 +2,48 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Currency;
 use App\Http\Controllers\Controller;
+use App\Models\PaymentGatewaySetting;
 use App\Models\Setting;
+use App\Payments\PaymentGatewayManager;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
-    public function edit(): View
+    public function edit(PaymentGatewayManager $gateways): View
     {
+        $stored = PaymentGatewaySetting::query()->get()->keyBy('key');
+        $rows = [];
+
+        foreach (array_keys(config('payments.gateways', [])) as $key) {
+            $driver = $gateways->driver($key);
+            $setting = $stored->get($key);
+
+            $rows[] = [
+                'key' => $key,
+                'label' => $driver->label(),
+                'enabled' => (bool) ($setting?->enabled),
+                'configured' => $driver->isConfigured(),
+            ];
+        }
+
         return view('admin.settings.edit', [
             'settings' => [
                 'store_name' => Setting::get('store_name', 'توب أب'),
                 'support_email' => Setting::get('support_email', ''),
                 'low_stock_threshold' => Setting::get('low_stock_threshold', '5'),
                 'delivery_note' => Setting::get('delivery_note', 'التسليم فوري بعد تأكيد الدفع.'),
+                'default_currency' => Setting::get('default_currency', 'EGP'),
+                'maintenance_mode' => Setting::get('maintenance_mode', '0'),
+                'maintenance_message' => Setting::get('maintenance_message', 'بنعمل صيانة سريعة، بنرجع بعد شوية.'),
+                'terms_note' => Setting::get('terms_note', ''),
+                'privacy_note' => Setting::get('privacy_note', ''),
             ],
+            'gateways' => $rows,
+            'currencies' => Currency::cases(),
         ]);
     }
 
@@ -29,12 +54,57 @@ class SettingController extends Controller
             'support_email' => ['nullable', 'email', 'max:120'],
             'low_stock_threshold' => ['required', 'integer', 'min:1', 'max:50'],
             'delivery_note' => ['nullable', 'string', 'max:200'],
+            'default_currency' => ['nullable', 'string', 'in:'.implode(',', array_column(Currency::cases(), 'value'))],
+            'maintenance_mode' => ['nullable', 'boolean'],
+            'maintenance_message' => ['nullable', 'string', 'max:200'],
+            'terms_note' => ['nullable', 'string', 'max:2000'],
+            'privacy_note' => ['nullable', 'string', 'max:2000'],
+            'gateways' => ['nullable', 'array'],
+            'gateways.*' => ['string'],
         ]);
 
-        foreach ($validated as $key => $value) {
+        $known = array_keys(config('payments.gateways', []));
+
+        // A request that does not mention gateways at all leaves them alone; the
+        // settings screen always sends the field, even when every box is clear.
+        $touchesGateways = $request->exists('gateways');
+
+        if ($touchesGateways) {
+            $wanted = array_intersect($known, array_keys($validated['gateways'] ?? []));
+
+            // Switching every gateway off would leave a shop that cannot take
+            // money, so the screen refuses that instead of silently saving it.
+            if ($known !== [] && $wanted === []) {
+                return back()->withInput()->withErrors([
+                    'gateways' => 'لازم تسيب بوابة دفع واحدة على الأقل مفعّلة، وإلا المتجر مش هيقدر يستلم فلوس.',
+                ]);
+            }
+        }
+
+        $values = [
+            'store_name' => $validated['store_name'],
+            'support_email' => $validated['support_email'] ?? '',
+            'low_stock_threshold' => (string) $validated['low_stock_threshold'],
+            'delivery_note' => $validated['delivery_note'] ?? '',
+            'default_currency' => $validated['default_currency'] ?? Setting::get('default_currency', 'EGP'),
+            'maintenance_mode' => $request->boolean('maintenance_mode') ? '1' : '0',
+            'maintenance_message' => $validated['maintenance_message'] ?? '',
+            'terms_note' => $validated['terms_note'] ?? '',
+            'privacy_note' => $validated['privacy_note'] ?? '',
+        ];
+
+        foreach ($values as $key => $value) {
             Setting::put($key, (string) $value);
         }
 
-        return back()->with('status', 'تم حفظ الإعدادات.');
+        if ($touchesGateways) {
+            foreach ($known as $key) {
+                $setting = PaymentGatewaySetting::query()->firstOrNew(['key' => $key]);
+                $setting->enabled = in_array($key, $wanted, true);
+                $setting->save();
+            }
+        }
+
+        return back()->with('status', 'اتحفظت الإعدادات.');
     }
 }

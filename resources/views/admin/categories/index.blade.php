@@ -13,7 +13,13 @@
                 مش من قايمة ثابتة في الكود.
             </p>
         </div>
-        <a href="{{ route('admin.products.index') }}" class="btn-ghost">المنتجات</a>
+        <nav class="flex items-center gap-1.5 text-xs text-ink-500" aria-label="مسار الصفحة">
+            <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-900">لوحة التحكم</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('admin.products.index') }}" class="hover:text-ink-900">المنتجات</a>
+            <span aria-hidden="true">/</span>
+            <span class="font-medium text-ink-900">الفئات</span>
+        </nav>
     </div>
 
     @if (session('status'))
@@ -145,7 +151,13 @@
                 <div>
                     <label class="label" for="image">صورة الفئة</label>
                     <div class="rounded-xl border border-dashed border-ink-200 p-3" data-drop>
-                        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only" data-file-input>
+                            <label for="image" class="btn-ghost cursor-pointer">
+                                <span aria-hidden="true">📷</span> اختار صورة
+                            </label>
+                            <span class="text-xs text-ink-500" data-file-name>مفيش صورة مختارة</span>
+                        </div>
                         <p class="mt-1 text-xs text-ink-500">JPG أو PNG أو WebP، ٢ ميجا كحد أقصى.</p>
                         <img id="image-preview"
                              src="{{ $editing && $editing->image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($editing->image_path) : '' }}"

@@ -103,9 +103,11 @@ class AdminAuditLogTest extends TestCase
         $this->actingAs($this->admin())
             ->get('/admin/activity')
             ->assertOk()
-            ->assertSee('price_minor')
-            ->assertSee('10000')
-            ->assertSee('17500');
+            ->assertSee('السعر')
+            ->assertDontSee('price_minor')
+            // Money is stored in minor units and shown in pounds: 100.00 -> 175.00.
+            ->assertSee('100.00')
+            ->assertSee('175.00');
     }
 
     #[Test]

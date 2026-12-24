@@ -65,9 +65,11 @@
                                 <span class="block truncate text-ink-500" title="{{ $log->user?->email }}">{{ $log->user?->email }}</span>
                             </td>
                             <td class="max-w-40 px-4 py-3 text-xs">
-                                <span class="block truncate" title="{{ class_basename($log->subject_type) }}">{{ class_basename($log->subject_type) }}</span>
+                                @php $subject = \App\Support\ActivityLabels::subject(class_basename($log->subject_type)); @endphp
+                                <span class="block truncate" title="{{ $subject }}">{{ $subject }}</span>
                                 @if ($log->subject_label)
-                                    <span class="block truncate text-ink-500" title="{{ $log->subject_label }}">{{ $log->subject_label }}</span>
+                                    @php $label = \App\Support\ActivityLabels::field($log->subject_label); @endphp
+                                    <span class="block truncate text-ink-500" title="{{ $label }}">{{ $label }}</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-xs">
@@ -87,15 +89,15 @@
                                     // rest live in the tooltip so a log row stays a row.
                                     $shown = array_slice($after, 0, 3, true);
                                     $rest = count($after) - count($shown);
-                                    $full = collect($after)->map(fn ($v, $k) => $k.': '.((is_scalar($before[$k] ?? null) ? $before[$k] : '—')).' → '.(is_scalar($v) ? $v : json_encode($v, JSON_UNESCAPED_UNICODE)))->implode(' | ');
+                                    $full = collect($after)->map(fn ($v, $k) => \App\Support\ActivityLabels::field($k).': '.\App\Support\ActivityLabels::money($k, $before[$k] ?? null).' → '.\App\Support\ActivityLabels::money($k, $v))->implode(' | ');
                                 @endphp
                                 <div class="max-w-64" title="{{ $full }}">
                                     @forelse ($shown as $field => $newValue)
                                         <div class="flex items-center gap-1 truncate">
-                                            <span class="font-mono text-ink-500">{{ $field }}</span>
-                                            <span class="text-rose-600 line-through">{{ is_scalar($before[$field] ?? null) ? $before[$field] : '—' }}</span>
+                                            <span class="text-ink-500">{{ \App\Support\ActivityLabels::field($field) }}</span>
+                                            <span class="text-rose-600 line-through" dir="ltr">{{ \App\Support\ActivityLabels::money($field, $before[$field] ?? null) }}</span>
                                             <span>→</span>
-                                            <span class="truncate text-emerald-700">{{ is_scalar($newValue) ? $newValue : json_encode($newValue, JSON_UNESCAPED_UNICODE) }}</span>
+                                            <span class="truncate text-emerald-700" dir="ltr">{{ \App\Support\ActivityLabels::money($field, $newValue) }}</span>
                                         </div>
                                     @empty
                                         <span class="text-ink-500">—</span>

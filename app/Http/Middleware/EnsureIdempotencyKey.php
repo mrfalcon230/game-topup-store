@@ -78,10 +78,7 @@ class EnsureIdempotencyKey
             }
 
             if ($existing->response_code === null) {
-                return new JsonResponse([
-                    'message' => 'A request with this Idempotency-Key is still being processed.',
-                    'code' => 'request_in_progress',
-                ], 409);
+                return $this->inProgress();
             }
 
             return new JsonResponse(

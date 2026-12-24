@@ -16,7 +16,7 @@ so the Content-Security-Policy needs no `'unsafe-eval'`. Ships in demo mode so
 you can run it in two minutes, then switch on a real payment gateway when you
 are ready.
 
-![tests](https://img.shields.io/badge/tests-393%20methods-brightgreen)
+![tests](https://img.shields.io/badge/tests-410%20passing-brightgreen)
 
 ---
 
@@ -169,7 +169,7 @@ Every key in `.env.example` has a comment saying where to find it.
 ## Tests
 
 ```bash
-php artisan test      # 393 test methods
+php artisan test      # 410 tests
 ./vendor/bin/pint --test
 ```
 

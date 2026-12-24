@@ -24,6 +24,8 @@ class DiscountCodeController extends Controller
         return view('admin.coupons', [
             'codes' => DiscountCode::query()->latest('id')->paginate(20),
             'base' => $this->currencies->base(),
+            'categories' => \App\Models\Category::query()->orderBy('name')->get(['id', 'name']),
+            'products' => \App\Models\Product::query()->orderBy('name')->limit(300)->get(['id', 'name']),
         ]);
     }
 
@@ -65,6 +67,8 @@ class DiscountCodeController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:40', Rule::unique('discount_codes', 'code')->ignore($coupon?->id)],
             'type' => ['required', 'in:percent,fixed'],
+            'scope' => ['nullable', 'in:all,category,product'],
+            'scope_id' => ['nullable', 'integer', 'min:1'],
             'value' => ['required', 'numeric', 'gt:0'],
             'min_subtotal' => ['nullable', 'numeric', 'min:0'],
             'usage_limit' => ['nullable', 'integer', 'min:1'],
@@ -85,6 +89,10 @@ class DiscountCodeController extends Controller
         return [
             'code' => $validated['code'],
             'type' => $validated['type'],
+            'scope' => $validated['scope'] ?? DiscountCode::SCOPE_ALL,
+            'scope_id' => ($validated['scope'] ?? DiscountCode::SCOPE_ALL) === DiscountCode::SCOPE_ALL
+                ? null
+                : ($validated['scope_id'] ?? null),
             'value' => $validated['type'] === DiscountCode::TYPE_PERCENT
                 ? (int) round((float) $validated['value'])
                 : (int) round((float) $validated['value'] * (10 ** $exponent)),

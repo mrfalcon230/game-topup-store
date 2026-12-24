@@ -22,6 +22,28 @@
                 <label class="text-xs text-ink-500">القيمة
                     <input name="value" class="input mt-1 w-full font-mono" placeholder="25" inputmode="decimal">
                 </label>
+                <label class="text-xs text-ink-500">النطاق
+                    <select name="scope" class="input mt-1 w-full">
+                        <option value="all">كل المتجر</option>
+                        <option value="category">فئة</option>
+                        <option value="product">منتج</option>
+                    </select>
+                </label>
+                <label class="text-xs text-ink-500">الفئة أو المنتج
+                    <select name="scope_id" class="input mt-1 w-full">
+                        <option value="">— لو النطاق كل المتجر —</option>
+                        <optgroup label="فئات">
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}">{{ $category->name }}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="منتجات">
+                            @foreach ($products as $product)
+                                <option value="{{ $product->id }}">{{ $product->name }}</option>
+                            @endforeach
+                        </optgroup>
+                    </select>
+                </label>
                 <label class="text-xs text-ink-500">أقل قيمة للسلة ({{ $base->symbol() }})
                     <input name="min_subtotal" class="input mt-1 w-full font-mono" placeholder="0" inputmode="decimal">
                 </label>
@@ -53,6 +75,7 @@
                     <tr>
                         <th class="px-4 py-3 text-start font-medium">الكود</th>
                         <th class="px-4 py-3 text-start font-medium">الخصم</th>
+                        <th class="px-4 py-3 text-start font-medium">النطاق</th>
                         <th class="px-4 py-3 text-start font-medium">الحد الأدنى</th>
                         <th class="px-4 py-3 text-start font-medium">الاستخدام</th>
                         <th class="px-4 py-3 text-start font-medium">الصلاحية</th>
@@ -70,6 +93,13 @@
                                 @else
                                     <x-price :minor="$code->value" :currency="$code->currency ?? $base" :convert="false" />
                                 @endif
+                            </td>
+                            <td class="px-4 py-3 text-xs">
+                                @switch($code->scope)
+                                    @case('category') فئة @break
+                                    @case('product') منتج @break
+                                    @default كل المتجر
+                                @endswitch
                             </td>
                             <td class="px-4 py-3 text-xs">
                                 @if ($code->min_subtotal_minor)
@@ -100,7 +130,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-4 py-10 text-center text-xs text-ink-500">مفيش كوبونات لسه.</td></tr>
+                        <tr><td colspan="8" class="px-4 py-10 text-center text-xs text-ink-500">مفيش كوبونات لسه.</td></tr>
                     @endforelse
                 </tbody>
             </table>

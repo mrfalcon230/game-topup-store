@@ -85,6 +85,64 @@ class CouponAdminTest extends TestCase
     }
 
     #[Test]
+    public function a_category_coupon_only_discounts_that_category(): void
+    {
+        $category = \App\Models\Category::query()->create(['name' => 'بطاقات بلايستيشن', 'slug' => 'ps']);
+        $other = \App\Models\Category::query()->create(['name' => 'بطاقات ستيم', 'slug' => 'steam']);
+
+        $inCategory = \App\Models\Product::factory()->create(['price_minor' => 10000, 'category_id' => $category->id]);
+        $outside = \App\Models\Product::factory()->create(['price_minor' => 20000, 'category_id' => $other->id]);
+
+        $coupon = DiscountCode::query()->create([
+            'code' => 'PS20',
+            'type' => 'percent',
+            'scope' => DiscountCode::SCOPE_CATEGORY,
+            'scope_id' => $category->id,
+            'value' => 20,
+            'per_customer_limit' => 1,
+            'used_count' => 0,
+            'is_active' => true,
+        ]);
+
+        $user = User::factory()->create();
+        $subtotal = \App\Support\Money::of(30000, \App\Enums\Currency::EGP);
+
+        $result = app(\App\Services\DiscountService::class)->resolve($coupon->code, $user, $subtotal, [
+            ['product_id' => $inCategory->id, 'line_total' => \App\Support\Money::of(10000, \App\Enums\Currency::EGP)],
+            ['product_id' => $outside->id, 'line_total' => \App\Support\Money::of(20000, \App\Enums\Currency::EGP)],
+        ]);
+
+        // 20% of the 100 EGP line only, not of the whole 300 EGP cart.
+        $this->assertSame(2000, $result['amount']->minor);
+    }
+
+    #[Test]
+    public function a_coupon_that_matches_nothing_in_the_cart_is_refused(): void
+    {
+        $coupon = DiscountCode::query()->create([
+            'code' => 'ONLYONE',
+            'type' => 'percent',
+            'scope' => DiscountCode::SCOPE_PRODUCT,
+            'scope_id' => 999,
+            'value' => 10,
+            'per_customer_limit' => 1,
+            'used_count' => 0,
+            'is_active' => true,
+        ]);
+
+        $product = \App\Models\Product::factory()->create(['price_minor' => 10000]);
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+
+        app(\App\Services\DiscountService::class)->resolve(
+            $coupon->code,
+            User::factory()->create(),
+            \App\Support\Money::of(10000, \App\Enums\Currency::EGP),
+            [['product_id' => $product->id, 'line_total' => \App\Support\Money::of(10000, \App\Enums\Currency::EGP)]],
+        );
+    }
+
+    #[Test]
     public function the_same_code_cannot_be_created_twice(): void
     {
         $this->actingAs($this->admin())->post('/admin/coupons', [

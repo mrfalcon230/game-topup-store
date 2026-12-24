@@ -13,6 +13,10 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->string('code')->unique();
             $table->string('status')->default('available');
+            // This table is created after order_items (000500), so the key
+            // points at a table that already exists. MySQL refuses a forward
+            // reference with errno 150, which is why the file order matters
+            // and why MigrationOrderTest guards it.
             $table->foreignId('order_item_id')->nullable()->constrained()->nullOnDelete();
             $table->timestamp('sold_at')->nullable();
             $table->timestamps();

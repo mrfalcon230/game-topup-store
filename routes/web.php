@@ -30,8 +30,13 @@ Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('curre
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [Web\AuthController::class, 'showLogin'])->name('login');
+    // Login throttles itself in the controller (five tries per address+email,
+    // cleared on success), so a second route-level limit here would keep
+    // counting after a correct password and lock out a shopper who typed it.
     Route::post('/login', [Web\AuthController::class, 'login'])->name('login.store');
     Route::get('/register', [Web\AuthController::class, 'showRegister'])->name('register');
+    // Five an hour per address, with a message a person can act on. The
+    // controller-level login throttle is untouched: it clears on success.
     Route::post('/register', [Web\AuthController::class, 'register'])
         ->middleware('throttle:register')
         ->name('register.store');
@@ -57,7 +62,7 @@ Route::get('/auth/{provider}/callback', [Web\SocialAuthController::class, 'callb
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/checkout', [Web\CheckoutController::class, 'show'])->name('checkout.show');
-    Route::post('/checkout', [Web\CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/checkout', [Web\CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     Route::get('/orders/{order:reference}', [Web\OrderController::class, 'show'])->name('orders.show');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
 });

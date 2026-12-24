@@ -27,6 +27,7 @@ class OrderService
         private readonly CurrencyService $currencies,
         private readonly DiscountService $discounts,
         private readonly WalletService $wallets,
+        private readonly StockClaimer $stock,
     ) {}
 
     /**
@@ -84,23 +85,20 @@ class OrderService
                     ]);
                 }
 
-                // Claim the codes for this line under a row lock. If another
-                // request got there first, this one fails instead of overselling.
-                $codes = ProductCode::query()
-                    ->where('product_id', $product->id)
-                    ->where('status', ProductCodeStatus::Available)
-                    ->orderBy('id')
-                    ->lockForUpdate()
-                    ->limit($quantity)
-                    ->get();
+                // Claim the codes for this line: read them under a lock, then
+                // move only the ones still available. Losing the race means
+                // zero rows moved, and the whole order is refused.
+                $candidates = $this->stock->candidates($product, $quantity);
 
-                if ($codes->count() < $quantity) {
+                if ($candidates->count() < $quantity) {
                     throw InsufficientStockException::forProduct(
                         $product->name,
                         $quantity,
-                        $codes->count(),
+                        $candidates->count(),
                     );
                 }
+
+                $this->stock->claim($product, $candidates->all(), $quantity);
 
                 if ($currency === null) {
                     $currency = $product->currency;
@@ -114,7 +112,7 @@ class OrderService
                 $lineTotal = $unit->multiply($quantity);
                 $subtotal = $subtotal === null ? $lineTotal : $subtotal->add($lineTotal);
                 $discountable[] = ['product_id' => $product->id, 'line_total' => $lineTotal];
-                $reserved[$product->id] = $codes->pluck('id')->all();
+                $reserved[$product->id] = $candidates->all();
             }
 
             /** @var Currency $currency */
@@ -151,11 +149,7 @@ class OrderService
 
                 ProductCode::query()
                     ->whereIn('id', $reserved[$product->id])
-                    ->update([
-                        'status' => ProductCodeStatus::Reserved,
-                        'order_item_id' => $item->id,
-                        'reserved_at' => now(),
-                    ]);
+                    ->update(['order_item_id' => $item->id]);
             }
 
             if ($discount['code'] !== null) {

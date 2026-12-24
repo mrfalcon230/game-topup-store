@@ -61,6 +61,25 @@
     .badge {
         @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium;
     }
+
+    /* The storefront resets link colour (`.tu-app a { color: inherit }`), which
+       is one class heavier than Tailwind's text-white. Without this, a primary
+       button inside the store layout rendered near-black on the green: 1.57:1,
+       invisible. These two rules put the button's own colour back on top. */
+    .tu-app .btn-primary {
+        color: #fff;
+        background-color: #0f3d22;
+    }
+
+    .tu-app .btn-primary:hover {
+        background-color: #0b2e19;
+    }
+
+    .tu-app .btn-ghost {
+        color: #333b47;
+        background-color: #fff;
+        border: 1px solid #eceef2;
+    }
 }
 /* ==========================================================================
    توب أب — واجهة المتجر

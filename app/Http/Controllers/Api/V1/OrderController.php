@@ -36,7 +36,11 @@ class OrderController extends Controller
 
     public function store(StoreOrderRequest $request): JsonResponse
     {
-        $order = $this->orders->create($request->user(), $request->validated('items'));
+        $order = $this->orders->create(
+            $request->user(),
+            $request->validated('items'),
+            $request->validated('discount_code'),
+        );
 
         return (new OrderResource($order))->response()->setStatusCode(201);
     }

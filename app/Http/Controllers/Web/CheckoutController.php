@@ -30,6 +30,7 @@ class CheckoutController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255'],
             'items' => ['required', 'json'],
+            'discount_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         /** @var array<int, array{product_id: int, quantity: int}> $lines */
@@ -50,8 +51,8 @@ class CheckoutController extends Controller
             return back()->withErrors(['items' => 'مفيش بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
         }
 
-        $order = DB::transaction(function () use ($lines, $request, $gateway): Order {
-            $order = $this->orders->create($request->user(), $lines);
+        $order = DB::transaction(function () use ($lines, $request, $gateway, $validated): Order {
+            $order = $this->orders->create($request->user(), $lines, $validated['discount_code'] ?? null);
             $this->payments->startCheckout($order, $gateway);
 
             return $order;

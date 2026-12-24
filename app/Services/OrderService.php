@@ -23,19 +23,22 @@ use Illuminate\Validation\ValidationException;
  */
 class OrderService
 {
-    public function __construct(private readonly CurrencyService $currencies) {}
+    public function __construct(
+        private readonly CurrencyService $currencies,
+        private readonly DiscountService $discounts,
+    ) {}
 
     /**
      * @param  array<int, array{product_id: int, quantity: int}>  $lines
      */
-    public function create(User $user, array $lines): Order
+    public function create(User $user, array $lines, ?string $discountCode = null): Order
     {
         // Under a burst of buyers two transactions can collide on the write
         // lock. That is a retry, not a failure: the second attempt re-reads
         // stock and either succeeds or reports it honestly.
         return retry(
             times: 6,
-            callback: fn (): Order => $this->createOrder($user, $lines),
+            callback: fn (): Order => $this->createOrder($user, $lines, $discountCode),
             sleepMilliseconds: fn (int $attempt): int => $attempt * 100,
             when: fn (\Throwable $e): bool => $e instanceof QueryException
                 && (str_contains($e->getMessage(), 'database is locked')
@@ -46,9 +49,9 @@ class OrderService
     /**
      * @param  array<int, array{product_id: int, quantity: int}>  $lines
      */
-    private function createOrder(User $user, array $lines): Order
+    private function createOrder(User $user, array $lines, ?string $discountCode = null): Order
     {
-        return DB::transaction(function () use ($user, $lines): Order {
+        return DB::transaction(function () use ($user, $lines, $discountCode): Order {
             $products = Product::query()
                 ->active()
                 ->whereIn('id', array_column($lines, 'product_id'))
@@ -58,6 +61,7 @@ class OrderService
             $currency = null;
             $subtotal = null;
             $reserved = [];
+            $discountable = [];
 
             foreach ($lines as $index => $line) {
                 $product = $products->get($line['product_id']);
@@ -97,11 +101,15 @@ class OrderService
                 $unit = $this->currencies->convert(Money::of($product->price_minor, $product->currency));
                 $lineTotal = $unit->multiply($line['quantity']);
                 $subtotal = $subtotal === null ? $lineTotal : $subtotal->add($lineTotal);
+                $discountable[] = ['product_id' => $product->id, 'line_total' => $lineTotal];
                 $reserved[$product->id] = $codes->pluck('id')->all();
             }
 
             /** @var Currency $currency */
             $subtotal ??= Money::of(0, $currency ?? Currency::EGP);
+
+            $discount = $this->discounts->resolve($discountCode, $user, $subtotal, $discountable);
+            $total = $subtotal->subtract($discount['amount']);
 
             $order = Order::create([
                 'user_id' => $user->id,
@@ -109,8 +117,10 @@ class OrderService
                 'currency' => $subtotal->currency,
                 // Snapshot: the rate the shopper saw stays with the order.
                 'exchange_rate' => $this->currencies->rate($subtotal->currency),
+                'discount_code_id' => $discount['code']?->id,
                 'subtotal_minor' => $subtotal->minor,
-                'total_minor' => $subtotal->minor,
+                'discount_minor' => $discount['amount']->minor,
+                'total_minor' => $total->minor,
             ]);
 
             foreach ($lines as $line) {
@@ -133,6 +143,10 @@ class OrderService
                         'order_item_id' => $item->id,
                         'reserved_at' => now(),
                     ]);
+            }
+
+            if ($discount['code'] !== null) {
+                $this->discounts->redeem($discount['code'], $user, $order, $discount['amount']);
             }
 
             return $order->load('items', 'payment');

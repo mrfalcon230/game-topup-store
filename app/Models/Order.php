@@ -24,6 +24,8 @@ class Order extends Model
         'status',
         'currency',
         'exchange_rate',
+        'discount_code_id',
+        'discount_minor',
         'subtotal_minor',
         'total_minor',
         'paid_at',
@@ -38,6 +40,7 @@ class Order extends Model
             'currency' => Currency::class,
             'exchange_rate' => 'decimal:8',
             'subtotal_minor' => 'integer',
+            'discount_minor' => 'integer',
             'total_minor' => 'integer',
             'paid_at' => 'datetime',
             'fulfilled_at' => 'datetime',
@@ -65,6 +68,11 @@ class Order extends Model
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class);
+    }
+
+    public function discountCode(): BelongsTo
+    {
+        return $this->belongsTo(DiscountCode::class);
     }
 
     public function total(): Money

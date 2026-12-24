@@ -2,6 +2,7 @@
 
 use App\Exceptions\DomainException;
 use App\Http\Middleware\CacheStorefrontPage;
+use App\Http\Middleware\EnsureApiScope;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\SecurityHeaders;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'catalog.cache' => CacheStorefrontPage::class,
             'track.visit' => TrackVisit::class,
+            'scope' => EnsureApiScope::class,
         ]);
 
         $middleware->api(prepend: [

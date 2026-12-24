@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Resources\Catalog;
+
+use App\Enums\Currency;
+use App\Models\Product;
+use App\Services\CurrencyService;
+use App\Support\Money;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin Product */
+class CatalogProductResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $currencies = app(CurrencyService::class);
+        $base = $this->currency ?? $currencies->base();
+
+        // Every enabled currency is priced here, so a reseller never has to do
+        // the conversion (or get the decimal count wrong).
+        $prices = [];
+
+        foreach ($currencies->enabledRates() as $row) {
+            $target = $row->code;
+            $amount = $currencies->convert(Money::of($this->price_minor, $base), $target);
+            $places = $target->exponent();
+
+            $prices[] = [
+                'currency' => $target->value,
+                'amount_minor' => $amount->minor,
+                'decimals' => $places,
+                'formatted' => number_format($amount->minor / (10 ** $places), $places, '.', '').' '.$target->symbol(),
+            ];
+        }
+
+        return [
+            'id' => $this->id,
+            'sku' => $this->sku,
+            'name' => $this->name,
+            'platform' => $this->platform,
+            'region' => $this->region,
+            'description' => $this->description,
+            'currency' => $base->value,
+            'price_minor' => $this->price_minor,
+            'prices' => $prices,
+            'image_url' => $this->image_url,
+            'stock' => $this->whenCounted('codes'),
+            'category' => $this->whenLoaded('category', fn () => [
+                'id' => $this->category?->id,
+                'slug' => $this->category?->slug,
+                'name' => $this->category?->name,
+            ]),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}

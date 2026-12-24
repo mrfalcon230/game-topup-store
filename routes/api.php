@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\Admin\AlertController;
+use App\Http\Controllers\Api\V1\Admin\ApiKeyController;
 use App\Http\Controllers\Api\V1\Admin\ReportController;
 use App\Http\Controllers\Api\V1\Admin\SupportAdminController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Catalog\CatalogController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\ProductController;
@@ -51,10 +53,23 @@ Route::prefix('v1')->group(function (): void {
         Route::post('tickets/{ticket}/messages', [SupportTicketController::class, 'reply']);
     });
 
+    // Reseller API: authenticated by an API key, limited per key, scoped.
+    Route::prefix('catalog')->middleware(['auth:api-key', 'throttle:api.key', 'scope:catalog:read'])->group(function (): void {
+        Route::get('categories', [CatalogController::class, 'categories']);
+        Route::get('products', [CatalogController::class, 'products']);
+        Route::get('products/{product}', [CatalogController::class, 'product']);
+        Route::get('stock', [CatalogController::class, 'stock'])->middleware('scope:stock:read');
+        Route::get('prices', [CatalogController::class, 'prices'])->middleware('scope:prices:read');
+    });
+
     // Admin-only reporting.
     Route::middleware(['auth:sanctum', 'throttle:api', 'admin'])->group(function (): void {
         Route::get('admin/activity', [ActivityLogController::class, 'index']);
         Route::post('admin/uploads', [UploadController::class, 'store']);
+
+        Route::get('admin/api-keys', [ApiKeyController::class, 'index']);
+        Route::post('admin/api-keys', [ApiKeyController::class, 'store']);
+        Route::delete('admin/api-keys/{apiKey}', [ApiKeyController::class, 'destroy']);
 
         Route::get('admin/alerts', [AlertController::class, 'index']);
         Route::post('admin/alerts/{alert}/read', [AlertController::class, 'markRead']);

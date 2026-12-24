@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\Reseller\KeyController;
 use App\Http\Controllers\Api\V1\Reseller\OrderController as ResellerOrderController;
 use App\Http\Controllers\Api\V1\Reseller\WebhookController;
+use App\Http\Controllers\Api\V1\StatsController;
 use App\Http\Controllers\Api\V1\SupportTicketController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Middleware\EnsureIdempotencyKey;
@@ -31,6 +32,10 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('throttle:api')->group(function (): void {
         Route::get('products', [ProductController::class, 'index']);
         Route::get('products/{product}', [ProductController::class, 'show']);
+
+        // Public delivery stats: how much is in stock and what was delivered
+        // recently, with nothing that identifies a buyer.
+        Route::get('stats/deliveries', [StatsController::class, 'deliveries']);
     });
 
     // Called by the payment gateway, never by a user.

@@ -19,7 +19,10 @@ Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('curre
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [Web\AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [Web\AuthController::class, 'login'])->middleware('throttle:auth')->name('login.store');
+    // Login throttles itself in the controller (five tries per address+email,
+    // cleared on success), so a second route-level limit here would keep
+    // counting after a correct password and lock out a shopper who typed it.
+    Route::post('/login', [Web\AuthController::class, 'login'])->name('login.store');
     Route::get('/register', [Web\AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [Web\AuthController::class, 'register'])->middleware('throttle:auth')->name('register.store');
 });

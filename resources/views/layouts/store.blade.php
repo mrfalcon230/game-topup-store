@@ -5,9 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'توب أب') — متجر الشحن الرقمي</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script>window.TOPUP = @json(['currency' => app(\App\Services\CurrencyService::class)->jsConfig()]);</script>
 </head>
-<body class="min-h-screen" x-data>
+{{-- The currency the visitor picked travels as data, not as an inline script:
+     the CSP forbids inline scripts, and a blocked script here would leave the
+     cart converting in the wrong currency. --}}
+<body
+    class="min-h-screen"
+    x-data
+    data-topup="{{ json_encode(['currency' => app(\App\Services\CurrencyService::class)->jsConfig()]) }}"
+>
     <header class="sticky top-0 z-30 border-b border-ink-100 bg-white/90 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
             <a href="{{ route('store.index') }}" class="flex items-center gap-2.5">
@@ -32,7 +38,6 @@
                         <select
                             id="currency-switch"
                             name="code"
-                            onchange="this.form.submit()"
                             class="rounded-xl border border-ink-100 bg-white px-2.5 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-500"
                         >
                             @foreach ($currencyRows as $currencyRow)

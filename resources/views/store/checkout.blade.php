@@ -64,9 +64,4 @@
         </aside>
     </div>
 
-    <script>
-        function checkout() {
-            return {};
-        }
-    </script>
 @endsection

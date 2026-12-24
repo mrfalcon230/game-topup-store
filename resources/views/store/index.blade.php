@@ -32,7 +32,7 @@
 
             <form method="GET" class="flex flex-wrap items-center gap-2" id="platforms">
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="ابحث بالاسم أو المنصة" class="input w-56">
-                <select name="platform" class="input w-40" onchange="this.form.submit()">
+                <select name="platform" class="input w-40">
                     <option value="">كل المنصات</option>
                     @foreach ($platforms as $platform)
                         <option value="{{ $platform }}" @selected(request('platform') === $platform)>{{ $platform }}</option>

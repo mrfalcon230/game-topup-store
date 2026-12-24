@@ -76,11 +76,12 @@
                         <div>
                             <p class="label">Redirect URL — انسخه في لوحة {{ $row['label'] }}</p>
                             <div class="flex items-center gap-2">
-                                <input class="input font-mono text-[11px] text-ink-600" readonly value="{{ $row['redirect_uri'] }}" onclick="this.select()">
+                                <input class="input font-mono text-[11px] text-ink-600" readonly value="{{ $row['redirect_uri'] }}" data-select-on-click>
                                 <button
                                     type="button"
                                     class="btn-ghost shrink-0 px-3 text-xs"
-                                    onclick="navigator.clipboard.writeText('{{ $row['redirect_uri'] }}'); this.textContent='اتنسخ ✓'"
+                                    data-copy="{{ $row['redirect_uri'] }}"
+                                    data-copied="اتنسخ ✓"
                                 >نسخ</button>
                             </div>
                         </div>

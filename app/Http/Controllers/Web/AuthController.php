@@ -31,10 +31,22 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
+        $user = Auth::user();
+
+        if ($user->hasTwoFactorEnabled()) {
+            // Password alone is not enough: park the session and ask for the code.
+            $userId = $user->id;
+            Auth::logout();
+            $request->session()->put('two_factor_user_id', $userId);
+            $request->session()->regenerate();
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(
-            Auth::user()->isAdmin() ? route('admin.dashboard') : route('store.index')
+            $user->isAdmin() ? route('admin.dashboard') : route('store.index')
         );
     }
 

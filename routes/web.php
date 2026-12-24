@@ -26,6 +26,17 @@ Route::middleware('guest')->group(function (): void {
 
 Route::post('/logout', [Web\AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Second factor: the challenge step runs before the visitor is signed in.
+Route::get('/two-factor/challenge', [Web\TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+Route::post('/two-factor/challenge', [Web\TwoFactorController::class, 'verify'])->name('two-factor.verify');
+
+Route::middleware('auth')->prefix('account/security')->name('two-factor.')->group(function (): void {
+    Route::post('enable', [Web\TwoFactorController::class, 'enable'])->name('enable');
+    Route::post('confirm', [Web\TwoFactorController::class, 'confirm'])->name('confirm');
+    Route::post('disable', [Web\TwoFactorController::class, 'disable'])->name('disable');
+    Route::post('recovery-codes', [Web\TwoFactorController::class, 'regenerateRecoveryCodes'])->name('recovery-codes');
+});
+
 // Social sign-in. The controller answers 404 unless that provider's panel card
 // is enabled and its connection test has passed.
 Route::get('/auth/{provider}/redirect', [Web\SocialAuthController::class, 'redirect'])->name('social.redirect');

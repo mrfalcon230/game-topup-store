@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Support\Totp;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The second factor for the admin account.
+ *
+ * Enrolment hands back a secret and an otpauth:// URI (the design layer turns
+ * that into a QR code); confirming proves the phone has it before the factor is
+ * switched on. Sign-in then asks for the code on a separate step, and recovery
+ * codes are single-use.
+ */
+class TwoFactorController extends Controller
+{
+    public function challenge(Request $request): JsonResponse
+    {
+        abort_unless($request->session()->has('two_factor_user_id'), 404);
+
+        return response()->json([
+            'message' => 'الحساب ده عليه تحقق بخطوتين. ابعت الكود على POST '.route('two-factor.verify'),
+        ]);
+    }
+
+    public function verify(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:20'],
+        ]);
+
+        $userId = $request->session()->get('two_factor_user_id');
+
+        if ($userId === null) {
+            return redirect()->route('login')->withErrors(['code' => 'ابدأ تسجيل الدخول من الأول.']);
+        }
+
+        $user = User::query()->findOrFail($userId);
+
+        if (! $this->codeIsValid($user, $validated['code'])) {
+            throw ValidationException::withMessages(['code' => 'الكود غلط أو انتهت صلاحيته.']);
+        }
+
+        $request->session()->forget('two_factor_user_id');
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('store.index'));
+    }
+
+    public function enable(Request $request): JsonResponse
+    {
+        $this->confirmPassword($request);
+
+        $user = $request->user();
+        $secret = Totp::generateSecret();
+
+        $user->forceFill([
+            'two_factor_secret' => $secret,
+            'two_factor_confirmed_at' => null,
+            'two_factor_recovery_codes' => null,
+        ])->save();
+
+        return response()->json([
+            'secret' => $secret,
+            'otpauth_uri' => Totp::provisioningUri($secret, $user->email, (string) config('app.name')),
+            'message' => 'امسح الكود بتطبيق المصادقة، وبعدين أكّد بكود من التطبيق.',
+        ]);
+    }
+
+    public function confirm(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['code' => ['required', 'string', 'max:20']]);
+
+        $user = $request->user();
+
+        if (blank($user->two_factor_secret)) {
+            throw ValidationException::withMessages(['code' => 'ابدأ التفعيل الأول.']);
+        }
+
+        if (! Totp::verify($user->two_factor_secret, $validated['code'])) {
+            throw ValidationException::withMessages(['code' => 'الكود غلط. تأكد إن ساعة الموبايل مضبوطة.']);
+        }
+
+        $codes = Totp::recoveryCodes();
+
+        $user->forceFill([
+            'two_factor_confirmed_at' => now(),
+            'two_factor_recovery_codes' => $codes,
+        ])->save();
+
+        return response()->json([
+            'recovery_codes' => $codes,
+            'message' => 'التحقق بخطوتين اتفعّل. احفظ أكواد الاسترجاع دي — مش هتظهر تاني.',
+        ]);
+    }
+
+    public function disable(Request $request): JsonResponse
+    {
+        $this->confirmPassword($request);
+
+        $request->user()->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_confirmed_at' => null,
+            'two_factor_recovery_codes' => null,
+        ])->save();
+
+        return response()->json(['message' => 'التحقق بخطوتين اتقفل.']);
+    }
+
+    public function regenerateRecoveryCodes(Request $request): JsonResponse
+    {
+        $this->confirmPassword($request);
+
+        $user = $request->user();
+
+        if (! $user->hasTwoFactorEnabled()) {
+            throw ValidationException::withMessages(['code' => 'التحقق بخطوتين مش مفعّل.']);
+        }
+
+        $codes = Totp::recoveryCodes();
+        $user->forceFill(['two_factor_recovery_codes' => $codes])->save();
+
+        return response()->json(['recovery_codes' => $codes]);
+    }
+
+    private function codeIsValid(User $user, string $code): bool
+    {
+        $code = strtoupper(trim($code));
+
+        if ($user->two_factor_secret !== null && Totp::verify($user->two_factor_secret, $code)) {
+            return true;
+        }
+
+        $codes = $user->two_factor_recovery_codes ?? [];
+        $index = array_search($code, $codes, true);
+
+        if ($index === false) {
+            return false;
+        }
+
+        unset($codes[$index]);
+        $user->forceFill(['two_factor_recovery_codes' => array_values($codes)])->save();
+
+        return true;
+    }
+
+    private function confirmPassword(Request $request): void
+    {
+        $request->validate(['password' => ['required', 'string']]);
+
+        if (! Hash::check((string) $request->input('password'), (string) $request->user()->password)) {
+            throw ValidationException::withMessages(['password' => 'كلمة المرور غلط.']);
+        }
+    }
+}

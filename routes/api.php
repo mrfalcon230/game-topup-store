@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Middleware\EnsureIdempotencyKey;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +44,7 @@ Route::prefix('v1')->group(function (): void {
     // Admin-only reporting.
     Route::middleware(['auth:sanctum', 'throttle:api', 'admin'])->group(function (): void {
         Route::get('admin/activity', [ActivityLogController::class, 'index']);
+        Route::post('admin/uploads', [UploadController::class, 'store']);
     });
 
     // Catalog administration.

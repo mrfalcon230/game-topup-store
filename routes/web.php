@@ -88,6 +88,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('currencies/{code}', [Admin\CurrencyController::class, 'update'])->name('currencies.update');
     Route::post('currencies/refresh', [Admin\CurrencyController::class, 'refresh'])->name('currencies.refresh');
 
+    Route::get('coupons', [Admin\DiscountCodeController::class, 'index'])->name('coupons.index');
+    Route::post('coupons', [Admin\DiscountCodeController::class, 'store'])->name('coupons.store');
+    Route::put('coupons/{coupon}', [Admin\DiscountCodeController::class, 'update'])->name('coupons.update');
+    Route::post('coupons/{coupon}/toggle', [Admin\DiscountCodeController::class, 'toggle'])->name('coupons.toggle');
+
     Route::get('wallets', [Admin\WalletController::class, 'index'])->name('wallets.index');
     Route::post('wallets/{user}/adjust', [Admin\WalletController::class, 'adjust'])->name('wallets.adjust');
 

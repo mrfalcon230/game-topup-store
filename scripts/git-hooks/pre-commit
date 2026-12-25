@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Runs on every commit: no secret, and no asset we have no right to publish.
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+./scripts/secret-scan.sh --staged || exit 1
+exec bash scripts/git-hooks/asset-guard.sh pre-commit

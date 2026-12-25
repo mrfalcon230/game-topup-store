@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Runs on every push: the commits going out must not carry a game asset.
+exec bash scripts/git-hooks/asset-guard.sh pre-push

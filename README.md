@@ -2,9 +2,11 @@
 
 An **open source**, **self-hosted game top-up store** built with **Laravel 12**: sell **PUBG UC**, **Free Fire** diamonds and other game top-ups, gift cards and digital codes. Runs with `docker compose up` — no accounts, no API keys, no paid services.
 
-The storefront is **bilingual — Arabic (RTL) and English (LTR)** — with a language switch in the header, and every product is either a **top-up** (delivered to a player ID) or a **code** (a gift card). Order status follows fulfilment, not payment: **paid → processing → fulfilled** for manual top-ups, and the admin records who shipped it and when.
+The storefront ships in **twenty-two languages — Arabic (RTL) and English (LTR) among them** — with a language switch in the header, and every product is either a **top-up** (delivered to a player ID) or a **code** (a gift card). Order status follows fulfilment, not payment: **paid → processing → fulfilled** for manual top-ups, and the admin records who shipped it and when.
 
 <p align="center"><img src="docs/brand/logo.svg" width="96" alt="Topup Store logo"></p>
+
+**Version 1.0.0** — see [`CHANGELOG.md`](CHANGELOG.md).
 
 **Writing:** [mrfalcon230.github.io](https://mrfalcon230.github.io) — notes from building this store: the bugs that showed up in production, the numbers measured, and the decisions I took back.
 
@@ -216,6 +218,21 @@ Keys can be entered from the admin panel (encrypted with `APP_KEY`, masked in
 the UI, gated behind a connection test) or through `.env`.
 Step-by-step for each gateway: `docs/install-payments.md`.
 
+## Languages
+
+Twenty-two locale folders under `lang/`: `ar`, `de`, `en`, `es`, `fa`, `fr`, `hi`,
+`id`, `it`, `ja`, `ko`, `ms`, `nl`, `pl`, `pt_BR`, `ru`, `th`, `tr`, `uk`, `ur`,
+`vi`, `zh_CN`. Arabic and English are the two the shop was written in; the rest
+are translations of the same keys.
+
+The visitor picks a language in the header, and the choice is stored on the
+account and in the session. `scripts/i18n-parity.php` compares every locale
+against `en` and lists the missing or extra keys, and `scripts/scan-hardcoded-ar.php`
+fails when a Blade file holds a literal instead of a key.
+
+Adding a language: copy `lang/en`, translate the values, add the locale to
+`config/locales.php`. No Blade file changes.
+
 ## Configuration
 
 | Variable | Purpose |
@@ -262,6 +279,30 @@ sessions and rotates the remember token — a password change is what someone do
 when they think a stranger has their login. With `MAIL_MAILER=log` the mail lands
 in `storage/logs/laravel.log`, so the flow is testable with no mail account.
 
+## Project structure
+
+```
+app/
+  Addons/              addon loader, manifest, hooks
+  Http/Controllers/    Web (storefront), Admin, Api/V1, Install
+  Installer/           the browser installer: requirements, database, environment
+  Models/  Services/   orders, payments, fulfillment, currency, wallet, reviews
+  Support/             helpers: money, player ID, store art, locales, audit
+config/                app, themes, locales, addons, payment gateways
+database/              migrations and seeders (demo catalogue: 262 products)
+docker/                nginx config, PHP ini, entrypoint
+docs/                  deployment, security, design, gateways, providers
+lang/                  twenty-two locales
+packages/player-verify standalone player-ID verification package
+public/                built assets, brand artwork and thumbnails
+resources/
+  css/  js/            Tailwind input, hand-written cart and checkout
+  views/               Blade: storefront, admin, install, errors
+routes/                web, api, install
+scripts/               backup, restore drill, secret scan, header and port checks
+storage/               logs, cache, uploaded files
+```
+
 ## Documentation
 
 - `docs/SCALING.md` — load test, the orders/sec equation, users → architecture → cost
@@ -273,6 +314,17 @@ in `storage/logs/laravel.log`, so the flow is testable with no mail account.
 - `docs/DEPLOY-VPS.md` — a VPS from an empty server to HTTPS
 - `docs/DEPLOY-SHARED.md` — cPanel, no SSH
 - `docs/INSTALL-VERIFICATION.md` — what the installer was tested against
+
+## Contributing
+
+Bugs, translation fixes and new gateway drivers are all welcome. Read
+[`CONTRIBUTING.md`](CONTRIBUTING.md) first: it says how to run the shop locally,
+what a pull request should contain, and the house style for comments and commit
+messages. Everyone taking part is expected to follow
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+
+Security problems do not go in a public issue; [`SECURITY.md`](SECURITY.md) has
+the address and what to include.
 
 ## License
 

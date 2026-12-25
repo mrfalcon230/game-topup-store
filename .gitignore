@@ -44,3 +44,10 @@ public/game/
 lang/*.json
 !lang/ar.json
 !lang/en.json
+
+# Artwork and screenshots that are not ours to publish
+public/img/brands/
+public/images/brand-cards/
+public/images/hero-*
+public/img/art/
+docs/design/shots/

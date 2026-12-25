@@ -7,13 +7,10 @@ cd "$(dirname "$0")/.."
 [ -d .git ] || { echo "not a git checkout"; exit 1; }
 mkdir -p .git/hooks
 
-cat > .git/hooks/pre-commit <<'HOOK'
-#!/usr/bin/env bash
-# Refuse a commit that carries a secret. Bypass only with --no-verify, and only
-# when you are certain the hit is a fixture.
-exec ./scripts/secret-scan.sh --staged
-HOOK
-chmod +x .git/hooks/pre-commit
+# The commit and push guards live in scripts/git-hooks/ so they are reviewed like
+# any other code. Copying them into .git/hooks is what makes git run them.
+install -m 755 scripts/git-hooks/pre-commit .git/hooks/pre-commit
+install -m 755 scripts/git-hooks/pre-push .git/hooks/pre-push
 
 # Same check on the commit message: a key pasted into a message is still a leak.
 cat > .git/hooks/commit-msg <<'HOOK'
@@ -26,4 +23,4 @@ fi
 HOOK
 chmod +x .git/hooks/commit-msg
 
-echo "installed .git/hooks/pre-commit and .git/hooks/commit-msg"
+echo "installed .git/hooks/pre-commit, .git/hooks/pre-push and .git/hooks/commit-msg"

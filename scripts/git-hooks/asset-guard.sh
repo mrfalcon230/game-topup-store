@@ -7,7 +7,17 @@
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-PATTERNS=('safari-assets/*' 'public/game/*' '*.atlas' 'lang/*.json')
+PATTERNS=(
+    'safari-assets/*'          # game assets we have no right to publish
+    'public/game/*'
+    '*.atlas'
+    'public/img/brands/*'      # brand artwork and thumbnails
+    'public/images/brand-cards/*'
+    'public/images/hero-*'     # hero art built on game artwork
+    'public/img/art/*'
+    'docs/design/shots/*'      # screenshots of other shops
+    'lang/*.json'              # Laravel JSON translations, except ar and en
+)
 ALLOW='^lang/(ar|en)\.json$'
 hook_name="${1:-pre-push}"
 zero='0000000000000000000000000000000000000000'

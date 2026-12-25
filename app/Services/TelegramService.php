@@ -33,7 +33,7 @@ class TelegramService
         return $this->deliver($settings, $text, $type, $title);
     }
 
-    /** «اختبر» in the panel: a message that says it is a test. */
+    /** The "Test" button in the panel: a message that says it is a test. */
     public function test(TelegramSetting $settings): bool
     {
         return $this->deliver($settings, 'اختبار من لوحة التحكم — البوت شغال ✓', 'test', 'اختبار الاتصال');

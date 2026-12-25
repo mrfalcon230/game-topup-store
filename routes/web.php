@@ -45,7 +45,7 @@ Route::get('/track', [Web\TrackController::class, 'show'])->name('track.show');
 Route::post('/track', [Web\TrackController::class, 'lookup'])->middleware('throttle:auth')->name('track.lookup');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
-// عربي / English. A GET so it can also be a plain link when the script has not
+// Arabic / English. A GET so it can also be a plain link when the script has not
 // run, and a POST from the header switch.
 Route::get('/language/{locale}', [Web\LocaleController::class, 'update'])->name('locale.update');
 
@@ -62,7 +62,7 @@ Route::middleware('guest')->group(function (): void {
         ->middleware('throttle:register')
         ->name('register.store');
 
-    // «نسيت الباسورد». Six an hour per address: the form sends mail, and mail
+    // "Forgot password". Six an hour per address: the form sends mail, and mail
     // to a stranger is the cheapest way to get a domain blacklisted.
     Route::get('/forgot-password', [Web\PasswordResetController::class, 'showRequest'])->name('password.request');
     Route::post('/forgot-password', [Web\PasswordResetController::class, 'sendLink'])
@@ -107,7 +107,7 @@ Route::middleware('auth')->group(function (): void {
         ->name('orders.cancel');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
 
-    // «طلباتي» in the mobile bottom bar needs its own address: the order list
+    // "My orders" in the mobile bottom bar needs its own address: the order list
     // lives inside the account page, and a link to a page with an anchor is
     // not the same thing as a page.
     Route::get('/account/orders', fn () => redirect()->to(route('account.show').'#orders'))

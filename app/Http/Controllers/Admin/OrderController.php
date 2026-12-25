@@ -50,10 +50,10 @@ class OrderController extends Controller
     }
 
     /**
-     * «تم الشحن»: the balance really is on the account now.
+     * "Shipped": the balance really is on the account now.
      *
      * This is the only way a manual top-up reaches fulfilled, and it records
-     * who did it and when — the customer's question «فين الرصيد؟» has a name
+     * who did it and when — the customer's question "where is my balance?" has a name
      * and a timestamp behind it.
      */
     public function markShipped(Order $order): RedirectResponse
@@ -72,7 +72,7 @@ class OrderController extends Controller
     }
 
     /**
-     * «فشل»: the supplier refused. The order goes back to processing with the
+     * "Failed": the supplier refused. The order goes back to processing with the
      * reason the customer can read, and the attempt stays on the record.
      */
     public function markFailed(Request $request, Order $order): RedirectResponse
@@ -90,7 +90,7 @@ class OrderController extends Controller
 
     /**
      * A human looked at the player ID and is satisfied it is the right
-     * account. Until this is pressed the order carries the red «مش متأكد»
+     * account. Until this is pressed the order carries the red "unconfirmed"
      * badge, because an automatic check could not confirm it.
      */
     public function verifyPlayerId(Order $order, \App\Models\OrderItem $item): RedirectResponse

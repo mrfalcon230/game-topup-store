@@ -166,7 +166,7 @@ class ActivityLabels
             return self::currency($value);
         }
 
-        // A change of owner is a person: "عميل #2" tells the owner more than a
+        // A change of owner is a person: "customer #2" tells the owner more than a
         // bare id, and the name is not in the log row to look up.
         if (str_ends_with($field, '_id') && is_numeric($value)) {
             return 'عميل #'.(int) $value;

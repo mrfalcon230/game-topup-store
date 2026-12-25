@@ -29,7 +29,7 @@ class DashboardController extends Controller
             ->get()
             // One rule for the badge and the list: five codes or fewer. The
             // badge used to count "< 3" while the list showed "< 5", so it said
-            // "2 منتج" above three rows.
+            // "2 products" above three rows.
             ->filter(fn (Product $product): bool => $product->available_codes_count <= 5)
             ->sortBy('available_codes_count')
             ->values();

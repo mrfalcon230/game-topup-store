@@ -96,11 +96,11 @@ class Product extends Model
     /**
      * Two kinds of product, and they do not share words.
      *
-     * A `code` product hands over a gift card: «بطاقة», a digital code, and the
+     * A `code` product hands over a gift card: a card, a digital code, and the
      * code appears on the order page. A `topup` product charges the balance of
      * the account whose player ID the buyer typed: no code, no card, delivered
      * straight to the account. Using the card's words for both was a real
-     * complaint — «بطاقة 60 UC إزاي؟».
+     * complaint — "how is this a 60 UC card?".
      */
     public function isTopup(): bool
     {
@@ -115,7 +115,7 @@ class Product extends Model
             : __('shop.code.title', ['name' => $this->name]);
     }
 
-    /** «شحن مباشر» / «كود رقمي» */
+    /** "Direct top-up" / "digital code" */
     public function formatLabel(): string
     {
         return $this->isTopup()
@@ -123,7 +123,7 @@ class Product extends Model
             : __('shop.code.format');
     }
 
-    /** «على حسابك فورًا» / «فوري» */
+    /** "Straight to your account" / "instant" */
     public function deliveryLabel(): string
     {
         return $this->isTopup()

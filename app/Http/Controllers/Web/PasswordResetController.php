@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
 /**
- * «نسيت الباسورد»: request a link, then set a new password from it.
+ * "Forgot password": request a link, then set a new password from it.
  *
  * Two rules shape this page. The request form never says whether an address has
  * an account — the same sentence comes back either way, so it cannot be used to

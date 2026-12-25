@@ -120,7 +120,7 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            // No `unique` rule: it answers «الإيميل ده مسجل» to anyone who
+            // No `unique` rule: it answers "this email is taken" to anyone who
             // asks, which turns the signup form into a membership oracle.
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'confirmed', Password::min(8)],

@@ -28,7 +28,7 @@ class FulfillmentService
     {
         // A top-up has no code to hand over: the balance has to be applied to
         // the player's account. With no automatic driver configured that is a
-        // person's job, so the order stops at «قيد المعالجة» — paid, not
+        // person's job, so the order stops at "processing" — paid, not
         // delivered. Marking it fulfilled here would tell the customer their
         // credit arrived when nothing has moved.
         $items = $order->items()->with('product')->get();

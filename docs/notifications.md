@@ -1,16 +1,16 @@
 # Notifications
 
 The shop can send its own alerts to a Telegram chat. Nothing is required: with
-no token the panel shows «لم يُختبر» and no message is sent.
+no token the panel shows "not tested" and no message is sent.
 
 ## Set it up
 
 1. Talk to **@BotFather** on Telegram, create a bot, copy the token.
 2. Send the bot one message, then open
    `https://api.telegram.org/bot<TOKEN>/getUpdates` and read `chat.id`.
-3. In the panel: **إعدادات ← الإشعارات**. Paste the token and the chat id,
+3. In the panel: **Settings → Notifications**. Paste the token and the chat id,
    choose the message types, and switch notifications on.
-4. Press **إرسال رسالة تجريبية**. If it does not arrive, the panel shows why
+4. Press **Send a test message**. If it does not arrive, the panel shows why
    in the attempt log.
 
 ## What is stored
@@ -21,9 +21,9 @@ they are ciphertext in the database. The panel only ever renders a mask
 
 ## The switches
 
-- **تشغيل الإشعارات** is the master switch. While it is off nothing is sent,
+- **Enable notifications** is the master switch. While it is off nothing is sent,
   whatever the type.
-- Each type has its own checkbox. «الكل» selects or clears them all; when only
+- Each type has its own checkbox. "All" selects or clears them all; when only
   some are on it shows the mixed state.
 
 Types: `order_new`, `payment_confirmed`, `topup_processing`, `topup_shipped`,

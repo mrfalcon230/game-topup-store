@@ -1,6 +1,6 @@
 ---
 name: topup-store-design
-description: Design system and build rules for متجر «توب اب» (Top Up) — an Egyptian digital gift-card and game top-up storefront (PlayStation, Xbox, Steam, Google Play, Apple, Nintendo) with per-currency pricing (EGP + GCC + USD), mobile-first, Arabic RTL with English numerals. Use whenever building, restyling or reviewing any screen of the Top Up store (home, category, product, cart, checkout, account).
+description: Design system and build rules for the Top Up store — an Egyptian digital gift-card and game top-up storefront (PlayStation, Xbox, Steam, Google Play, Apple, Nintendo) with per-currency pricing (EGP + GCC + USD), mobile-first, Arabic RTL with English numerals. Use whenever building, restyling or reviewing any screen of the Top Up store (home, category, product, cart, checkout, account).
 ---
 
 # Top Up store design system
@@ -110,7 +110,7 @@ Hard rules: never more than **3 type sizes inside one card** (measured offenders
 
 - **Arabic UI**: `IBM Plex Sans Arabic` (400/500/600/700), fallback `Cairo`, then `Tahoma`. Noon ships `NoontreeCurrency, Cairo, Tahoma` — Cairo is the proven Arabic web font in this market, so it must be the fallback, not an afterthought.
 - **Latin / numerals**: `Inter` (400/500/600/700). Polaris and Loaded both build on Inter; it pairs cleanly with Plex Arabic because the x-heights are close.
-- **Price numerals**: Latin digits, tabular, always with the currency code (`EGP 1,250` / `1,250 ج.م`), never a bare number.
+- **Price numerals**: Latin digits, tabular, always with the currency code (`EGP 1,250` / `1,250 EGP`), never a bare number.
 - Weights: Arabic needs **600 minimum** for headings (Arabic strokes are thinner than Latin at the same weight); body Arabic 400 at 16px minimum, never 14px for paragraphs.
 
 ---
@@ -155,7 +155,7 @@ On the dark theme use `shadow-400` only for sticky bars and sheets; cards get a 
 - Hover/press: 120–150ms `ease-out`.
 - Sheet/accordion: 200ms `cubic-bezier(.2,0,0,1)`.
 - Never animate price, never animate layout on scroll, respect `prefers-reduced-motion`.
-- Micro-interactions worth having (all seen on the good stores): add-to-cart → button becomes a 2s "تمت الإضافة ✓" state; discount badge pulses once on load, not looping; sticky bar slides up only after the buy box scrolls out.
+- Micro-interactions worth having (all seen on the good stores): add-to-cart → button becomes a 2s "added ✓" state; discount badge pulses once on load, not looping; sticky bar slides up only after the buy box scrolls out.
 
 ---
 
@@ -164,7 +164,7 @@ On the dark theme use `shadow-400` only for sticky bars and sheets; cards get a 
 ### 4.1 Header
 - **Mobile**: one 56px row — menu, logo, search icon, cart (with count badge). Search opens a full-screen sheet, it does not sit inline. (G2A, Kinguin and Noon all do this; Eneba keeps an inline search and loses 20% of the first viewport.)
 - **Desktop**: two rows max — row 1 = logo, search (flex-1, 40px tall), currency/language, wishlist, cart, account; row 2 = category strip. (Eneba is exactly this; G2A adds a promo bar above, which is fine only if dismissible.)
-- Currency + language selector lives in the header, always visible, showing both (`العربية · EGP`). Eneba shows `English EU | EGP` top-right — this is the single cheapest trust win for a multi-currency store.
+- Currency + language selector lives in the header, always visible, showing both (`Arabic · EGP`). Eneba shows `English EU | EGP` top-right — this is the single cheapest trust win for a multi-currency store.
 - Sticky on scroll; shrink to 48px and hide row 2 after 120px of scroll.
 
 ### 4.2 Product card (the most important component)
@@ -174,7 +174,7 @@ Required order inside the card, top to bottom:
 3. Title, 2 lines max, `body-sm` 14/20 weight 600, `line-clamp:2`.
 4. Platform/region line: platform icon 16px + region flag 14px + `US` / `EG` text, `label` 13px, `--text-mid`.
 5. Price row: current price `price` 18/700 tabular + compare-at `body-sm` `--text-low` line-through, on the same baseline.
-6. Stock/instant line: `تسليم فوري` with a `--ok-500` dot, or `غير متوفر` in `--text-low`.
+6. Stock/instant line: `Instant delivery` with a `--ok-500` dot, or `Out of stock` in `--text-low`.
 
 Measured proof this is what the good ones do: Kinguin card = badge `-14%`, price `$95.68`, compare `$111.05` with an info icon; Loaded = `13% Off` chip + `$69.99`; Instant Gaming = `-32%` + `$40.52`. Cards missing the compare-at price look like a catalog; cards with it look like a deal.
 
@@ -199,7 +199,7 @@ Do **not** put: star ratings inside the card (Kinguin's ratings on the card add 
 | Tertiary | text only, `--brand-500` | "how to activate" |
 | Danger | `--err-500` outline | cancel/remove |
 
-States, all four required: hover (darken 8%), active (scale .99, darken 12%), focus-visible (2px `--brand-050` ring + 2px offset), disabled (`--ink-500` fill, `--text-low`, `cursor:not-allowed`, no shadow). Loading = inline 16px spinner + label "جارٍ…", width locked so the button doesn't jump.
+States, all four required: hover (darken 8%), active (scale .99, darken 12%), focus-visible (2px `--brand-050` ring + 2px offset), disabled (`--ink-500` fill, `--text-low`, `cursor:not-allowed`, no shadow). Loading = inline 16px spinner + label "Working…", width locked so the button doesn't jump.
 Minimum target 44×44 (Apple HIG 44pt, Material 48dp).
 
 ### 4.5 Badges & chips
@@ -214,7 +214,7 @@ Minimum target 44×44 (Apple HIG 44pt, Material 48dp).
 - One column, full width, no multi-column address forms on mobile.
 
 ### 4.7 Footer
-4 groups max on mobile (accordion), 4 columns on desktop: المتجر / المساعدة / قانوني / تواصل. Payment logos row + one line of trust copy. Keep it dark (`--ink-800`), 13px text, 32px padding.
+4 groups max on mobile (accordion), 4 columns on desktop: Store / Help / Legal / Contact. Payment logos row + one line of trust copy. Keep it dark (`--ink-800`), 13px text, 32px padding.
 
 ---
 
@@ -222,7 +222,7 @@ Minimum target 44×44 (Apple HIG 44pt, Material 48dp).
 
 Measured, not assumed:
 - **Sticky buy bar** (Noon): price + primary CTA pinned to the bottom, appears after the buy box leaves the viewport, 64px tall + safe-area inset.
-- **Bottom tab bar** (Noon): 5 items max, 24px icons + 11px labels, RTL order mirrored (الرئيسية on the right).
+- **Bottom tab bar** (Noon): 5 items max, 24px icons + 11px labels, RTL order mirrored (Home on the right).
 - **Icon-only header** (G2A, Kinguin): logo + search + cart + account, no text nav.
 - **Stack order on product** (Kinguin, G2A): art → title → region → price → CTA → details. Never put the description before the CTA.
 - **2-column product grid** at 390px (both Noon and Eneba), gap 8px, card width ~171px.
@@ -235,7 +235,7 @@ Measured, not assumed:
 - `dir="rtl"` on `<html>`; use logical properties (`margin-inline`, `padding-inline`, `inset-inline-start`) — never `left/right` in components.
 - Mirror icons that carry direction (arrows, chevrons, "back"); do **not** mirror logos, platform icons, clocks, or the shopping cart.
 - Latin brand names inside Arabic sentences: keep LTR run with `unicode-bidi: isolate` (PlayStation, Steam, Xbox).
-- Numbers stay Latin (`1,250`) with Arabic currency label (`ج.م`) — Noon does exactly this and it is what Egyptians read fastest.
+- Numbers stay Latin (`1,250`) with Arabic currency label (`EGP`) — Noon does exactly this and it is what Egyptians read fastest.
 - Line-height for Arabic 1.7–1.8 (Latin 1.5). Arabic at 16px needs ~28px line-height to not look cramped.
 - No letter-spacing on Arabic text (kills the joins). Tracking tokens apply to Latin only.
 - Prices and discount badges: keep the numeral block visually isolated so a mixed line doesn't reorder.
@@ -246,16 +246,16 @@ Measured, not assumed:
 
 ### 7.1 Home (mobile order)
 1. Header (56) + search entry.
-2. Quick-pick platform row: horizontal scroll, 72px tiles (PlayStation / Xbox / Steam / Google Play / Apple / Nintendo / بطاقات هدايا).
-3. "عروض اليوم" — 2-up cards, discount badge, countdown chip.
-4. Category shelves: "بطاقات بلايستيشن" → 6 cards + "شوف الكل".
-5. Trust strip: 3 items — تسليم فوري / دفع آمن / دعم واتساب.
+2. Quick-pick platform row: horizontal scroll, 72px tiles (PlayStation / Xbox / Steam / Google Play / Apple / Nintendo / gift cards).
+3. "Today's deals" — 2-up cards, discount badge, countdown chip.
+4. Category shelves: "PlayStation cards" → 6 cards + "See all".
+5. Trust strip: 3 items — Instant delivery / Secure payment / WhatsApp support.
 6. Denominations row (500/1000/2000 EGP) as chips for the top 3 brands.
 7. Footer accordion.
 
 ### 7.2 Product
-Breadcrumbs (13px, `--text-mid`) → art (square, full-width mobile) → title H1 → region + platform chips → price block → primary CTA → "طريقة الاستخدام" 3 steps → accordion (تفاصيل / الاسترجاع / الأسئلة) → related cards.
-Above the CTA, one line of hard facts: `كود رقمي · تسليم فوري · صالح لمصر`.
+Breadcrumbs (13px, `--text-mid`) → art (square, full-width mobile) → title H1 → region + platform chips → price block → primary CTA → "How to use" 3 steps → accordion (Details / Refunds / Questions) → related cards.
+Above the CTA, one line of hard facts: `Digital code · Instant delivery · Valid in Egypt`.
 
 ### 7.3 Cart
 Row = 56px art + title (2 lines) + region + qty stepper (− / value / +) + line price; swipe or a clear × to remove; sticky summary (subtotal, fees, total) + primary CTA; empty state with 3 product suggestions.

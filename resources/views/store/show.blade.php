@@ -5,7 +5,9 @@
 @section('meta_description', $product->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 155))
 @section('og_image', $product->og_image_path
     ? asset('storage/'.$product->og_image_path)
-    : ($product->image_path ? asset('storage/'.$product->image_path) : asset(ltrim(\App\Support\StoreArt::brandUrl($product->platform), '/'))))
+    : ($product->image_path
+        ? asset('storage/'.$product->image_path)
+        : asset(ltrim(\App\Support\StoreArt::brandUrl($product->platform) ?? \App\Support\StoreArt::hero(), '/'))))
 @section('og_type', 'product')
 
 @section('content')
@@ -62,10 +64,24 @@
     <div class="mt-4 grid items-start gap-6 lg:grid-cols-2">
         {{-- عمود ١: الصورة لوحدها، والحاوية بعرض الصورة مش بعرض الشاشة --}}
         <div class="tu-pmedia max-lg:order-2">
-            <div class="tu-art__frame">
-                <img class="tu-art__img tu-art__img--cover"
-                     src="{{ \App\Support\StoreArt::brandUrl($product->platform) }}"
-                     alt="بطاقة {{ $product->name }} رقمية من {{ $product->platform }}" width="1200" height="1600" decoding="async">
+            @php $__brand = $product->image_path ? '/storage/'.$product->image_path : \App\Support\StoreArt::brandUrl($product->platform); @endphp
+            @if (! $__brand)
+                {{-- This game has no brand render. A 3:4 empty slab filled 40% of
+                     the page with nothing, so the identity is drawn small: mark,
+                     game, category. --}}
+                <div class="tu-pmedia__card">
+                    <span class="tu-pmedia__mark">@include('partials.platform-mark', ['platform' => $product->platform, 'fallback' => mb_substr($product->platform, 0, 1)])</span>
+                    <p class="tu-pmedia__name">{{ $product->platform }}</p>
+                    <p class="tu-pmedia__cat">{{ $product->category?->name }}</p>
+                    <span class="tu-pmedia__badge">شحن بالـID</span>
+                </div>
+            @endif
+            <div class="tu-art__frame" @if (! $__brand) hidden @endif>
+                @if ($__brand)
+                    <img class="tu-art__img tu-art__img--cover"
+                         src="{{ $__brand }}"
+                         alt="بطاقة {{ $product->name }} رقمية من {{ $product->platform }}" width="1200" height="1600" decoding="async">
+                @endif
             </div>
         </div>
 
@@ -99,6 +115,27 @@
                 @endif
             </p>
             <p class="mt-2 text-xs text-ink-500">شامل كل الرسوم.</p>
+
+            @if ($product->isPlayerId())
+                <div class="mt-6">
+                    <label class="label" for="player-id">{{ $product->player_id_label }}</label>
+                    <input
+                        class="input"
+                        id="player-id"
+                        name="player_id"
+                        dir="ltr"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        placeholder="{{ $product->player_id_min }}-{{ $product->player_id_max }} أرقام"
+                        aria-describedby="player-id-hint"
+                        data-product-player-id
+                        data-product-id="{{ $product->id }}"
+                    >
+                    <p id="player-id-hint" class="mt-1.5 text-xs text-ink-500">
+                        اكتب الـID اللي بتلعب بيه. <span data-player-id-state>هيتأكد الاسم بعد الدفع.</span>
+                    </p>
+                </div>
+            @endif
 
             <div class="mt-6 flex flex-col gap-2">
                 <button

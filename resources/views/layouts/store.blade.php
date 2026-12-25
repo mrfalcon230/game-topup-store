@@ -35,18 +35,18 @@
     @hasSection('meta_description')
         <meta property="og:description" content="@yield('meta_description')">
     @endif
-    <meta property="og:image" content="@yield('og_image', asset('img/hero.webp'))">
+    <meta property="og:image" content="@yield('og_image', asset('images/hero-games.webp'))">
     <meta property="og:locale" content="ar_EG">
     <meta name="twitter:title" content="@yield('og_title', trim($__env->yieldContent('title', 'بطاقات ألعاب واشتراكات')).' — توب أب')">
     <meta name="twitter:description" content="@yield('meta_description', 'بطاقات PlayStation وXbox وSteam وNetflix وSpotify بأكواد رسمية، بتسليم فوري ودفع محلي في مصر.')">
-    <meta name="twitter:image" content="@yield('og_image', asset('img/hero.webp'))">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/hero-games.webp'))">
     <meta name="twitter:card" content="summary_large_image">
     {{-- The hero is the LCP element on the home page. Preloading it means the
          browser starts the download while it is still reading the CSS, instead
          of after the stylesheet resolves. --}}
     @if (request()->routeIs('store.index'))
-        <link rel="preload" as="image" href="/images/hero-desktop.webp" type="image/webp" media="(min-width: 641px)">
-        <link rel="preload" as="image" href="/images/hero-mobile.webp" type="image/webp" media="(max-width: 640px)">
+        <link rel="preload" as="image" href="/images/hero-games.webp" type="image/webp" media="(min-width: 641px)">
+        <link rel="preload" as="image" href="/images/hero-games-mobile.webp" type="image/webp" media="(max-width: 640px)">
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

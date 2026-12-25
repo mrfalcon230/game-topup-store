@@ -9,7 +9,7 @@
       "نصوص ترويجية",
       "لوجوهات مولّدة"
     ],
-    "note": "نفس اللوحة لكل الماركات عشان الجريد يبان خط منتج واحد"
+    "note": "نفس اللوحة لكل الماركات عشان الجريد يبان خط منتج واحد؛ الكروت الداكنة (الألعاب الأربعة) بنفس اللوحة ببلاطة غامقة وحبر أبيض"
   },
   "images": [
     {
@@ -21,8 +21,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D9D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#141414"
       },
       "size": 800,
@@ -37,8 +37,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D8D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#107C10"
       },
       "size": 800,
@@ -53,8 +53,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D8D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#1B2229"
       },
       "size": 800,
@@ -69,8 +69,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#DFD8CF",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#3C4043"
       },
       "size": 800,
@@ -85,8 +85,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D9D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#1D1D1F"
       },
       "size": 800,
@@ -101,8 +101,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D9D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D2C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#C8102E"
       },
       "size": 800,
@@ -117,8 +117,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D8D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#12703A"
       },
       "size": 800,
@@ -133,8 +133,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D9D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#22262B"
       },
       "size": 800,
@@ -149,8 +149,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#DFD8CF",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#D40000"
       },
       "size": 800,
@@ -165,8 +165,8 @@
       "badge": false,
       "colors": {
         "background": "#97897A",
-        "card": "#D8CFC6",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#C0313F"
       },
       "size": 800,
@@ -181,12 +181,84 @@
       "badge": true,
       "colors": {
         "background": "#97897A",
-        "card": "#E0D9D0",
-        "card_shadow_side": "#C7BEB4",
+        "card": "#D9D1C8",
+        "card_shadow_side": "#CCC4BA",
         "ink": "#14532D"
       },
       "size": 800,
       "format": "square"
+    },
+    {
+      "brand": "PUBG Mobile",
+      "slug": "pubg-mobile",
+      "file": "pubg-mobile-800.webp",
+      "png": "pubg-mobile-800.png",
+      "text": "PUBG MOBILE",
+      "badge": false,
+      "tone": "dark",
+      "colors": {
+        "background": "#97897A",
+        "card": "#2B2418",
+        "card_shadow_side": "#272116",
+        "ink": "#FFFFFF"
+      },
+      "size": 800,
+      "format": "square",
+      "alt": "alt-wordmark-only/pubg-mobile-800.png"
+    },
+    {
+      "brand": "Free Fire",
+      "slug": "free-fire",
+      "file": "free-fire-800.webp",
+      "png": "free-fire-800.png",
+      "text": "FREE FIRE",
+      "badge": false,
+      "tone": "dark",
+      "colors": {
+        "background": "#97897A",
+        "card": "#33150E",
+        "card_shadow_side": "#2F130D",
+        "ink": "#FFFFFF"
+      },
+      "size": 800,
+      "format": "square",
+      "alt": "alt-wordmark-only/free-fire-800.png"
+    },
+    {
+      "brand": "Call of Duty Mobile",
+      "slug": "call-of-duty-mobile",
+      "file": "call-of-duty-mobile-800.webp",
+      "png": "call-of-duty-mobile-800.png",
+      "text": "CALL OF DUTY MOBILE",
+      "badge": false,
+      "tone": "dark",
+      "colors": {
+        "background": "#97897A",
+        "card": "#212A1C",
+        "card_shadow_side": "#1E271A",
+        "ink": "#FFFFFF"
+      },
+      "size": 800,
+      "format": "square",
+      "alt": "alt-wordmark-only/call-of-duty-mobile-800.png"
+    },
+    {
+      "brand": "Fortnite",
+      "slug": "fortnite",
+      "file": "fortnite-800.webp",
+      "png": "fortnite-800.png",
+      "text": "FORTNITE",
+      "badge": false,
+      "tone": "dark",
+      "colors": {
+        "background": "#97897A",
+        "card": "#1C1B1E",
+        "card_shadow_side": "#1A191B",
+        "ink": "#FFFFFF"
+      },
+      "size": 800,
+      "format": "square",
+      "alt": "alt-wordmark-only/fortnite-800.png"
     }
   ],
   "usage": {

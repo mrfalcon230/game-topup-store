@@ -90,23 +90,22 @@
              and fetchpriority="high" so it is not queued behind the CSS. --}}
         <section class="tu-hero">
             <picture>
-                <source media="(max-width: 640px)" type="image/webp"
-                        srcset="/images/hero-mobile.webp 390w, /images/hero-mobile@2x.webp 780w"
-                        sizes="100vw">
-                <source media="(max-width: 640px)" srcset="/images/hero-mobile.png">
-                <source type="image/webp" srcset="/images/hero-desktop.webp">
-                <img class="tu-hero__img" src="/images/hero-desktop.png"
-                     alt="ثلاث بطاقات شحن فارغة على سطح فاتح: واحدة أوف وايت، وواحدة خضراء، وواحدة جرافيت — إضاءة ستوديو ناعمة"
+                <source media="(max-width: 640px)" type="image/webp" srcset="/images/hero-games-mobile.webp">
+                <source media="(max-width: 640px)" srcset="/images/hero-games-mobile.png">
+                <source type="image/webp" srcset="/images/hero-games.webp">
+                <img class="tu-hero__img" src="/images/hero-games.png"
+                     alt="ثلاث بطاقات شحن من PlayStation وXbox وSteam على سطح دافي بإضاءة ستوديو"
                      width="1440" height="600" fetchpriority="high" decoding="async">
             </picture>
+            {{-- The banner shows three brands at once, so it carries no single
+                 product: a badge naming one brand next to three others read as
+                 a mistake. The copy is the promise and one way in. --}}
             <div class="tu-hero__copy">
-                <span class="tu-ban__kick">{{ $__slidePlats[0] }}</span>
+                <span class="tu-ban__kick">PlayStation · Xbox · Steam</span>
                 <h1 class="tu-ban__t">اشحن أي حساب في ثواني</h1>
-                <p class="tu-ban__sub">
-                    {{ $__slidePlats[0] }} — <bdi dir="ltr">{{ $__slidePrices[0] }}</bdi>
-                </p>
-                <a class="tu-ban__cta" href="{{ $__slideUrls[0] }}">اشحن الآن</a>
-                <p class="tu-ban__micro">الكود بيظهر في صفحة الطلب بعد الدفع</p>
+                <p class="tu-ban__sub">بطاقات ألعاب واشتراكات رقمية بكود يوصلك في صفحة الطلب بعد الدفع.</p>
+                <a class="tu-ban__cta" href="{{ route('store.index') }}">اتفرج على البطاقات</a>
+                <p class="tu-ban__micro">تسليم فوري · دفع محلي · ضمان استرجاع</p>
             </div>
         </section>
     @endif

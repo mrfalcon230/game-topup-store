@@ -68,12 +68,20 @@ class StoreArt
      * The brand picture for a product. The catalogue stores the platform, so
      * the card never guesses from an id or a position in the grid.
      */
-    public static function brandUrl(?string $platform): string
+    /**
+     * The brand's own picture, or null when there is none.
+     *
+     * It used to fall back to the hero render, so a PUBG product showed the
+     * hero photo — a green card that reads as Spotify. A product with no
+     * brand artwork now gets the drawn platform mark instead of another
+     * brand's picture.
+     */
+    public static function brandUrl(?string $platform): ?string
     {
         $slug = Str::slug((string) $platform);
         $file = '/img/brands/'.$slug.'.webp';
 
-        return is_file(public_path(ltrim($file, '/'))) ? $file : self::hero();
+        return is_file(public_path(ltrim($file, '/'))) ? $file : null;
     }
 
     /**

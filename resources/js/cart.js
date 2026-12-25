@@ -344,6 +344,8 @@ function render() {
 export function initCart() {
     // Add-to-cart buttons carry the product on data attributes, so the page
     // needs no inline handler and the CSP keeps inline scripts refused.
+    // The product page asks for the player ID next to the price. When that
+    // field is filled, the line arrives in the cart already carrying it.
     document.addEventListener('click', (event) => {
         const button = event.target.closest && event.target.closest('[data-add-to-cart]');
 
@@ -359,7 +361,13 @@ export function initCart() {
             price_minor: Number(button.dataset.priceMinor),
             fulfillment_type: button.dataset.fulfillment || 'code',
             player_id_label: button.dataset.idLabel || '',
-            player_id: '',
+            player_id: (() => {
+                const field = document.querySelector('[data-product-player-id]');
+
+                return field && String(field.dataset.productId) === String(button.dataset.id)
+                    ? field.value.replace(/[^0-9A-Za-z_-]/g, '')
+                    : '';
+            })(),
         });
 
         // The button answers: a spinner for as long as the write takes, then the

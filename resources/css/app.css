@@ -473,7 +473,7 @@
     --brand-500: var(--c-b6ff3b); --brand-600: var(--c-9be82a); --on-brand: var(--c-0a0f07); --brand-ink: var(--c-b6ff3b);
     --deal-500: var(--c-b6ff3b); --ok-500: var(--c-b6ff3b); --off-500: var(--c-ff4d4d);
     --header: var(--c-07080a);
-    --head-font: 'Tajawal', 'Plex Arabic', sans-serif; --head-weight: 800;
+    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
 
 /* الوضع الفاتح — نفس الهوية، سطح أبيض */
@@ -487,7 +487,7 @@
     --brand-500: #14532D; --brand-600: #0F3D22; --on-brand: #FFFFFF; --brand-ink: #14532D;
     --deal-500: #14532D; --ok-500: #14532D; --off-500: #B42318;
     --header: #FFFFFF;
-    --head-font: 'Tajawal', 'Plex Arabic', sans-serif; --head-weight: 800;
+    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
 
 /* ==========================================================================
@@ -501,7 +501,7 @@
     --brand-500: var(--c-0b0b0f); --brand-600: var(--c-000000); --on-brand: var(--c-ffffff);
     --deal-500: var(--c-0b0b0f); --ok-500: var(--c-107c10);
     --header: var(--c-ffffff);
-    --head-font: 'Tajawal', 'Plex Arabic', sans-serif; --head-weight: 700;
+    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
 [data-theme="t2"] {
     --bg: var(--c-07060a); --section: var(--c-0d0916); --card: var(--c-120c1f); --panel: var(--c-0f0a1b); --chip: var(--c-150e24);
@@ -511,7 +511,7 @@
     --brand-500: var(--c-b26bff); --brand-600: var(--c-8a3bff); --on-brand: var(--c-0b0713);
     --deal-500: var(--c-b26bff); --ok-500: var(--c-12b76a);
     --header: var(--c-07060a);
-    --head-font: 'Changa', 'Tajawal', sans-serif; --head-weight: 800;
+    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
 [data-theme="t3"] {
     --bg: var(--c-f2eada); --section: var(--c-faf5ea); --card: var(--c-faf5ea); --panel: var(--c-efe5d3); --chip: var(--c-efe5d3);
@@ -921,7 +921,7 @@ html { -webkit-text-size-adjust: 100%; }
     display: inline-flex; align-items: center; justify-content: center;
     height: var(--s-48); min-width: 62%; padding: 0 var(--s-22); border-radius: var(--s-8);
     background: var(--brand-500); color: var(--on-brand);
-    font-family: 'Tajawal', sans-serif; font-size: var(--s-16); font-weight: 700;
+    font-family: 'Plex Arabic', 'Tajawal', sans-serif; font-size: var(--s-16); font-weight: 700;
     box-shadow: 0 var(--s-10) var(--s-24) calc(-1 * var(--s-12)) var(--c-182-255-59-55);
     transition: background 140ms ease-out, transform 140ms ease-out;
 }
@@ -1013,8 +1013,20 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-brand__mark { width: var(--s-32); height: var(--s-32); }
     .tu-brand__mark svg { width: var(--s-18); height: var(--s-18); }
 
-    .tu-cats { display: flex; align-items: center; gap: var(--sp-6); height: var(--s-44); font-size: var(--s-14); font-weight: 500; color: var(--fg-mid); }
-    .tu-cats a { height: var(--s-44); display: inline-flex; align-items: center; border-bottom: var(--s-2) solid transparent; }
+    .tu-cats {
+        display: flex; align-items: center; gap: var(--sp-6); height: var(--s-44);
+        font-size: var(--s-14); font-weight: 500; color: var(--fg-mid);
+        /* One line that scrolls. It wrapped: «إزاي بتشتغل» fell to a second
+           row and «Google Play» was cut in two. */
+        flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+        scrollbar-width: none; white-space: nowrap;
+    }
+    .tu-cats::-webkit-scrollbar { display: none; }
+    .tu-cats a {
+        height: var(--s-44); display: inline-flex; align-items: center;
+        border-bottom: var(--s-2) solid transparent;
+        flex: 0 0 auto; white-space: nowrap;
+    }
     .tu-cats a:hover { color: var(--fg); }
     .tu-cats a.is-on { color: var(--fg); border-bottom-color: var(--brand-500); }
 
@@ -1072,13 +1084,13 @@ html { -webkit-text-size-adjust: 100%; }
     --brand-500: var(--c-b6ff3b); --brand-600: var(--c-9be82a); --on-brand: var(--c-0a0f07);
     --deal-500: var(--c-b6ff3b); --ok-500: var(--c-b6ff3b);
     --header: var(--c-07080a);
-    --head-font: 'Tajawal', 'Plex Arabic', sans-serif; --head-weight: 800;
+    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
 [data-theme="g"] .tu-brand__mark { box-shadow: 0 0 var(--s-14) var(--c-182-255-59-45); }
 
 /* ---------- ماكينة الأكواد: الهيرو هو الجهاز ---------- */
 .tu-den b { font-family: 'Changa', sans-serif; font-weight: 800; font-size: var(--s-24); line-height: 1; color: var(--c-eaf0ec); font-variant-numeric: tabular-nums; }
-.tu-den span { font-family: 'Tajawal', sans-serif; font-weight: 500; font-size: var(--s-9_5); line-height: 1; color: var(--c-78847f); }
+.tu-den span { font-family: 'Plex Arabic', 'Tajawal', sans-serif; font-weight: 500; font-size: var(--s-9_5); line-height: 1; color: var(--c-78847f); }
 .tu-den.is-on { border-color: var(--c-182-255-59-5); background: var(--c-182-255-59-07); }
 .tu-den.is-on b { color: var(--brand-500); text-shadow: 0 0 var(--s-20) var(--c-182-255-59-35); }
 .tu-den.is-on span { color: var(--c-9fb08f); }
@@ -1103,7 +1115,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-tk__cta {
     display: inline-flex; align-items: center; justify-content: center; height: var(--s-34); padding: 0 var(--s-18);
     border-radius: var(--s-10); background: var(--brand-500); color: var(--on-brand);
-    font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: var(--s-13);
+    font-family: 'Plex Arabic', 'Tajawal', sans-serif; font-weight: 700; font-size: var(--s-13);
     transition: background 140ms ease-out, transform 140ms ease-out;
 }
 .tu-tk__cta:hover { background: var(--brand-600); }
@@ -2465,4 +2477,86 @@ button.is-busy[disabled] { opacity: .9; }
 @keyframes tu-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
     .is-busy::after { animation-duration: 2s; }
+}
+
+/* The drawn fallback fills the 3:4 frame a brand picture would have used. */
+.tu-art--hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-12);
+    width: 100%;
+    height: 100%;
+    background: var(--panel);
+}
+.tu-art--hero .tu-art__mark,
+.tu-art--hero .tu-art__mark svg { width: var(--s-72); height: var(--s-72); }
+
+/* The category strip is one line that scrolls. It wrapped, so «إيزي بشتغل»
+   fell onto a second row and «Google Play» broke in half. */
+.tu-hd__cats,
+.tu-catbar {
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.tu-hd__cats::-webkit-scrollbar,
+.tu-catbar::-webkit-scrollbar { display: none; }
+.tu-hd__cats > *,
+.tu-catbar > * { flex: 0 0 auto; white-space: nowrap; word-break: keep-all; }
+
+/* A label is text, not a field. The shared .label rule was picking up the
+   input border, so «ID اللاعب» rendered as an empty box above the box it
+   names. */
+label.label {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+}
+
+/* The drawn fallback for a game with no brand render: big enough to be the
+   product's face, not a speck in an empty panel. */
+.tu-art--hero .tu-art__mark,
+.tu-art--hero .tu-art__mark svg { width: var(--s-96); height: var(--s-96); }
+.tu-art--hero .tu-art__cap { font-size: var(--s-20); letter-spacing: .04em; color: var(--fg); }
+
+/* A game with no brand render: a compact identity card instead of a big empty
+   frame. Sized to the content, never to the column. */
+.tu-pmedia__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-12);
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 4 / 3;
+    padding: var(--sp-8);
+    border: var(--s-1) solid var(--card-border);
+    border-radius: var(--r-md);
+    background: var(--panel);
+    text-align: center;
+}
+.tu-pmedia__mark { width: var(--s-72); height: var(--s-72); display: grid; place-items: center; color: var(--fg); }
+.tu-pmedia__mark svg { width: var(--s-72); height: var(--s-72); }
+.tu-pmedia__name { font-size: var(--s-20); font-weight: 700; color: var(--fg); margin: 0; }
+.tu-pmedia__cat { font-size: var(--s-14); color: var(--fg-mid); margin: 0; }
+.tu-pmedia__badge {
+    display: inline-flex; align-items: center;
+    padding: 0 var(--s-10); height: var(--s-28);
+    border-radius: var(--s-999);
+    background: var(--brand-050, #eaf4ee);
+    color: var(--brand-700, #0f3d22);
+    font-size: var(--s-12); font-weight: 600;
+}
+
+/* The four game cards are square; a 3:4 frame cropped a quarter of the width
+   off each side. The frame follows the art. */
+.tu-pmedia .tu-art__frame { aspect-ratio: 1 / 1; max-width: 480px; }
+@media (min-width: 1040px) {
+    .tu-pmedia { max-width: 480px; }
 }

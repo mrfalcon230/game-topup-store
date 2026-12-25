@@ -30,6 +30,5 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
-# Tests live outside the published tree; the CI runs them from the full checkout.
-/tests
+/bootstrap/cache/*.php
+/storage/app/*.secret

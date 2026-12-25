@@ -30,15 +30,15 @@
 
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="{{ __('shop.brand') }}">
-    <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', 'بطاقات ألعاب واشتراكات')).' — توب أب')">
+    <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', __('pages.layout.og_title_default'))).' — '.__('shop.brand'))">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     @hasSection('meta_description')
         <meta property="og:description" content="@yield('meta_description')">
     @endif
     <meta property="og:image" content="@yield('og_image', asset('images/hero-games.webp'))">
-    <meta property="og:locale" content="ar_EG">
-    <meta name="twitter:title" content="@yield('og_title', trim($__env->yieldContent('title', 'بطاقات ألعاب واشتراكات')).' — توب أب')">
-    <meta name="twitter:description" content="@yield('meta_description', 'بطاقات PlayStation وXbox وSteam وNetflix وSpotify بأكواد رسمية، بتسليم فوري ودفع محلي في مصر.')">
+    <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale() === 'ar' ? 'ar_EG' : 'en_US') }}">
+    <meta name="twitter:title" content="@yield('og_title', trim($__env->yieldContent('title', __('pages.layout.og_title_default'))).' — '.__('shop.brand'))">
+    <meta name="twitter:description" content="@yield('meta_description', __('pages.layout.meta_description_default'))">
     <meta name="twitter:image" content="@yield('og_image', asset('images/hero-games.webp'))">
     <meta name="twitter:card" content="summary_large_image">
     {{-- The hero is the LCP element on the home page. Preloading it means the
@@ -63,7 +63,7 @@
             [
                 '@type' => 'Organization',
                 '@id' => url('/').'#organization',
-                'name' => 'توب أب',
+                'name' => __('shop.brand'),
                 'url' => url('/'),
                 'logo' => asset('img/brands/playstation.webp'),
             ],
@@ -71,8 +71,8 @@
                 '@type' => 'WebSite',
                 '@id' => url('/').'#website',
                 'url' => url('/'),
-                'name' => 'توب أب',
-                'inLanguage' => 'ar-EG',
+                'name' => __('shop.brand'),
+                'inLanguage' => str_replace('_', '-', app()->getLocale() === 'ar' ? 'ar-EG' : 'en-US'),
                 'publisher' => ['@id' => url('/').'#organization'],
                 'potentialAction' => [
                     '@type' => 'SearchAction',
@@ -97,18 +97,18 @@
                 <span class="tu-brand__mark">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M5 20h14"/></svg>
                 </span>
-                <span>توب أب</span>
+                <span>{{ __('shop.brand') }}</span>
             </a>
 
             <div class="tu-hd__search">
                 <form action="{{ route('store.index') }}" method="GET" class="tu-search">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('shop.nav.search') }}" aria-label="بحث">
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('shop.nav.search') }}" aria-label="{{ __('pages.layout.search') }}">
                 </form>
             </div>
 
             <div class="tu-hd__side">
-                <button type="button" class="tu-ic tu-ic--only-mobile" aria-label="بحث" data-search-toggle aria-expanded="false">
+                <button type="button" class="tu-ic tu-ic--only-mobile" aria-label="{{ __('pages.layout.search') }}" data-search-toggle aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
                 </button>
 
@@ -118,7 +118,7 @@
                 @if (count($__rates) > 1)
                     <form method="POST" action="{{ route('currency.update') }}">
                         @csrf
-                        <label class="sr-only" for="currency-switch">العملة</label>
+                        <label class="sr-only" for="currency-switch">{{ __('shop.nav.currency') }}</label>
                         <select id="currency-switch" name="code" data-autosubmit class="tu-lang">
                             @foreach ($__rates as $__rate)
                                 <option value="{{ $__rate->code->value }}" @selected($__rate->code === app(\App\Services\CurrencyService::class)->current())>{{ $__rate->code->value }}</option>
@@ -132,7 +132,7 @@
                 {{-- عربي / English. A real link, so it works before any script
                      and can be opened in a new tab. --}}
                 <div class="tu-locale" role="group" aria-label="{{ __('shop.nav.language') }}">
-                    @foreach (['ar' => 'عربي', 'en' => 'EN'] as $__code => $__label)
+                    @foreach (['ar' => __('pages.layout.locale_ar'), 'en' => __('pages.layout.locale_en')] as $__code => $__label)
                         <a href="{{ route('locale.update', $__code) }}"
                            class="tu-locale__opt {{ app()->getLocale() === $__code ? 'is-on' : '' }}"
                            hreflang="{{ $__code }}"
@@ -154,10 +154,10 @@
                     @if (auth()->user()->isAdmin())
                         {{-- The text button hides on a phone, so the admin keeps an
                              icon to the panel instead of losing the link. --}}
-                        <a href="{{ route('admin.dashboard') }}" class="tu-ic tu-ic--only-mobile" aria-label="لوحة التحكم">
+                        <a href="{{ route('admin.dashboard') }}" class="tu-ic tu-ic--only-mobile" aria-label="{{ __('pages.layout.dashboard') }}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                         </a>
-                        <a href="{{ route('admin.dashboard') }}" class="tu-btn tu-btn--ghost tu-hd__text" data-compact>لوحة التحكم</a>
+                        <a href="{{ route('admin.dashboard') }}" class="tu-btn tu-btn--ghost tu-hd__text" data-compact>{{ __('pages.layout.dashboard') }}</a>
                     @endif
                     <a href="{{ route('account.show') }}" class="tu-ic tu-ic--only-mobile" aria-label="{{ __('shop.nav.account') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
@@ -184,7 +184,7 @@
                         <a href="{{ route('store.index') }}?category={{ urlencode($child->slug) }}" class="tu-cat-sub">{{ $child->name }}</a>
                     @endforeach
                 @endforeach
-                <a href="{{ route('store.index') }}#how">إزاي بتشتغل</a>
+                <a href="{{ route('store.index') }}#how">{{ __('shop.nav.how_it_works') }}</a>
             </nav>
         </div>
     </header>
@@ -207,9 +207,6 @@
         @endif
     </main>
 
-    {{-- الفوتر: بلوك براند بيقود، بعده عمودَي روابط، وبعدهم بلوك دفع، وشريط
-         سفلي رقيق. مش أربع أعمدة متساوية بخط صغير: العميل لازم يفتكر مين
-         المتجر بعد ما يقفل الصفحة. --}}
     {{-- Small and orderly, like a shop that has been open for years: one brand
          column, four short link columns, and a thin bar under them with the
          legal links and the payment methods. It used to be a tall block with a
@@ -222,36 +219,36 @@
                         <span class="tu-brand__mark">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M5 20h14"/></svg>
                         </span>
-                        توب أب
+                        {{ __('shop.brand') }}
                     </p>
-                    <p class="tu-ft__lede">بطاقات ألعاب واشتراكات رقمية بكود يوصلك في ثواني.</p>
+                    <p class="tu-ft__lede">{{ __('shop.footer.blurb') }}</p>
                 </div>
 
-                <nav class="tu-ft__links" aria-label="أقسام المتجر">
+                <nav class="tu-ft__links" aria-label="{{ __('pages.layout.footer_shop_aria') }}">
                     <p class="tu-ft__h">{{ __('shop.footer.shop') }}</p>
                     @foreach ($menu->take(5) as $root)
                         <a href="{{ route('store.index') }}?category={{ urlencode($root->slug) }}">{{ $root->name }}</a>
                     @endforeach
-                    <a href="{{ route('store.index') }}">كل البطاقات</a>
+                    <a href="{{ route('store.index') }}">{{ __('shop.nav.all_cards') }}</a>
                 </nav>
 
-                <nav class="tu-ft__links" aria-label="الحساب">
+                <nav class="tu-ft__links" aria-label="{{ __('pages.layout.footer_account_aria') }}">
                     <p class="tu-ft__h">{{ __('shop.footer.account') }}</p>
-                    <a href="{{ route('account.show') }}">حسابي</a>
+                    <a href="{{ route('account.show') }}">{{ __('shop.footer.account') }}</a>
                     <a href="{{ route('account.orders') }}">{{ __('shop.footer.orders') }}</a>
                     <a href="{{ route('cart.index') }}">{{ __('shop.footer.cart') }}</a>
-                    <a href="{{ route('track.show') }}">تتبّع أوردر</a>
+                    <a href="{{ route('track.show') }}">{{ __('shop.footer.track') }}</a>
                 </nav>
 
-                <nav class="tu-ft__links" aria-label="المساعدة">
+                <nav class="tu-ft__links" aria-label="{{ __('pages.layout.footer_help_aria') }}">
                     <p class="tu-ft__h">{{ __('shop.footer.help') }}</p>
                     <a href="{{ route('pages.faq') }}">{{ __('shop.footer.faq') }}</a>
-                    <a href="{{ route('pages.refunds') }}">سياسة الاسترجاع</a>
+                    <a href="{{ route('pages.refunds') }}">{{ __('pages.static.links.refunds') }}</a>
                     <a href="{{ route('pages.contact') }}">{{ __('shop.footer.contact') }}</a>
                 </nav>
 
-                <nav class="tu-ft__links" aria-label="عن المتجر">
-                    <p class="tu-ft__h">عننا</p>
+                <nav class="tu-ft__links" aria-label="{{ __('pages.layout.footer_about_aria') }}">
+                    <p class="tu-ft__h">{{ __('pages.layout.footer_about_heading') }}</p>
                     <a href="{{ route('pages.about') }}">{{ __('shop.footer.about_us') }}</a>
                     <a href="{{ route('pages.terms') }}">{{ __('shop.footer.terms') }}</a>
                     <a href="{{ route('pages.privacy') }}">{{ __('shop.footer.privacy') }}</a>
@@ -267,7 +264,7 @@
             @endphp
 
             <div class="tu-ft__bar">
-                <p>© {{ date('Y') }} توب أب — كل الحقوق محفوظة.</p>
+                <p>{{ __('pages.layout.rights_line', ['year' => date('Y'), 'brand' => __('shop.brand')]) }}</p>
 
                 @if ($__liveGateways !== [])
                     <div class="tu-ft__pay">
@@ -280,7 +277,7 @@
                 <p class="tu-ft__bar-links">
                     <a href="{{ route('pages.privacy') }}">{{ __('shop.footer.privacy') }}</a>
                     <a href="{{ route('pages.terms') }}">{{ __('shop.footer.terms') }}</a>
-                    <a href="{{ route('pages.refunds') }}">الاسترجاع</a>
+                    <a href="{{ route('pages.refunds') }}">{{ __('pages.layout.refunds_short') }}</a>
                 </p>
             </div>
         </div>
@@ -291,7 +288,7 @@
 
     {{-- 44px, above the bottom bar, and hidden until there is something to
          scroll back from. The home page is 4000px on a phone. --}}
-    <button type="button" class="tu-totop" data-to-top hidden aria-hidden="true" aria-label="ارجع لفوق">
+    <button type="button" class="tu-totop" data-to-top hidden aria-hidden="true" aria-label="{{ __('pages.layout.back_to_top') }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
     </button>
 

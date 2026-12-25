@@ -66,11 +66,11 @@
             <p class="mt-1 text-xs text-ink-500">{{ __('admin.notifications.types_hint') }}</p>
 
             <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                @foreach ($types as $key => $label)
+                @foreach ($types as $key)
                     <label class="flex items-center gap-2 rounded-lg border border-ink-100 px-3 py-2 text-sm">
                         <input type="checkbox" name="types[]" value="{{ $key }}"
                                data-type-checkbox @checked(in_array($key, $selected, true))>
-                        {{ $label }}
+                        {{ \App\Models\TelegramSetting::label($key) }}
                     </label>
                 @endforeach
             </div>
@@ -122,7 +122,7 @@
                     @foreach ($attempts as $attempt)
                         <tr class="border-t border-ink-100">
                             <td class="px-4 py-2 text-xs text-ink-500">{{ $attempt->created_at?->format('Y-m-d H:i') }}</td>
-                            <td class="px-4 py-2">{{ \App\Models\TelegramSetting::TYPES[$attempt->type] ?? $attempt->type }}</td>
+                            <td class="px-4 py-2">{{ \App\Models\TelegramSetting::label($attempt->type) }}</td>
                             <td class="px-4 py-2">
                                 <span class="badge {{ $attempt->ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
                                     {{ $attempt->ok ? __('admin.notifications.sent') : __('admin.notifications.failed') }}

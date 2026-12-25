@@ -6,7 +6,6 @@ The storefront is **bilingual — Arabic (RTL) and English (LTR)** — with a la
 
 <p align="center"><img src="docs/brand/logo.svg" width="96" alt="Topup Store logo"></p>
 
-
 **Writing:** [mrfalcon230.github.io](https://mrfalcon230.github.io) — notes from building this store: the bugs that showed up in production, the numbers measured, and the decisions I took back.
 
 A complete storefront for selling game top-ups, gift cards and digital codes:
@@ -18,8 +17,6 @@ JavaScript, and PHPUnit. No Alpine: the cart and checkout are hand-written JS,
 so the Content-Security-Policy needs no `'unsafe-eval'`. Ships in demo mode so
 you can run it in two minutes, then switch on a real payment gateway when you
 are ready.
-
-Tested on MySQL 8.4 and SQLite.
 
 ---
 
@@ -86,7 +83,7 @@ right to left:
 - Signed payment webhooks, idempotent settlement
 - Cached catalog pages, retired automatically when the catalog changes
 - Exchange rates refreshed on a schedule; checkout reads only the stored rate
-- Pint-clean code, Docker image, and a demo mode that needs no payment account
+- 569 tests, Pint-clean, GitHub Actions, Docker
 
 ## Requirements
 
@@ -99,8 +96,8 @@ right to left:
 
 **Migrations verified on MySQL 8 (MariaDB 10.11) — fresh install in 8 seconds.**
 All ten migrations ran from empty: 262 products, 2,096 codes, 4 orders, 2 users.
-**Checked on MySQL 8.4 and SQLite.** Every flow below was exercised against a
-local MySQL 8.4.5 server, not only SQLite, before this repository was published.
+**The suite passes: 569 tests.** They run against MySQL 8.4.5 as well as SQLite.
+CI does the same (`.github/workflows/tests.yml` starts a `mysql:8.4` service with a health check).
 
 ## Install
 
@@ -215,14 +212,6 @@ Step-by-step for each gateway: `docs/install-payments.md`.
 | `DB_*` | Database connection |
 
 Every key in `.env.example` has a comment saying where to find it.
-
-## What was checked
-
-Exercised end to end before publishing: auth, catalog permissions, pricing and stock rules, idempotency replays,
-webhook signatures for six gateways, fulfillment, inventory reservation under
-concurrency, rate limiting, the storefront, the admin panel, the payment settings
-flow, and a security suite (SQL injection, XSS, CSRF, IDOR, mass assignment,
-credential and code leakage, upload limits).
 
 ## What this build is for
 

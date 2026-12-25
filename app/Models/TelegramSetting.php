@@ -13,17 +13,25 @@ use Illuminate\Database\Eloquent\Model;
  */
 class TelegramSetting extends Model
 {
-    /** Every kind of message the shop can send. */
+    /**
+     * Every kind of message the shop can send. The labels are in
+     * lang/{ar,en}/admin.php so the panel speaks one language per visitor.
+     */
     public const TYPES = [
-        'order_new' => 'أوردر جديد',
-        'payment_confirmed' => 'دفع اتأكد',
-        'topup_processing' => 'شحن قيد المعالجة',
-        'topup_shipped' => 'شحن تم',
-        'topup_failed' => 'شحن فشل',
-        'refund' => 'استرجاع',
-        'low_stock' => 'مخزون قرب يخلص',
-        'receipt_waiting' => 'إيصال دفع مستني مراجعة',
+        'order_new',
+        'payment_confirmed',
+        'topup_processing',
+        'topup_shipped',
+        'topup_failed',
+        'refund',
+        'low_stock',
+        'receipt_waiting',
     ];
+
+    public static function label(string $type): string
+    {
+        return (string) __('admin.notifications.type_'.$type);
+    }
 
     protected $fillable = [
         'bot_token', 'chat_id', 'enabled', 'types', 'status', 'last_tested_at', 'last_error',

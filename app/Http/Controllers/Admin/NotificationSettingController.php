@@ -38,7 +38,7 @@ class NotificationSettingController extends Controller
             'chat_id' => ['nullable', 'string', 'max:80'],
             'enabled' => ['nullable', 'boolean'],
             'types' => ['nullable', 'array'],
-            'types.*' => ['string', 'in:'.implode(',', array_keys(TelegramSetting::TYPES))],
+            'types.*' => ['string', 'in:'.implode(',', TelegramSetting::TYPES)],
         ]);
 
         $settings = TelegramSetting::current();

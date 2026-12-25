@@ -53,7 +53,9 @@ class CheckoutController extends Controller
             'email' => ['required', 'email', 'max:255'],
             'items' => ['required', 'json'],
             'discount_code' => ['nullable', 'string', 'max:40'],
-            'checkout_key' => ['nullable', 'string', 'max:64'],
+            // Required: without it two tabs (or two submits) each create an
+            // order for the same cart. The page always sends one.
+            'checkout_key' => ['required', 'string', 'max:64'],
             'use_wallet' => ['nullable', 'boolean'],
         ]);
 
@@ -102,8 +104,12 @@ class CheckoutController extends Controller
         // held two codes.
         $sessionToken = $request->session()->get('checkout_token');
 
-        if ($sessionToken !== null && $checkoutKey !== null && $checkoutKey !== $sessionToken) {
-            return back()->withErrors(['items' => 'صفحة الدفع دي قديمة. افتح السلة من جديد وكمّل.'])->withInput();
+        // The session token is what identifies this checkout, not the value in
+        // the form: two tabs of the same cart post different keys, and letting
+        // each one through is exactly the duplicate order this prevents. The
+        // posted key is only a fallback for a page loaded before the token.
+        if ($sessionToken !== null) {
+            $checkoutKey = $sessionToken;
         }
 
         if ($sessionToken !== null && $request->session()->get('checkout_consumed') === $sessionToken) {

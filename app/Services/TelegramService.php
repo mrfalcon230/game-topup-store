@@ -36,7 +36,7 @@ class TelegramService
     /** The "Test" button in the panel: a message that says it is a test. */
     public function test(TelegramSetting $settings): bool
     {
-        return $this->deliver($settings, 'اختبار من لوحة التحكم — البوت شغال ✓', 'test', 'اختبار الاتصال');
+        return $this->deliver($settings, 'اختبار من لوحة التحكم — البوت يعمل ✓', 'test', 'اختبار الاتصال');
     }
 
     public function setWebhook(TelegramSetting $settings, string $url): bool

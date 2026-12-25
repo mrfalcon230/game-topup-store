@@ -341,7 +341,48 @@ function render() {
     syncCheckoutField();
 }
 
+/**
+ * The add button waits for the player ID.
+ *
+ * A top-up with no ID is an order the shop cannot deliver, so the button stays
+ * closed until something that looks like an ID is in the field.
+ */
+function initPlayerIdGate() {
+    const field = document.querySelector('[data-product-player-id]');
+    const button = document.querySelector('[data-add-to-cart]');
+
+    if (!field || !button) {
+        return;
+    }
+
+    const min = Number(field.getAttribute('data-min') || 0);
+    const check = () => {
+        const value = field.value.replace(/[^0-9A-Za-z_-]/g, '');
+        const ready = value.length >= (min || 6);
+        button.disabled = !ready;
+        button.setAttribute('aria-disabled', ready ? 'false' : 'true');
+        const hint = document.querySelector('[data-player-id-state]');
+        if (hint) {
+            hint.textContent = ready
+                ? hint.dataset.ready || hint.textContent
+                : hint.dataset.waiting || hint.textContent;
+        }
+    };
+
+    field.addEventListener('input', () => {
+        const clean = field.value.replace(/[^0-9A-Za-z_-]/g, '');
+        if (clean !== field.value) {
+            field.value = clean;
+        }
+        check();
+    });
+
+    check();
+}
+
 export function initCart() {
+    initPlayerIdGate();
+
     // Add-to-cart buttons carry the product on data attributes, so the page
     // needs no inline handler and the CSP keeps inline scripts refused.
     // The product page asks for the player ID next to the price. When that

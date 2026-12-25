@@ -2,6 +2,8 @@
 
 An **open source**, **self-hosted game top-up store** built with **Laravel 12**: sell **PUBG UC**, **Free Fire** diamonds and other game top-ups, gift cards and digital codes. Runs with `docker compose up` — no accounts, no API keys, no paid services.
 
+The storefront is **bilingual — Arabic (RTL) and English (LTR)** — with a language switch in the header, and every product is either a **top-up** (delivered to a player ID) or a **code** (a gift card).
+
 <p align="center"><img src="docs/brand/logo.svg" width="96" alt="Topup Store logo"></p>
 
 **بالعربي:** متجر شحن رقمي كامل — كتالوج وسلة ودفع ببوابات مصرية وخليجية، تسليم أكواد أوتوماتيك، لوحة تحكم، وواجهة API للموزّعين — بواجهة عربية من اليمين للشمال.

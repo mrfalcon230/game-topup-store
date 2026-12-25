@@ -45,6 +45,10 @@ Route::get('/track', [Web\TrackController::class, 'show'])->name('track.show');
 Route::post('/track', [Web\TrackController::class, 'lookup'])->middleware('throttle:auth')->name('track.lookup');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
+// عربي / English. A GET so it can also be a plain link when the script has not
+// run, and a POST from the header switch.
+Route::get('/language/{locale}', [Web\LocaleController::class, 'update'])->name('locale.update');
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [Web\AuthController::class, 'showLogin'])->name('login');
     // Login throttles itself in the controller (five tries per address+email,

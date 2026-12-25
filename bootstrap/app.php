@@ -38,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // stack: an exception thrown in a route is rendered to a 500 response
         // by the routing pipeline, so a global middleware never sees it.
         $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
             MaintenanceMode::class,
             CaptureAuditContext::class,
             AlertOnServerErrors::class,

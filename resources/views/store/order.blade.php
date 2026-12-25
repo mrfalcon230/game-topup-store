@@ -47,7 +47,12 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section class="card overflow-hidden">
-            <h2 class="border-b border-ink-100 px-6 py-4 text-base font-bold">الأكواد المسلّمة</h2>
+            {{-- A top-up order has no codes to show: the balance went to the
+                 account whose ID the buyer typed. --}}
+            @php $__hasTopup = $order->items->contains(fn ($item) => $item->player_id !== null); @endphp
+            <h2 class="border-b border-ink-100 px-6 py-4 text-base font-bold">
+                {{ $__hasTopup ? __('shop.topup.account_line') : 'الأكواد المسلّمة' }}
+            </h2>
 
             @if ($order->status->value === 'fulfilled')
                 <div class="divide-y divide-ink-100">
@@ -65,7 +70,11 @@
                 </div>
             @else
                 <div class="px-6 py-10 text-center">
-                    <p class="text-sm text-ink-500">الأكواد هتظهر هنا بمجرد تأكيد الدفع.</p>
+                    <p class="text-sm text-ink-500">
+                        {{ $__hasTopup
+                            ? 'أول ما الدفع يتأكد، الرصيد بيتشحن على الحساب اللي كتبت الـID بتاعه.'
+                            : 'الأكواد هتظهر هنا بمجرد تأكيد الدفع.' }}
+                    </p>
 
                     {{-- Cancelling is the customer's own decision while the
                          money is not in yet, and it puts the stock back now

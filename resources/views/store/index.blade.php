@@ -101,11 +101,11 @@
                  product: a badge naming one brand next to three others read as
                  a mistake. The copy is the promise and one way in. --}}
             <div class="tu-hero__copy">
-                <span class="tu-ban__kick">PlayStation · Xbox · Steam</span>
-                <h1 class="tu-ban__t">اشحن أي حساب في ثواني</h1>
-                <p class="tu-ban__sub">بطاقات ألعاب واشتراكات رقمية بكود يوصلك في صفحة الطلب بعد الدفع.</p>
-                <a class="tu-ban__cta" href="{{ route('store.index') }}">اتفرج على البطاقات</a>
-                <p class="tu-ban__micro">تسليم فوري · دفع محلي · ضمان استرجاع</p>
+                <span class="tu-ban__kick">{{ __('shop.hero.kicker') }}</span>
+                <h1 class="tu-ban__t">{{ __('shop.hero.title') }}</h1>
+                <p class="tu-ban__sub">{{ __('shop.hero.sub') }}</p>
+                <a class="tu-ban__cta" href="{{ route('store.index') }}">{{ __('shop.hero.cta') }}</a>
+                <p class="tu-ban__micro">{{ __('shop.hero.micro') }}</p>
             </div>
         </section>
     @endif
@@ -113,9 +113,9 @@
     {{-- ٢. شريط الثقة + سطر الإثبات الحيّ (داتا من الـAPI، مش ادعاء) --}}
     <div class="tu-trustbar">
         <div class="tu-wrap tu-trustbar__in">
-            <span class="tu-trustbar__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>تسليم فوري</span>
-            <span class="tu-trustbar__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10.5h19"/></svg>دفع محلي</span>
-            <span class="tu-trustbar__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.5-3.2 7.6-7.5 9-4.3-1.4-7.5-4.5-7.5-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>ضمان استرجاع</span>
+            <span class="tu-trustbar__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>{{ __('shop.trust.instant') }}</span>
+            <span class="tu-trustbar__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10.5h19"/></svg>{{ __('shop.trust.local_payment') }}</span>
+            <span class="tu-trustbar__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.5-3.2 7.6-7.5 9-4.3-1.4-7.5-4.5-7.5-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>{{ __('shop.trust.refund') }}</span>
         </div>
         @if ($__agoText !== null)
             <p class="tu-wrap tu-proof">

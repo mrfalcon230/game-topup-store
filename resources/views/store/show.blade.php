@@ -1,7 +1,7 @@
 @extends('layouts.store')
 
-@section('title', $product->meta_title ?: 'بطاقة '.$product->name)
-@section('og_title', $product->meta_title ?: 'بطاقة '.$product->name)
+@section('title', $product->meta_title ?: $product->displayTitle())
+@section('og_title', $product->meta_title ?: $product->displayTitle())
 @section('meta_description', $product->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 155))
 @section('og_image', $product->og_image_path
     ? asset('storage/'.$product->og_image_path)
@@ -73,14 +73,14 @@
                     <span class="tu-pmedia__mark">@include('partials.platform-mark', ['platform' => $product->platform, 'fallback' => mb_substr($product->platform, 0, 1)])</span>
                     <p class="tu-pmedia__name">{{ $product->platform }}</p>
                     <p class="tu-pmedia__cat">{{ $product->category?->name }}</p>
-                    <span class="tu-pmedia__badge">شحن بالـID</span>
+                    <span class="tu-pmedia__badge">{{ __('shop.product.id_fulfilment') }}</span>
                 </div>
             @endif
             <div class="tu-art__frame" @if (! $__brand) hidden @endif>
                 @if ($__brand)
                     <img class="tu-art__img tu-art__img--cover"
                          src="{{ $__brand }}"
-                         alt="بطاقة {{ $product->name }} رقمية من {{ $product->platform }}" width="1200" height="1600" decoding="async">
+                         alt="{{ $product->displayTitle() }}" width="1200" height="1600" decoding="async">
                 @endif
             </div>
         </div>
@@ -90,21 +90,21 @@
                 <span class="badge bg-ink-50 text-ink-700">{{ $product->platform }}</span>
                 <span class="badge bg-ink-50 text-ink-700">منطقة {{ $product->region }}</span>
                 @if ($product->isPlayerId())
-                    <span class="badge bg-brand-50 text-brand-700">شحن بالـID</span>
+                    <span class="badge bg-brand-50 text-brand-700">{{ __('shop.product.id_fulfilment') }}</span>
                 @elseif ($product->available_codes_count > 0)
                     <span class="badge bg-emerald-50 text-emerald-700">متاح {{ $product->available_codes_count }}</span>
                 @else
-                    <span class="badge bg-ink-100 text-ink-500">خلص</span>
+                    <span class="badge bg-ink-100 text-ink-500">{{ __('shop.product.sold_out') }}</span>
                 @endif
             </div>
 
             {{-- The stored name is the tier ("PlayStation 25"); the heading says what the
              visitor is buying, so a first-time reader does not have to guess. --}}
-            <h1 class="mt-4 text-2xl font-bold">بطاقة {{ $product->name }}</h1>
+            <h1 class="mt-4 text-2xl font-bold">{{ $product->displayTitle() }}</h1>
 
             <div class="mt-4">
 
-            <p class="text-xs text-ink-500">السعر</p>
+            <p class="text-xs text-ink-500">{{ __('shop.product.price') }}</p>
             <p class="mt-1 flex flex-wrap items-baseline gap-3">
                 <span class="text-3xl font-bold"><x-price :minor="$product->price_minor" :currency="$product->currency" /></span>
                 {{-- The compare-at price was stored and never drawn here either. --}}
@@ -114,7 +114,7 @@
                     <span class="badge bg-brand-600 text-white">خصم {{ $__off }}%</span>
                 @endif
             </p>
-            <p class="mt-2 text-xs text-ink-500">شامل كل الرسوم.</p>
+            <p class="mt-2 text-xs text-ink-500">{{ __('shop.product.includes_fees') }}</p>
 
             @if ($product->isPlayerId())
                 <div class="mt-6">
@@ -126,13 +126,14 @@
                         dir="ltr"
                         inputmode="numeric"
                         autocomplete="off"
-                        placeholder="{{ $product->player_id_min }}-{{ $product->player_id_max }} أرقام"
+                        placeholder="{{ __('shop.product.player_id_placeholder') }}"
                         aria-describedby="player-id-hint"
                         data-product-player-id
                         data-product-id="{{ $product->id }}"
+                        data-min="{{ $product->player_id_min ?? 6 }}"
                     >
                     <p id="player-id-hint" class="mt-1.5 text-xs text-ink-500">
-                        اكتب الـID اللي بتلعب بيه. <span data-player-id-state>هيتأكد الاسم بعد الدفع.</span>
+                        {{ __('shop.product.player_id_hint') }} <span data-player-id-state data-ready="{{ __('shop.product.player_id_check') }}" data-waiting="{{ __('shop.product.player_id_waiting') }}">{{ __('shop.product.player_id_check') }}</span>
                     </p>
                 </div>
             @endif
@@ -153,24 +154,24 @@
                         data-id-min="{{ $product->player_id_min }}"
                         data-id-max="{{ $product->player_id_max }}"
                     @endif
-                >أضف للسلة</button>
-                <a href="{{ route('cart.index') }}" class="btn-ghost w-full">روح للسلة</a>
+                >{{ __('shop.product.add_to_cart') }}</button>
+                <a href="{{ route('cart.index') }}" class="btn-ghost w-full">{{ __('shop.product.go_to_cart') }}</a>
             </div>
 
             <ul class="mt-6 space-y-2 text-xs text-ink-500">
                 <li>• دفع آمن عبر بوابة الدفع.</li>
-                <li>• استرجاع خلال ٢٤ ساعة لو الكود مش شغال.</li>
+                <li>• {{ $product->isTopup() ? __('shop.topup.note') : 'استرجاع خلال ٢٤ ساعة لو الكود مش شغال.' }}</li>
                 <li>• دعم على مدار اليوم.</li>
             </ul>
         
             </div>
 
-            <p class="mt-5 leading-8 text-ink-500">{{ $product->description }}</p>
+            <p class="mt-5 leading-8 text-ink-500">{{ $product->isTopup() ? $product->deliveryNote() : $product->description }}</p>
 
             <div class="mt-6 grid gap-3 sm:grid-cols-3">
-                <div class="rounded-xl bg-ink-50 p-4"><p class="text-xs text-ink-500">التسليم</p><p class="mt-1 font-bold">فوري</p></div>
-                <div class="rounded-xl bg-ink-50 p-4"><p class="text-xs text-ink-500">الصيغة</p><p class="mt-1 font-bold">كود رقمي</p></div>
-                <div class="rounded-xl bg-ink-50 p-4"><p class="text-xs text-ink-500">الاستخدام</p><p class="mt-1 font-bold">مرة واحدة</p></div>
+                <div class="rounded-xl bg-ink-50 p-4"><p class="text-xs text-ink-500">{{ __('shop.product.delivery') }}</p><p class="mt-1 font-bold">{{ $product->deliveryLabel() }}</p></div>
+                <div class="rounded-xl bg-ink-50 p-4"><p class="text-xs text-ink-500">{{ __('shop.product.type') }}</p><p class="mt-1 font-bold">{{ $product->formatLabel() }}</p></div>
+                <div class="rounded-xl bg-ink-50 p-4"><p class="text-xs text-ink-500">{{ __('shop.product.usage') }}</p><p class="mt-1 font-bold">{{ $product->isTopup() ? __('shop.topup.usage') : __('shop.code.usage') }}</p></div>
             </div>
 
             <div class="mt-6 rounded-xl border border-dashed border-ink-100 p-4 text-sm text-ink-500">

@@ -94,6 +94,52 @@ class Product extends Model
     }
 
     /**
+     * Two kinds of product, and they do not share words.
+     *
+     * A `code` product hands over a gift card: «بطاقة», a digital code, and the
+     * code appears on the order page. A `topup` product charges the balance of
+     * the account whose player ID the buyer typed: no code, no card, delivered
+     * straight to the account. Using the card's words for both was a real
+     * complaint — «بطاقة 60 UC إزاي؟».
+     */
+    public function isTopup(): bool
+    {
+        return $this->isPlayerId();
+    }
+
+    /** The name as a shopper reads it, in the words of its own kind. */
+    public function displayTitle(): string
+    {
+        return $this->isTopup()
+            ? __('shop.topup.title', ['name' => $this->name])
+            : __('shop.code.title', ['name' => $this->name]);
+    }
+
+    /** «شحن مباشر» / «كود رقمي» */
+    public function formatLabel(): string
+    {
+        return $this->isTopup()
+            ? __('shop.topup.format')
+            : __('shop.code.format');
+    }
+
+    /** «على حسابك فورًا» / «فوري» */
+    public function deliveryLabel(): string
+    {
+        return $this->isTopup()
+            ? __('shop.topup.delivery')
+            : __('shop.code.delivery');
+    }
+
+    /** What happens after payment, in one sentence, per kind. */
+    public function deliveryNote(): string
+    {
+        return $this->isTopup()
+            ? __('shop.topup.note')
+            : __('shop.code.note');
+    }
+
+    /**
      * Can it be bought right now?
      *
      * A code product needs stock in hand. A player-ID product has no stock to

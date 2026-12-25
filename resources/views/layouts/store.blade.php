@@ -3,7 +3,7 @@
      product, the cart, checkout, an account) keep the light surfaces their
      Tailwind cards are written for. One layout, one stylesheet, and the text
      colour follows the page instead of fighting it. --}}
-<html lang="ar" dir="rtl" data-theme="{{ $theme ?? 'light' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ $theme ?? 'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,13 +23,13 @@
     @hasSection('preload_image')
         <link rel="preload" href="@yield('preload_image')" as="image" fetchpriority="high">
     @endif
-    <title>@yield('title', 'بطاقات ألعاب واشتراكات') — توب أب</title>
+    <title>@yield('title', __('shop.tagline')) — {{ __('shop.brand') }}</title>
 
-    <meta name="description" content="@yield('meta_description', 'بطاقات PlayStation وXbox وSteam وNetflix وSpotify بأكواد رسمية، بتسليم فوري ودفع محلي في مصر.')">
+    <meta name="description" content="@yield('meta_description', __('shop.hero.sub'))">
     <link rel="canonical" href="@yield('canonical', url()->current())">
 
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:site_name" content="توب أب">
+    <meta property="og:site_name" content="{{ __('shop.brand') }}">
     <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', 'بطاقات ألعاب واشتراكات')).' — توب أب')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     @hasSection('meta_description')
@@ -101,7 +101,7 @@
             <div class="tu-hd__search">
                 <form action="{{ route('store.index') }}" method="GET" class="tu-search">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="ابحث عن بطاقة، لعبة، أو منصة" aria-label="بحث">
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('shop.nav.search') }}" aria-label="بحث">
                 </form>
             </div>
 
@@ -127,12 +127,23 @@
                     <span class="tu-lang"><b>EGP</b></span>
                 @endif
 
-                <button type="button" class="tu-ic tu-theme" aria-label="تبديل الوضع" data-theme-toggle>
+                {{-- عربي / English. A real link, so it works before any script
+                     and can be opened in a new tab. --}}
+                <div class="tu-locale" role="group" aria-label="{{ __('shop.nav.language') }}">
+                    @foreach (['ar' => 'عربي', 'en' => 'EN'] as $__code => $__label)
+                        <a href="{{ route('locale.update', $__code) }}"
+                           class="tu-locale__opt {{ app()->getLocale() === $__code ? 'is-on' : '' }}"
+                           hreflang="{{ $__code }}"
+                           @if (app()->getLocale() === $__code) aria-current="true" @endif>{{ $__label }}</a>
+                    @endforeach
+                </div>
+
+                <button type="button" class="tu-ic tu-theme" aria-label="{{ __('shop.nav.theme') }}" data-theme-toggle>
                     <svg class="tu-theme__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
                     <svg class="tu-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
                 </button>
 
-                <a href="{{ route('cart.index') }}" class="tu-ic tu-cart" aria-label="السلة">
+                <a href="{{ route('cart.index') }}" class="tu-ic tu-cart" aria-label="{{ __('shop.nav.cart') }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h8.3a2 2 0 0 0 1.9-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
                     <span class="tu-cart__n" data-cart-count hidden>0</span>
                 </a>
@@ -146,15 +157,15 @@
                         </a>
                         <a href="{{ route('admin.dashboard') }}" class="tu-btn tu-btn--ghost tu-hd__text" data-compact>لوحة التحكم</a>
                     @endif
-                    <a href="{{ route('account.show') }}" class="tu-ic tu-ic--only-mobile" aria-label="حسابي">
+                    <a href="{{ route('account.show') }}" class="tu-ic tu-ic--only-mobile" aria-label="{{ __('shop.nav.account') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
                     </a>
-                    <a href="{{ route('account.show') }}" class="tu-btn tu-btn--ghost tu-hd__text" data-compact>حسابي</a>
+                    <a href="{{ route('account.show') }}" class="tu-btn tu-btn--ghost tu-hd__text" data-compact>{{ __('shop.nav.account') }}</a>
                 @else
-                    <a href="{{ route('login') }}" class="tu-ic tu-ic--only-mobile" aria-label="دخول">
+                    <a href="{{ route('login') }}" class="tu-ic tu-ic--only-mobile" aria-label="{{ __('shop.nav.login') }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
                     </a>
-                    <a href="{{ route('login') }}" class="tu-btn tu-btn--ghost tu-hd__text" data-compact>دخول</a>
+                    <a href="{{ route('login') }}" class="tu-btn tu-btn--ghost tu-hd__text" data-compact>{{ __('shop.nav.login') }}</a>
                 @endauth
             </div>
         </div>
@@ -164,7 +175,7 @@
                  its children, in the order the panel sets. Nothing here is a
                  hand-written list. --}}
             <nav class="tu-cats">
-                <a href="{{ route('store.index') }}" class="is-on">كل البطاقات</a>
+                <a href="{{ route('store.index') }}" class="is-on">{{ __('shop.nav.all_cards') }}</a>
                 @foreach ($menu as $root)
                     <a href="{{ route('store.index') }}?category={{ urlencode($root->slug) }}">{{ $root->name }}</a>
                     @foreach ($root->children as $child)
@@ -215,7 +226,7 @@
                 </div>
 
                 <nav class="tu-ft__links" aria-label="أقسام المتجر">
-                    <p class="tu-ft__h">المتجر</p>
+                    <p class="tu-ft__h">{{ __('shop.footer.shop') }}</p>
                     @foreach ($menu->take(5) as $root)
                         <a href="{{ route('store.index') }}?category={{ urlencode($root->slug) }}">{{ $root->name }}</a>
                     @endforeach
@@ -223,26 +234,26 @@
                 </nav>
 
                 <nav class="tu-ft__links" aria-label="الحساب">
-                    <p class="tu-ft__h">حسابي</p>
+                    <p class="tu-ft__h">{{ __('shop.footer.account') }}</p>
                     <a href="{{ route('account.show') }}">حسابي</a>
-                    <a href="{{ route('account.orders') }}">طلباتي</a>
-                    <a href="{{ route('cart.index') }}">السلة</a>
+                    <a href="{{ route('account.orders') }}">{{ __('shop.footer.orders') }}</a>
+                    <a href="{{ route('cart.index') }}">{{ __('shop.footer.cart') }}</a>
                     <a href="{{ route('track.show') }}">تتبّع أوردر</a>
                 </nav>
 
                 <nav class="tu-ft__links" aria-label="المساعدة">
-                    <p class="tu-ft__h">المساعدة</p>
-                    <a href="{{ route('pages.faq') }}">الأسئلة الشائعة</a>
+                    <p class="tu-ft__h">{{ __('shop.footer.help') }}</p>
+                    <a href="{{ route('pages.faq') }}">{{ __('shop.footer.faq') }}</a>
                     <a href="{{ route('pages.refunds') }}">سياسة الاسترجاع</a>
-                    <a href="{{ route('pages.contact') }}">تواصل معنا</a>
+                    <a href="{{ route('pages.contact') }}">{{ __('shop.footer.contact') }}</a>
                 </nav>
 
                 <nav class="tu-ft__links" aria-label="عن المتجر">
                     <p class="tu-ft__h">عننا</p>
-                    <a href="{{ route('pages.about') }}">من نحن</a>
-                    <a href="{{ route('pages.terms') }}">الشروط</a>
-                    <a href="{{ route('pages.privacy') }}">الخصوصية</a>
-                    <a href="{{ route('pages.security') }}">الأمان</a>
+                    <a href="{{ route('pages.about') }}">{{ __('shop.footer.about_us') }}</a>
+                    <a href="{{ route('pages.terms') }}">{{ __('shop.footer.terms') }}</a>
+                    <a href="{{ route('pages.privacy') }}">{{ __('shop.footer.privacy') }}</a>
+                    <a href="{{ route('pages.security') }}">{{ __('shop.footer.security') }}</a>
                 </nav>
             </div>
 
@@ -265,8 +276,8 @@
                 @endif
 
                 <p class="tu-ft__bar-links">
-                    <a href="{{ route('pages.privacy') }}">الخصوصية</a>
-                    <a href="{{ route('pages.terms') }}">الشروط</a>
+                    <a href="{{ route('pages.privacy') }}">{{ __('shop.footer.privacy') }}</a>
+                    <a href="{{ route('pages.terms') }}">{{ __('shop.footer.terms') }}</a>
                     <a href="{{ route('pages.refunds') }}">الاسترجاع</a>
                 </p>
             </div>

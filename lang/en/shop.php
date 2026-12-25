@@ -1,0 +1,120 @@
+<?php
+
+/** Same keys as lang/ar/shop.php. A missing key shows the Arabic one. */
+return [
+    'brand' => 'Topup',
+    'tagline' => 'Game cards and subscriptions',
+
+    'nav' => [
+        'all_cards' => 'All cards',
+        'how_it_works' => 'How it works',
+        'search' => 'Search a card, a game or a platform',
+        'search_label' => 'Search',
+        'cart' => 'Cart',
+        'account' => 'Account',
+        'login' => 'Sign in',
+        'logout' => 'Sign out',
+        'language' => 'Language',
+        'theme' => 'Theme',
+        'currency' => 'Currency',
+    ],
+
+    'footer' => [
+        'shop' => 'Shop',
+        'account' => 'My account',
+        'orders' => 'My orders',
+        'cart' => 'Cart',
+        'help' => 'Help',
+        'faq' => 'FAQ',
+        'contact' => 'Contact us',
+        'about' => 'About',
+        'about_us' => 'Who we are',
+        'terms' => 'Terms',
+        'privacy' => 'Privacy',
+        'security' => 'Security',
+        'track' => 'Track an order',
+        'rights' => 'All rights reserved',
+        'blurb' => 'Game cards and digital subscriptions, delivered to your order page in seconds.',
+    ],
+
+    'hero' => [
+        'kicker' => 'PlayStation · Xbox · Steam',
+        'title' => 'Top up any account in seconds',
+        'sub' => 'Game cards and digital subscriptions, delivered as a code on your order page once you pay.',
+        'cta' => 'Browse the cards',
+        'micro' => 'Instant delivery · Local payment · Refund guarantee',
+    ],
+
+    'trust' => [
+        'instant' => 'Instant delivery',
+        'local_payment' => 'Local payment',
+        'refund' => 'Refund guarantee',
+    ],
+
+    'product' => [
+        'price' => 'Price',
+        'includes_fees' => 'All fees included.',
+        'add_to_cart' => 'Add to cart',
+        'go_to_cart' => 'Go to cart',
+        'player_id' => 'Player ID',
+        'player_id_hint' => 'Enter the ID you play with.',
+        'player_id_check' => 'The name is confirmed after payment.',
+        'player_id_waiting' => 'Enter the player ID to continue.',
+        'player_id_placeholder' => '6-15 digits',
+        'id_fulfilment' => 'Player ID top-up',
+        'region' => 'Region',
+        'in_stock' => 'In stock',
+        'sold_out' => 'Sold out',
+        'back' => 'Back to products',
+        'delivery' => 'Delivery',
+        'instant' => 'Instant',
+        'type' => 'Type',
+        'digital_code' => 'Digital code',
+        'usage' => 'Usage',
+        'one_time' => 'One time',
+    ],
+
+    'topup' => [
+        'title' => ':name',
+        'format' => 'Direct top-up',
+        'delivery' => 'Straight to the account',
+        'usage' => 'One time',
+        'note' => 'You enter the player ID, and once the payment is confirmed the balance is added to that account. There is no code.',
+        'badge' => 'Player ID top-up',
+        'account_line' => 'Added to the account',
+    ],
+
+    'code' => [
+        'title' => ':name gift card',
+        'format' => 'Digital code',
+        'delivery' => 'Instant',
+        'usage' => 'One time',
+        'note' => 'The code appears on your order page as soon as the payment is confirmed.',
+        'badge' => 'Gift card',
+        'account_line' => 'Code ready',
+    ],
+
+    'cart' => [
+        'title' => 'Cart',
+        'subtitle' => 'Review your order before you pay.',
+        'empty' => 'Your cart is empty.',
+        'product' => 'Product',
+        'player_id_col' => 'Player ID',
+        'quantity' => 'Quantity',
+        'total' => 'Total',
+        'remove' => 'Remove',
+        'summary' => 'Order summary',
+        'items' => 'Items',
+        'shipping' => 'Delivery',
+        'checkout' => 'Checkout',
+        'keep_shopping' => 'Keep shopping',
+    ],
+
+    'common' => [
+        'currency_egp' => 'EGP',
+        'minutes_ago' => ':count minutes ago',
+        'hours_ago' => ':count hours ago',
+        'days_ago' => ':count days ago',
+        'just_now' => 'just now',
+    ],
+];

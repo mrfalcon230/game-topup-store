@@ -30,7 +30,7 @@
             {{-- Square, and the box is reserved before the file arrives so the
                  grid never jumps. --}}
             <img class="tu-art__img tu-art__img--cover tu-pcard__brand"
-                 src="{{ $__art }}" alt="بطاقة {{ $product->name }} من {{ $product->platform }}"
+                 src="{{ $__art }}" alt="{{ $product->displayTitle() }} — {{ $product->platform }}"
                  width="800" height="800" loading="lazy" decoding="async">
         @else
             <span class="tu-art @if ($__face === '') tu-art--plain @endif">

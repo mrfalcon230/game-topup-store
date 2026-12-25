@@ -34,6 +34,9 @@ class Order extends Model
         'subtotal_minor',
         'total_minor',
         'paid_at',
+        'fulfilled_by',
+        'fulfilled_at',
+        'fulfilment_note',
         'fulfilled_at',
         'cancelled_at',
         'refunded_at',
@@ -50,6 +53,7 @@ class Order extends Model
             'wallet_paid_minor' => 'integer',
             'total_minor' => 'integer',
             'paid_at' => 'datetime',
+            'fulfilled_at' => 'datetime',
             'fulfilled_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
@@ -120,5 +124,11 @@ class Order extends Model
     public function isPaid(): bool
     {
         return $this->status === OrderStatus::Paid;
+    }
+
+    /** The admin who marked a manual top-up as shipped. */
+    public function fulfilledBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'fulfilled_by');
     }
 }

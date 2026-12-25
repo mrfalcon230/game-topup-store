@@ -192,8 +192,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/items/{item}/verify-player', [Admin\OrderController::class, 'verifyPlayerId'])
         ->name('orders.items.verify-player');
+    Route::post('orders/{order}/shipped', [Admin\OrderController::class, 'markShipped'])->name('orders.shipped');
+    Route::post('orders/{order}/failed', [Admin\OrderController::class, 'markFailed'])->name('orders.failed');
     Route::post('orders/{order}/items/{item}/verify-player', [Admin\OrderController::class, 'verifyPlayerId'])
         ->name('orders.items.verify-player');
+    Route::post('orders/{order}/shipped', [Admin\OrderController::class, 'markShipped'])->name('orders.shipped');
+    Route::post('orders/{order}/failed', [Admin\OrderController::class, 'markFailed'])->name('orders.failed');
     Route::post('orders/{order}/confirm', [Admin\OrderController::class, 'confirm'])->name('orders.confirm');
     Route::post('orders/{order}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('orders/{order}/refund', [Admin\OrderController::class, 'refund'])->name('orders.refund');

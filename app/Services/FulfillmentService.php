@@ -26,12 +26,36 @@ class FulfillmentService
 {
     public function fulfill(Order $order): Order
     {
+        // A top-up has no code to hand over: the balance has to be applied to
+        // the player's account. With no automatic driver configured that is a
+        // person's job, so the order stops at «قيد المعالجة» — paid, not
+        // delivered. Marking it fulfilled here would tell the customer their
+        // credit arrived when nothing has moved.
+        $items = $order->items()->with('product')->get();
+        $hasTopup = $items->contains(fn ($item) => $item->player_id !== null);
+
+        if ($hasTopup && ! $this->autoTopUpEnabled()) {
+            if ($order->status->canTransitionTo(OrderStatus::Processing)) {
+                $order->update([
+                    'status' => OrderStatus::Processing,
+                    'fulfilment_note' => 'هنشحنه على حسابك خلال دقايق.',
+                ]);
+            }
+
+            return $order->refresh();
+        }
+
         if (! $order->status->canTransitionTo(OrderStatus::Fulfilled)) {
             throw InvalidOrderTransitionException::between($order->status, OrderStatus::Fulfilled);
         }
 
-        DB::transaction(function () use ($order): void {
-            foreach ($order->items()->with('product')->get() as $item) {
+        DB::transaction(function () use ($order, $items): void {
+            foreach ($items as $item) {
+                // Nothing is claimed from stock for a top-up line.
+                if ($item->player_id !== null) {
+                    continue;
+                }
+
                 // Codes reserved when the order was created are already this
                 // order's; anything left is claimed now (manual/admin orders).
                 $codes = ProductCode::query()
@@ -118,5 +142,18 @@ class FulfillmentService
                 );
             }
         }
+    }
+
+    /**
+     * Is there a driver that can top an account up without a person?
+     *
+     * None is registered yet, so this is false and every top-up waits for an
+     * admin. When a supplier driver lands, it flips this to true and the same
+     * code path delivers immediately.
+     */
+    private function autoTopUpEnabled(): bool
+    {
+        return (bool) config('services.topup.auto_fulfil', false)
+            && app()->bound(\App\Contracts\TopUpDriver::class);
     }
 }

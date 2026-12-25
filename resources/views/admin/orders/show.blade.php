@@ -57,6 +57,30 @@
                 </tbody>
             </table>
 
+            @if ($order->status->value === 'processing')
+                <div class="border-t border-ink-100 bg-amber-50 px-5 py-4">
+                    <p class="text-sm font-bold text-amber-900">قيد المعالجة — الشحن محتاج تدخّل</p>
+                    <p class="mt-1 text-xs text-amber-800">{{ $order->fulfilment_note }}</p>
+                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                        <form method="POST" action="{{ route('admin.orders.shipped', $order) }}">
+                            @csrf
+                            <button class="btn-primary text-sm">تم الشحن</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.orders.failed', $order) }}" class="flex items-center gap-2">
+                            @csrf
+                            <input class="input h-10 w-64 text-sm" name="note" placeholder="سبب الفشل (بيظهر للعميل)" required maxlength="200">
+                            <button class="btn-ghost text-sm text-rose-700">فشل</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
+            @if ($order->fulfilled_at)
+                <p class="border-t border-ink-100 px-5 py-3 text-xs text-ink-500">
+                    اتشحن بواسطة {{ $order->fulfilledBy?->name ?? '—' }} في {{ $order->fulfilled_at->format('Y-m-d H:i') }}
+                </p>
+            @endif
+
             <div class="border-t border-ink-100 px-5 py-4">
                 <h3 class="text-xs font-bold text-ink-500">الأكواد المسلّمة</h3>
                 <ul class="mt-2 space-y-1 font-mono text-xs text-ink-700">

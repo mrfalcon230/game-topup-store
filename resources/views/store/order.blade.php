@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $steps = ['pending' => 'تم الطلب', 'paid' => 'تم الدفع', 'fulfilled' => 'تم التسليم'];
+        $steps = ['pending' => 'تم الطلب', 'paid' => 'تم الدفع', 'processing' => 'قيد المعالجة', 'fulfilled' => 'تم التسليم'];
         $currentIndex = match ($order->status->value) {
             'pending' => 0,
             'paid' => 1,
@@ -67,6 +67,11 @@
                             </div>
                         @endforeach
                     @endforeach
+                </div>
+            @elseif ($order->status->value === 'processing')
+                <div class="px-6 py-10 text-center">
+                    <p class="text-sm font-bold text-amber-800">قيد المعالجة</p>
+                    <p class="mt-1 text-sm text-ink-500">{{ $order->fulfilment_note ?: 'هنشحنه على حسابك خلال دقايق.' }}</p>
                 </div>
             @else
                 <div class="px-6 py-10 text-center">

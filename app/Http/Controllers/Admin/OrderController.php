@@ -50,6 +50,45 @@ class OrderController extends Controller
     }
 
     /**
+     * «تم الشحن»: the balance really is on the account now.
+     *
+     * This is the only way a manual top-up reaches fulfilled, and it records
+     * who did it and when — the customer's question «فين الرصيد؟» has a name
+     * and a timestamp behind it.
+     */
+    public function markShipped(Order $order): RedirectResponse
+    {
+        abort_unless($order->status->canTransitionTo(\App\Enums\OrderStatus::Fulfilled), 403);
+
+        $order->forceFill([
+            'status' => \App\Enums\OrderStatus::Fulfilled,
+            'fulfilled_by' => auth()->id(),
+            'fulfilled_at' => now(),
+            'fulfilment_note' => 'اتشحن على حسابك.',
+        ])->save();
+
+        return redirect()->route('admin.orders.show', $order)
+            ->with('status', 'تم تعليم الأوردر كمتسلّم.');
+    }
+
+    /**
+     * «فشل»: the supplier refused. The order goes back to processing with the
+     * reason the customer can read, and the attempt stays on the record.
+     */
+    public function markFailed(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate(['note' => ['required', 'string', 'max:200']]);
+
+        $order->forceFill([
+            'status' => \App\Enums\OrderStatus::Processing,
+            'fulfilment_note' => $data['note'],
+        ])->save();
+
+        return redirect()->route('admin.orders.show', $order)
+            ->with('status', 'اتسجل سبب الفشل، والأوردر رجع قيد المعالجة.');
+    }
+
+    /**
      * A human looked at the player ID and is satisfied it is the right
      * account. Until this is pressed the order carries the red «مش متأكد»
      * badge, because an automatic check could not confirm it.

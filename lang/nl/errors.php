@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Weet je het zeker?',
     'confirm_cancel' => 'Annuleren',
     'confirm_ok' => 'Ja, doorgaan',
+    'forbidden_action_lead' => 'Je rol in het paneel staat deze actie niet toe. Heb je hem nodig, vraag het dan aan wie de rollen beheert.',
+    'forbidden_action_title' => 'Hier heb je geen recht op',
 ];

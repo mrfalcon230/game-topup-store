@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Emin misin?',
     'confirm_cancel' => 'Vazgeç',
     'confirm_ok' => 'Evet, devam et',
+    'forbidden_action_lead' => 'Paneldeki rolün bu işleme izin vermiyor. Gerekiyorsa rolleri yönetenden iste.',
+    'forbidden_action_title' => 'Bunun için iznin yok',
 ];

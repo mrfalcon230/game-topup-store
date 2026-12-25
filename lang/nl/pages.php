@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => 'Kaarten voor games en abonnementen',
         'meta_description_default' => 'PlayStation-, Xbox-, Steam-, Netflix- en Spotify-kaarten met officiële codes, directe levering en lokale betaling in Egypte.',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => 'Terugbetaling',
         'back_to_top' => 'Naar boven',
     ],
-
     'static' => [
         'about' => [
             'title' => 'Over ons',
             'lead' => 'Topup is een Egyptische winkel in kaarten voor games en digitale abonnementen. We verkopen een code, geen account, en die staat meteen na betaling op de bestelpagina.',
             'sections' => [
-                'what' => ['heading' => 'Wat we verkopen', 'body' => 'Opwaardeerkaarten voor gameplatforms en abonnementen: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox en andere diensten. Elk product toont de prijs in Egyptische pond, en dat bedrag betaal je precies.'],
-                'delivery' => ['heading' => 'Wanneer de code komt', 'body' => 'De code staat meteen na bevestiging van de betaling op de bestelpagina en blijft ook in «Mijn account» staan. Werkt de code niet, dan betalen we het hele bedrag terug.'],
-                'payment' => ['heading' => 'Betaling', 'body' => 'InstaPay, Vodafone Cash, Fawry en Visa/Mastercard. Prijzen worden omgerekend naar jouw valuta terwijl je kijkt, en je betaalt in de valuta die op de betaalpagina staat.'],
+                'what' => [
+                    'heading' => 'Wat we verkopen',
+                    'body' => 'Opwaardeerkaarten voor gameplatforms en abonnementen: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox en andere diensten. Elk product toont de prijs in Egyptische pond, en dat bedrag betaal je precies.',
+                ],
+                'delivery' => [
+                    'heading' => 'Wanneer de code komt',
+                    'body' => 'De code staat meteen na bevestiging van de betaling op de bestelpagina en blijft ook in «Mijn account» staan. Werkt de code niet, dan betalen we het hele bedrag terug.',
+                ],
+                'payment' => [
+                    'heading' => 'Betaling',
+                    'body' => 'InstaPay, Vodafone Cash, Fawry en Visa/Mastercard. Prijzen worden omgerekend naar jouw valuta terwijl je kijkt, en je betaalt in de valuta die op de betaalpagina staat.',
+                ],
             ],
         ],
         'refunds' => [
             'title' => 'Voorwaarden voor terugbetaling',
             'lead' => 'Een digitale code gaat niet terug nadat hij is getoond, behalve als hij niet werkt. Wanneer we alles terugbetalen staat hieronder.',
             'sections' => [
-                'when_full' => ['heading' => 'Wanneer we alles terugbetalen', 'body' => 'Als de code die je kreeg ongeldig is of al gebruikt was, of als het bedrag dat op je account kwam anders is dan je kocht. Volledige garantie, zonder kosten.'],
-                'when_decide' => ['heading' => 'Wanneer we eerst kijken', 'body' => 'De termijn begint op het moment dat je de code opent. Zijn er 14 dagen sinds de aankoop en heb je hem niet geprobeerd te gebruiken, dan kijken we eerst en beslissen daarna.'],
-                'how' => ['heading' => 'Hoe je terugbetaling vraagt', 'body' => 'Schrijf ons via de contactpagina met het bestelnummer en wat er misging. We antwoorden dezelfde werkdag en het geld gaat terug via dezelfde betaalmethode.'],
-                'excluded' => ['heading' => 'Wanneer er geen terugbetaling is', 'body' => 'Als de code gebruikt is of als saldo op je platformaccount staat, of als het probleem in jouw account zit en niet in de code.'],
+                'when_full' => [
+                    'heading' => 'Wanneer we alles terugbetalen',
+                    'body' => 'Als de code die je kreeg ongeldig is of al gebruikt was, of als het bedrag dat op je account kwam anders is dan je kocht. Volledige garantie, zonder kosten.',
+                ],
+                'when_decide' => [
+                    'heading' => 'Wanneer we eerst kijken',
+                    'body' => 'De termijn begint op het moment dat je de code opent. Zijn er 14 dagen sinds de aankoop en heb je hem niet geprobeerd te gebruiken, dan kijken we eerst en beslissen daarna.',
+                ],
+                'how' => [
+                    'heading' => 'Hoe je terugbetaling vraagt',
+                    'body' => 'Schrijf ons via de contactpagina met het bestelnummer en wat er misging. We antwoorden dezelfde werkdag en het geld gaat terug via dezelfde betaalmethode.',
+                ],
+                'excluded' => [
+                    'heading' => 'Wanneer er geen terugbetaling is',
+                    'body' => 'Als de code gebruikt is of als saldo op je platformaccount staat, of als het probleem in jouw account zit en niet in de code.',
+                ],
             ],
         ],
         'terms' => [
             'title' => 'Gebruiksvoorwaarden',
             'lead' => 'De winkel gebruiken betekent dat je deze voorwaarden accepteert. Ze zijn in gewone taal geschreven en we veranderen ze niet zonder bericht.',
             'sections' => [
-                'account' => ['heading' => 'Je account', 'body' => 'Je bent verantwoordelijk voor de gegevens van je account en voor elke bestelling die ermee wordt gedaan. Denk je dat iemand in je account zit, wijzig dan je wachtwoord en schrijf ons.'],
-                'order_payment' => ['heading' => 'Bestelling en betaling', 'body' => 'De bestelling is bevestigd na betaling. De prijs op de betaalpagina is wat er wordt afgeschreven, en die verandert daarna niet meer.'],
-                'allowed_use' => ['heading' => 'Wat is toegestaan', 'body' => 'Kaarten zijn voor eigen gebruik of om cadeau te doen. Grootschalige doorverkoop, of pogingen om codes met automatische middelen eruit te halen, zijn niet toegestaan.'],
-                'liability' => ['heading' => 'Aansprakelijkheid', 'body' => 'Wij staan in voor de levering van een werkende code. We zijn niet verantwoordelijk als een platform je account opschort of zijn voorwaarden wijzigt.'],
+                'account' => [
+                    'heading' => 'Je account',
+                    'body' => 'Je bent verantwoordelijk voor de gegevens van je account en voor elke bestelling die ermee wordt gedaan. Denk je dat iemand in je account zit, wijzig dan je wachtwoord en schrijf ons.',
+                ],
+                'order_payment' => [
+                    'heading' => 'Bestelling en betaling',
+                    'body' => 'De bestelling is bevestigd na betaling. De prijs op de betaalpagina is wat er wordt afgeschreven, en die verandert daarna niet meer.',
+                ],
+                'allowed_use' => [
+                    'heading' => 'Wat is toegestaan',
+                    'body' => 'Kaarten zijn voor eigen gebruik of om cadeau te doen. Grootschalige doorverkoop, of pogingen om codes met automatische middelen eruit te halen, zijn niet toegestaan.',
+                ],
+                'liability' => [
+                    'heading' => 'Aansprakelijkheid',
+                    'body' => 'Wij staan in voor de levering van een werkende code. We zijn niet verantwoordelijk als een platform je account opschort of zijn voorwaarden wijzigt.',
+                ],
             ],
         ],
         'privacy' => [
             'title' => 'Privacy',
             'lead' => 'We verzamelen zo weinig gegevens als mogelijk: alleen wat nodig is om een bestelling af te ronden en je account te laten werken.',
             'sections' => [
-                'collected' => ['heading' => 'Wat we verzamelen', 'body' => 'Naam, e-mailadres en telefoonnummer als je dat geeft, plus de gegevens van je bestellingen. Betaalgegevens leest de betaalgateway en wij bewaren ze niet.'],
-                'used_for' => ['heading' => 'Waarvoor', 'body' => 'Om bestellingen af te ronden, de code te sturen, vragen over terugbetaling te beantwoorden en de winkel tegen fraude te beschermen.'],
-                'who_sees' => ['heading' => 'Wie ze ziet', 'body' => 'Ons supportteam en de betaalgateway, voor zover dat voor de betaling nodig is. We verkopen je gegevens niet en delen ze met niemand anders.'],
-                'rights' => ['heading' => 'Je rechten', 'body' => 'Je kunt via de contactpagina een kopie van je gegevens of verwijdering vragen, met het e-mailadres van je account.'],
+                'collected' => [
+                    'heading' => 'Wat we verzamelen',
+                    'body' => 'Naam, e-mailadres en telefoonnummer als je dat geeft, plus de gegevens van je bestellingen. Betaalgegevens leest de betaalgateway en wij bewaren ze niet.',
+                ],
+                'used_for' => [
+                    'heading' => 'Waarvoor',
+                    'body' => 'Om bestellingen af te ronden, de code te sturen, vragen over terugbetaling te beantwoorden en de winkel tegen fraude te beschermen.',
+                ],
+                'who_sees' => [
+                    'heading' => 'Wie ze ziet',
+                    'body' => 'Ons supportteam en de betaalgateway, voor zover dat voor de betaling nodig is. We verkopen je gegevens niet en delen ze met niemand anders.',
+                ],
+                'rights' => [
+                    'heading' => 'Je rechten',
+                    'body' => 'Je kunt via de contactpagina een kopie van je gegevens of verwijdering vragen, met het e-mailadres van je account.',
+                ],
             ],
         ],
         'security' => [
             'title' => 'Veiligheid van de winkel',
             'lead' => 'We verkopen codes en digitale portemonnees, dus je gegevens en je geld zitten er middenin. Deze pagina zegt wat we beschermen, wat we van je verwachten en hoe je het meldt als er iets niet klopt.',
             'sections' => [
-                'protect' => ['heading' => 'Wat we beschermen', 'body' => 'Je wachtwoord wordt gehasht opgeslagen en komt nooit in een log terecht. Betaalgegevens gaan rechtstreeks naar de gateway en je kaartnummer bewaren we niet. De hele verbinding met de site loopt over HTTPS, en cookies gaan alleen over HTTPS.'],
-                'expected' => ['heading' => 'Wat we van je verwachten', 'body' => 'Een lang wachtwoord dat je nergens anders gebruikt. Denk je dat iemand het kent, wijzig het dan meteen vanuit je account. We vragen nooit om je wachtwoord of een verificatiecode via een bericht of telefoon.'],
-                'report' => ['heading' => 'Hoe je een lek meldt', 'body' => 'Schrijf naar :security_email wat je hebt gevonden en hoe je het herhaalt. We antwoorden en lossen het op voor er iets naar buiten gaat, en noemen je naam niet zonder je toestemming.'],
-                'forbidden' => ['heading' => 'Wat niet mag', 'body' => 'Probeer niet in het account van iemand anders te komen, verwijder geen gegevens en doe geen belastingstests op de echte winkel. Wil je iets testen, zeg het eerst en we spreken het af.'],
-                'incident' => ['heading' => 'Als er iets stukgaat', 'body' => 'We maken elke dag een back-up en kunnen de winkel binnen een paar minuten terugzetten. Bij een storing of een probleem met je bestelling is de contactpagina de snelste weg.'],
+                'protect' => [
+                    'heading' => 'Wat we beschermen',
+                    'body' => 'Je wachtwoord wordt gehasht opgeslagen en komt nooit in een log terecht. Betaalgegevens gaan rechtstreeks naar de gateway en je kaartnummer bewaren we niet. De hele verbinding met de site loopt over HTTPS, en cookies gaan alleen over HTTPS.',
+                ],
+                'expected' => [
+                    'heading' => 'Wat we van je verwachten',
+                    'body' => 'Een lang wachtwoord dat je nergens anders gebruikt. Denk je dat iemand het kent, wijzig het dan meteen vanuit je account. We vragen nooit om je wachtwoord of een verificatiecode via een bericht of telefoon.',
+                ],
+                'report' => [
+                    'heading' => 'Hoe je een lek meldt',
+                    'body' => 'Schrijf naar :security_email wat je hebt gevonden en hoe je het herhaalt. We antwoorden en lossen het op voor er iets naar buiten gaat, en noemen je naam niet zonder je toestemming.',
+                ],
+                'forbidden' => [
+                    'heading' => 'Wat niet mag',
+                    'body' => 'Probeer niet in het account van iemand anders te komen, verwijder geen gegevens en doe geen belastingstests op de echte winkel. Wil je iets testen, zeg het eerst en we spreken het af.',
+                ],
+                'incident' => [
+                    'heading' => 'Als er iets stukgaat',
+                    'body' => 'We maken elke dag een back-up en kunnen de winkel binnen een paar minuten terugzetten. Bij een storing of een probleem met je bestelling is de contactpagina de snelste weg.',
+                ],
             ],
         ],
         'faq' => [
             'title' => 'Veelgestelde vragen',
             'lead' => 'De vragen die het vaakst langskomen, met een kort antwoord.',
             'sections' => [
-                'delivery' => ['heading' => 'Wanneer komt de code?', 'body' => 'Meteen na bevestiging van de betaling op de bestelpagina, en ook in «Mijn account».'],
-                'not_working' => ['heading' => 'De code werkt niet, wat nu?', 'body' => 'Stuur het bestelnummer en wat er gebeurt via de contactpagina, dan vervangen we de code of betalen we alles terug.'],
-                'pay_card' => ['heading' => 'Kan ik met een kaart betalen?', 'body' => 'Ja, Visa en Mastercard, en ook InstaPay, Vodafone Cash en Fawry.'],
-                'currency' => ['heading' => 'Zijn de prijzen in pond of in dollar?', 'body' => 'De basisprijs is in Egyptische pond. Wissel je bovenin van valuta, dan worden de prijzen omgerekend tegen de koers van de dag, en je betaalt in de valuta die op de betaalpagina staat.'],
-                'refund' => ['heading' => 'Kan ik een code terugsturen?', 'body' => 'Werkt hij niet, dan wel, en volledig. Is hij gebruikt of als saldo op je account gezet, dan niet. De details staan bij de terugbetalingsvoorwaarden.'],
+                'delivery' => [
+                    'heading' => 'Wanneer komt de code?',
+                    'body' => 'Meteen na bevestiging van de betaling op de bestelpagina, en ook in «Mijn account».',
+                ],
+                'not_working' => [
+                    'heading' => 'De code werkt niet, wat nu?',
+                    'body' => 'Stuur het bestelnummer en wat er gebeurt via de contactpagina, dan vervangen we de code of betalen we alles terug.',
+                ],
+                'pay_card' => [
+                    'heading' => 'Kan ik met een kaart betalen?',
+                    'body' => 'Ja, Visa en Mastercard, en ook InstaPay, Vodafone Cash en Fawry.',
+                ],
+                'currency' => [
+                    'heading' => 'Zijn de prijzen in pond of in dollar?',
+                    'body' => 'De basisprijs is in Egyptische pond. Wissel je bovenin van valuta, dan worden de prijzen omgerekend tegen de koers van de dag, en je betaalt in de valuta die op de betaalpagina staat.',
+                ],
+                'refund' => [
+                    'heading' => 'Kan ik een code terugsturen?',
+                    'body' => 'Werkt hij niet, dan wel, en volledig. Is hij gebruikt of als saldo op je account gezet, dan niet. De details staan bij de terugbetalingsvoorwaarden.',
+                ],
             ],
         ],
         'list_separator' => ', ',
@@ -92,12 +165,10 @@ return [
             'contact' => 'Contact',
         ],
     ],
-
     'payment' => [
         'available' => 'Je kunt nu betalen via :gateways. Prijzen worden omgerekend naar jouw valuta terwijl je kijkt, en je betaalt in de valuta die op de betaalpagina staat.',
         'gateways' => 'De betaling loopt via de gateways die op de betaalpagina staan: :gateways.',
     ],
-
     'contact' => [
         'title' => 'Contact',
         'lead' => 'Een probleem met een code of een vraag voor je koopt? Schrijf het hier. Het bericht komt bij het winkelteam en we antwoorden dezelfde werkdag op het adres dat je opgeeft.',
@@ -114,7 +185,6 @@ return [
         'more_title' => 'Meer details nodig?',
         'honeypot_label' => 'Site',
     ],
-
     'auth' => [
         'login_title' => 'Inloggen op je account',
         'login_heading' => 'Inloggen',
@@ -142,7 +212,6 @@ return [
         'new_password' => 'Nieuw wachtwoord',
         'reset_submit' => 'Wachtwoord opslaan',
     ],
-
     'checkout' => [
         'title' => 'Bestelling afronden en betalen',
         'heading' => 'Bestelling afronden',
@@ -162,8 +231,21 @@ return [
         'terms_note' => 'Door op Betalen te klikken accepteer je de gebruiksvoorwaarden.',
         'order_summary' => 'Bestelling',
         'total' => 'Totaal',
+        'manual_title' => 'Handmatige betaling',
+        'manual_lead' => 'Stuur het bedrag naar :method en upload daarna een foto van de bon. Wij controleren hem en bevestigen je bestelling zo snel we kunnen.',
+        'manual_number' => 'Rekeningnummer',
+        'manual_name' => 'Rekeninghouder',
+        'manual_instructions' => 'Instructies voor de overschrijving',
+        'choose_method' => 'Kies een betaalmethode',
+        'receipt' => 'Foto van de bon',
+        'receipt_hint' => 'JPG, PNG of PDF, maximaal 4 MB.',
+        'receipt_required' => 'Upload de foto van de bon voordat je de bestelling verstuurt.',
+        'transaction_ref' => 'Transactienummer',
+        'transaction_ref_hint' => 'Het nummer dat in het bericht van de overschrijving staat.',
+        'submit_receipt' => 'Bestelling ter controle versturen',
+        'receipt_sent' => 'We hebben je bon en de bestelling wacht op controle.',
+        'no_manual_methods' => 'Er is nu geen handmatige betaalmethode beschikbaar.',
     ],
-
     'order' => [
         'track_title' => 'Bestelling volgen',
         'reference_label' => 'Bestelnummer',
@@ -187,8 +269,14 @@ return [
         'quantity' => 'Aantal: :count',
         'total' => 'Totaal',
         'payment_line' => 'Betaling: :provider · :status',
+        'awaiting_review' => 'Wacht op bon',
+        'awaiting_review_note' => 'We hebben je bon. We controleren hem en bevestigen de bestelling; je codes staan hier zodra die bevestigd is.',
+        'rejected' => 'Bon afgewezen',
+        'rejected_note' => 'We konden deze bon niet bevestigen. Bekijk de reden en upload een andere.',
+        'rejection_reason' => 'Reden van afwijzing',
+        'upload_again' => 'Andere bon uploaden',
+        'step_review' => 'Controle',
     ],
-
     'track' => [
         'title' => 'Bestelling volgen',
         'heading' => 'Volg je bestelling',
@@ -200,7 +288,6 @@ return [
         'total' => 'Totaal',
         'open_full' => 'Bestelpagina openen',
     ],
-
     'home' => [
         'meta_category' => ':name-kaarten met officiële codes, directe levering en lokale betaling in Egypte. Kies bij Topup het onderdeel dat bij je past.',
         'meta_default' => 'Koop PlayStation-, Xbox-, Steam-, Google Play-, Netflix- en Spotify-kaarten met officiële codes, directe levering en lokale betaling in Egypte.',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => 'Winkelwagen',
         'nav_account' => 'Mijn account',
     ],
-
     'account' => [
         'title' => 'Mijn account',
         'greeting' => 'Hallo :name',
@@ -293,7 +379,6 @@ return [
         'all_movements' => 'Alle saldobewegingen',
         'admin_panel' => 'Beheer',
     ],
-
     'cart_page' => [
         'title' => 'Winkelwagen — je kaarten voor je betaalt',
         'empty_title' => 'Je winkelwagen is leeg',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => 'Digitaal — direct',
         'total' => 'Totaal',
     ],
-
     'product_page' => [
         'breadcrumb_home' => 'Homepage',
         'back_to_products' => '→ Terug naar producten',
@@ -327,7 +411,6 @@ return [
         'review_pending' => 'wacht op controle',
         'customer' => 'Klant',
     ],
-
     'wallet' => [
         'title' => 'Mijn portemonnee',
         'lead' => 'Je saldo in de winkel, te gebruiken bij het afrekenen.',
@@ -342,7 +425,6 @@ return [
         'balance_after' => 'Saldo daarna',
         'empty' => 'Nog geen bewegingen.',
     ],
-
     'partials' => [
         'or' => 'of',
         'sign_in_with' => 'Inloggen met :provider',
@@ -353,4 +435,30 @@ return [
         'region_TR' => 'Turkije',
         'card_label' => 'Opwaardeerkaart · :region',
     ],
+    'home.all_offers' => 'Alle aanbiedingen',
+    'home.apply_filters' => 'Toepassen',
+    'home.delivery_instant_short' => 'Direct na betaling geleverd',
+    'home.empty_query' => 'Er is geen kaart met de naam «:query». Probeer een ander woord of bekijk alle kaarten.',
+    'home.empty_section' => 'Er zijn nu geen kaarten in dit onderdeel.',
+    'home.empty_title' => 'Geen resultaten',
+    'home.group_cards' => 'Cadeaukaarten',
+    'home.group_games' => 'Games',
+    'home.group_mobile' => 'Mobiel',
+    'home.group_social' => 'Sociaal',
+    'home.group_subs' => 'Abonnementen',
+    'home.group_wallets' => 'Digitale wallets',
+    'home.minutes' => 'min',
+    'home.percent_off' => ':percent% korting',
+    'home.seconds' => 'sec',
+    'home.shop_by_platform' => 'Kopen per platform',
+    'home.sort_cheapest' => 'Goedkoopst eerst',
+    'home.sort_priciest' => 'Duurst eerst',
+    'home.today_offers' => 'Aanbiedingen van vandaag',
+    'home.trust_delivery' => 'Directe levering',
+    'home.trust_delivery_body' => 'De code staat op de bestelpagina zodra de betaling is bevestigd',
+    'home.trust_pay' => 'Veilig betalen',
+    'home.trust_pay_body' => 'Je gegevens blijven beschermd',
+    'home.trust_support' => 'WhatsApp-support',
+    'home.trust_support_body' => 'We antwoorden de hele dag op hetzelfde nummer',
+    'home.upto' => 'Tot :cap EGP',
 ];

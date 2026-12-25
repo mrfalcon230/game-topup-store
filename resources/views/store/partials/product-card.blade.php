@@ -17,14 +17,19 @@
     $__region = ['EG' => 'مصر', 'SA' => 'السعودية', 'AE' => 'الإمارات', 'US' => 'أمريكا', 'TR' => 'تركيا'][$product->region] ?? $product->region;
 @endphp
 <article class="tu-pcard">
-    <a href="{{ route('store.show', $product) }}" class="tu-pcard__art"
-       aria-label="{{ $product->name }}">
+    {{-- No aria-label: the link is named by what is inside it (the artwork's
+         alt and the price), and a name that does not contain the visible text
+         fails the label-content audit. --}}
+    <a href="{{ route('store.show', $product) }}" class="tu-pcard__art">
         {{-- The discount was stored and never drawn, so a card on offer looked
              like one at full price. The pill sits on the artwork corner, where
              the design already put it, and the struck-through price stays in
              the price row. --}}
         @if (! empty($__row['discount_percent']))
-            <span class="tu-pcard__off">{{ \App\Support\Ui::num($__row['discount_percent']) }}٪</span>
+            {{-- Decorative: the same discount is written out in the price row,
+                 and the link's name is the product, so this must not become
+                 visible text the name has to contain. --}}
+            <span class="tu-pcard__off" aria-hidden="true">{{ __('pages.home.percent_off', ['percent' => \App\Support\Ui::num($__row['discount_percent'])]) }}</span>
         @endif
         @if ($__art)
             {{-- Square, and the box is reserved before the file arrives so the

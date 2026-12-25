@@ -6,17 +6,17 @@
 
 @section('content')
     <div class="mb-4 flex flex-wrap items-center gap-2">
-        <a href="{{ route('admin.codes.export') }}" class="btn-ghost">تصدير CSV</a>
+        <a href="{{ route('admin.codes.export') }}" class="btn-ghost">{{ __('admin.codes.export') }}</a>
         <form method="POST" action="{{ route('admin.codes.import') }}" enctype="multipart/form-data" class="flex items-center gap-2">
             @csrf
             <input type="file" name="file" accept=".csv,text/csv" class="text-xs" required>
-            <button class="btn-ghost">استيراد CSV</button>
+            <button class="btn-ghost">{{ __('admin.codes.import') }}</button>
         </form>
         <p class="text-xs text-ink-500">صيغة الملف: <span class="font-mono">sku,code</span></p>
     </div>
 
     <div class="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <section class="card overflow-hidden">
+        <section class="card overflow-hidden overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
@@ -44,7 +44,7 @@
         </section>
 
         <aside class="card h-fit p-6">
-            <h2 class="text-sm font-bold">إضافة أكواد</h2>
+            <h2 class="text-sm font-bold">{{ __('admin.codes.add_title') }}</h2>
             <p class="mt-1 text-xs text-ink-500">كود في كل سطر.</p>
             <form method="POST" action="{{ route('admin.codes.store') }}" class="mt-4">
                 @csrf
@@ -55,11 +55,11 @@
                     @endforeach
                 </select>
 
-                <label class="label mt-3" for="codes">الأكواد</label>
+                <label class="label mt-3" for="codes">{{ __('admin.codes.codes') }}</label>
                 <textarea class="input font-mono text-xs" id="codes" name="codes" rows="6" placeholder="ABCD-1234-EFGH" required></textarea>
                 @error('codes')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
 
-                <button class="btn-primary mt-4 w-full">أضف</button>
+                <button class="btn-primary mt-4 w-full">{{ __('admin.codes.add') }}</button>
             </form>
         </aside>
     </div>

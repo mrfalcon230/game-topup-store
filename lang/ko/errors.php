@@ -29,4 +29,6 @@ return [
     'confirm_title' => '정말 하시겠어요?',
     'confirm_cancel' => '취소',
     'confirm_ok' => '네, 계속',
+    'forbidden_action_lead' => '관리자 화면에서의 역할이 이 작업을 허용하지 않습니다. 필요하면 역할을 관리하는 사람에게 요청하세요.',
+    'forbidden_action_title' => '이 작업 권한이 없습니다',
 ];

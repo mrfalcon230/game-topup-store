@@ -7,6 +7,7 @@ use App\Http\Middleware\CaptureAuditContext;
 use App\Http\Middleware\EnsureApiScope;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Middleware\InstallerGate;
 use App\Http\Middleware\MaintenanceMode;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -19,6 +20,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -30,12 +32,28 @@ if (! headers_sent()) {
     header_remove('X-Powered-By');
 }
 
+// A fresh copy has no .env, and Laravel's own default environment is
+// production: the app would refuse to boot (demo payment gateway, no APP_KEY)
+// before the installer could offer a single page. The installer owns the first
+// .env: it is a copy of .env.example, and step three fills in the real values.
+if (! is_file(__DIR__.'/../.env')
+    && is_file(__DIR__.'/../.env.example')
+    && ! is_file(__DIR__.'/../storage/app/installed.lock')) {
+    @copy(__DIR__.'/../.env.example', __DIR__.'/../.env');
+    @chmod(__DIR__.'/../.env', 0600);
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            // The installer lives outside the web group so its first screen can
+            // answer before an APP_KEY exists. See routes/install.php.
+            Route::middleware(InstallerGate::class)->group(base_path('routes/install.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Proxies are trusted from config('trustedproxy.proxies'), set in

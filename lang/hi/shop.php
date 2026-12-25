@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'गेम कार्ड और सब्सक्रिप्शन',
-
     'nav' => [
         'all_cards' => 'सभी कार्ड',
         'menu' => 'मेन्यू',
@@ -21,7 +20,6 @@ return [
         'theme' => 'थीम',
         'currency' => 'मुद्रा',
     ],
-
     'footer' => [
         'shop' => 'स्टोर',
         'account' => 'मेरा खाता',
@@ -38,8 +36,8 @@ return [
         'track' => 'ऑर्डर ट्रैक करें',
         'rights' => 'सर्वाधिकार सुरक्षित',
         'blurb' => 'गेम कार्ड और डिजिटल सब्सक्रिप्शन: कोड कुछ ही सेकंड में आ जाता है।',
+        'developer_aria' => 'Mahmoud Gamal द्वारा बनाया गया',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'कुछ ही सेकंड में कोई भी खाता रिचार्ज करें',
@@ -47,13 +45,11 @@ return [
         'cta' => 'कार्ड देखें',
         'micro' => 'तुरंत डिलीवरी · स्थानीय भुगतान · पैसे वापसी की गारंटी',
     ],
-
     'trust' => [
         'instant' => 'तुरंत डिलीवरी',
         'local_payment' => 'स्थानीय भुगतान',
         'refund' => 'पैसे वापसी की गारंटी',
     ],
-
     'product' => [
         'price' => 'कीमत',
         'includes_fees' => 'सभी शुल्क शामिल हैं।',
@@ -76,7 +72,6 @@ return [
         'usage' => 'इस्तेमाल',
         'one_time' => 'एक बार',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'सीधा रिचार्ज',
@@ -86,7 +81,6 @@ return [
         'badge' => 'आईडी से रिचार्ज',
         'account_line' => 'खाते में जुड़ा',
     ],
-
     'code' => [
         'title' => ':name कार्ड',
         'format' => 'डिजिटल कोड',
@@ -96,7 +90,6 @@ return [
         'badge' => 'कोड वाला कार्ड',
         'account_line' => 'कोड तैयार',
     ],
-
     'cart' => [
         'title' => 'कार्ट',
         'subtitle' => 'भुगतान से पहले ऑर्डर देख लें।',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'भुगतान पर जाएँ',
         'keep_shopping' => 'और खरीदें',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count मिनट पहले',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count दिन पहले',
         'just_now' => 'अभी',
     ],
+    'nav.aria' => 'नेविगेशन',
+    'nav.home' => 'होम',
+    'nav.orders' => 'मेरे ऑर्डर',
+    'nav.store' => 'दुकान',
 ];

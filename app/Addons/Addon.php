@@ -64,6 +64,24 @@ class Addon extends Model
         return $query->where('enabled', true);
     }
 
+    /**
+     * The description in the reader's language, falling back to English and
+     * then to whatever language the addon did ship.
+     */
+    public function descriptionIn(?string $locale = null): ?string
+    {
+        $map = $this->manifest['description'] ?? null;
+
+        if (! is_array($map) || $map === []) {
+            return $this->description;
+        }
+
+        $locale = strtolower($locale ?? (string) app()->getLocale());
+        $short = substr($locale, 0, 2);
+
+        return $map[$locale] ?? $map[$short] ?? $map['en'] ?? (array_values($map)[0] ?? $this->description);
+    }
+
     public function folder(): string
     {
         return rtrim((string) config('addons.path', base_path('addons')), '/').'/'.$this->slug;

@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Kaarten voor games en abonnementen',
-
     'nav' => [
         'all_cards' => 'Alle kaarten',
         'menu' => 'Menu',
@@ -21,7 +20,6 @@ return [
         'theme' => 'Thema',
         'currency' => 'Valuta',
     ],
-
     'footer' => [
         'shop' => 'Winkel',
         'account' => 'Mijn account',
@@ -38,8 +36,8 @@ return [
         'track' => 'Bestelling volgen',
         'rights' => 'Alle rechten voorbehouden',
         'blurb' => 'Kaarten voor games en digitale abonnementen: de code komt binnen enkele seconden.',
+        'developer_aria' => 'Ontwikkeld door Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Waardeer elk account op in een paar seconden',
@@ -47,13 +45,11 @@ return [
         'cta' => 'Bekijk de kaarten',
         'micro' => 'Directe levering · Lokale betaling · Geld-terug-garantie',
     ],
-
     'trust' => [
         'instant' => 'Directe levering',
         'local_payment' => 'Lokale betaling',
         'refund' => 'Geld-terug-garantie',
     ],
-
     'product' => [
         'price' => 'Prijs',
         'includes_fees' => 'Alle kosten inbegrepen.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'Gebruik',
         'one_time' => 'Eenmalig',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Directe opwaardering',
@@ -86,7 +81,6 @@ return [
         'badge' => 'Opwaarderen via ID',
         'account_line' => 'Op account gezet',
     ],
-
     'code' => [
         'title' => 'Kaart :name',
         'format' => 'Digitale code',
@@ -96,7 +90,6 @@ return [
         'badge' => 'Kaart met code',
         'account_line' => 'Code klaar',
     ],
-
     'cart' => [
         'title' => 'Winkelwagen',
         'subtitle' => 'Controleer je bestelling voor je betaalt.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'Afrekenen',
         'keep_shopping' => 'Verder winkelen',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count minuten geleden',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count dagen geleden',
         'just_now' => 'net nu',
     ],
+    'nav.aria' => 'Navigatie',
+    'nav.home' => 'Start',
+    'nav.orders' => 'Mijn bestellingen',
+    'nav.store' => 'Winkel',
 ];

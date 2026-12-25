@@ -7,7 +7,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Tarjetas de juego y suscripciones',
-
     'nav' => [
         'all_cards' => 'Todas las tarjetas',
         'menu' => 'Menú',
@@ -22,7 +21,6 @@ return [
         'theme' => 'Tema',
         'currency' => 'Moneda',
     ],
-
     'footer' => [
         'shop' => 'Tienda',
         'account' => 'Mi cuenta',
@@ -39,8 +37,8 @@ return [
         'track' => 'Seguir un pedido',
         'rights' => 'Todos los derechos reservados',
         'blurb' => 'Tarjetas de juego y suscripciones digitales con el código en tus manos en segundos.',
+        'developer_aria' => 'Desarrollado por Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Recarga cualquier cuenta en segundos',
@@ -48,13 +46,11 @@ return [
         'cta' => 'Ver las tarjetas',
         'micro' => 'Entrega inmediata · Pago local · Garantía de reembolso',
     ],
-
     'trust' => [
         'instant' => 'Entrega inmediata',
         'local_payment' => 'Pago local',
         'refund' => 'Garantía de reembolso',
     ],
-
     'product' => [
         'price' => 'Precio',
         'includes_fees' => 'Todas las comisiones incluidas.',
@@ -77,7 +73,6 @@ return [
         'usage' => 'Uso',
         'one_time' => 'Una sola vez',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Recarga directa',
@@ -87,7 +82,6 @@ return [
         'badge' => 'Recarga por ID',
         'account_line' => 'Añadido a la cuenta',
     ],
-
     'code' => [
         'title' => 'Tarjeta :name',
         'format' => 'Código digital',
@@ -97,7 +91,6 @@ return [
         'badge' => 'Tarjeta de código',
         'account_line' => 'Código listo',
     ],
-
     'cart' => [
         'title' => 'Carrito',
         'subtitle' => 'Revisa tu pedido antes de pagar.',
@@ -113,7 +106,6 @@ return [
         'checkout' => 'Finalizar la compra',
         'keep_shopping' => 'Seguir comprando',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => 'hace :count minutos',
@@ -121,4 +113,8 @@ return [
         'days_ago' => 'hace :count días',
         'just_now' => 'ahora mismo',
     ],
+    'nav.aria' => 'Navegación',
+    'nav.home' => 'Inicio',
+    'nav.orders' => 'Mis pedidos',
+    'nav.store' => 'Tienda',
 ];

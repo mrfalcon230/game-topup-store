@@ -5,14 +5,14 @@
  *
  * The shop speaks Egyptian to its customers on purpose — that voice is the
  * storefront's. The panel is different: an admin screen and its messages are
- * written in Modern Standard Arabic so they read the same to every operator and translate
+ * written in فصحى so they read the same to every operator and translate
  * cleanly. This scan draws that line and refuses a build that crosses it.
  *
  *   php scripts/scan-colloquial-ar.php            # summary by area
  *   php scripts/scan-colloquial-ar.php --list     # every hit, file:line
- *   php scripts/scan-colloquial-ar.php --strict   # exit 1 while the panel is not fully standard Arabic
+ *   php scripts/scan-colloquial-ar.php --strict   # exit 1 while the panel is not فصحى
  *
- * The panel is being moved to standard Arabic screen by screen, so the scan reports by
+ * The panel is being moved to فصحى screen by screen, so the scan reports by
  * default and only fails a build under --strict. Either way it prints the
  * count, so a delivery says out loud how much of the panel still speaks
  * Egyptian.
@@ -22,9 +22,8 @@ $list = in_array('--list', $argv, true);
 $strict = in_array('--strict', $argv, true);
 
 /**
- * Words that mark a sentence as Egyptian dialect rather than standard Arabic. Matched as whole
- * tokens, never as substrings: the word for "project" is standard and merely starts
- * with the negation particle.
+ * Words that mark a sentence as Egyptian rather than فصحى. Matched as whole
+ * tokens, never as substrings: «مشروع» is فصحى and starts with «مش».
  */
 $markers = [
     'مش', 'مفيش', 'مافيش', 'دلوقتي', 'دلوقت', 'عشان', 'علشان', 'كده', 'كدا', 'كدة',
@@ -35,7 +34,7 @@ $markers = [
     'يسطا', 'ياعم', 'أهو', 'اهو', 'خلاص',
 ];
 
-/** Paths whose Arabic must be standard. Everything else is the shop's own voice. */
+/** Paths whose Arabic must be فصحى. Everything else is the shop's own voice. */
 $mustBeFusha = [
     'resources/views/admin/',
     'app/Http/Controllers/Admin/',

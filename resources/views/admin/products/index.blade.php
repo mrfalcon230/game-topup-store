@@ -11,21 +11,21 @@
         <div class="flex items-center gap-2">
             {{-- Two tabs, not a checkbox: archived products are a different
                  list, and a seller looking for one needs to land on it. --}}
-            <a href="{{ route('admin.products.index') }}" class="btn-ghost px-3 py-1.5 text-xs {{ $archived ? '' : 'border-ink-300' }}">المعروض</a>
-            <a href="{{ route('admin.products.index', ['archived' => 1]) }}" class="btn-ghost px-3 py-1.5 text-xs {{ $archived ? 'border-ink-300' : '' }}">المؤرشف</a>
-            <a href="{{ route('admin.products.create') }}" class="btn-primary">منتج جديد</a>
+            <a href="{{ route('admin.products.index') }}" class="btn-ghost px-3 py-1.5 text-xs {{ $archived ? '' : 'border-ink-300' }}">{{ __('admin.products.tab_listed') }}</a>
+            <a href="{{ route('admin.products.index', ['archived' => 1]) }}" class="btn-ghost px-3 py-1.5 text-xs {{ $archived ? 'border-ink-300' : '' }}">{{ __('admin.products.tab_archived') }}</a>
+            <a href="{{ route('admin.products.create') }}" class="btn-primary">{{ __('admin.products.new') }}</a>
         </div>
     </div>
 
-    <section class="card overflow-hidden">
+    <section class="card overflow-hidden overflow-x-auto">
         <table class="w-full table-fixed text-sm sm:table-auto">
             <thead class="bg-ink-50 text-xs text-ink-500">
                 <tr>
                     <th class="w-[44%] px-3 py-3 text-start font-medium sm:w-auto sm:px-5">المنتج</th>
                     <th class="hidden px-3 py-3 text-start font-medium sm:table-cell">SKU</th>
                     <th class="hidden px-3 py-3 text-start font-medium sm:table-cell">المنصة</th>
-                    <th class="w-[26%] px-3 py-3 text-start font-medium sm:w-auto">السعر</th>
-                    <th class="w-[14%] px-3 py-3 text-start font-medium sm:w-auto">المخزون</th>
+                    <th class="w-[26%] px-3 py-3 text-start font-medium sm:w-auto">{{ __('validation.attributes.price') }}</th>
+                    <th class="w-[14%] px-3 py-3 text-start font-medium sm:w-auto">{{ __('admin.roles.resources.codes') }}</th>
                     <th class="hidden px-3 py-3 text-start font-medium sm:table-cell">الحالة</th>
                     <th class="px-5 py-3"></th>
                 </tr>
@@ -49,7 +49,7 @@
                                     <form method="POST" action="{{ route('admin.products.restore', $product->id) }}"
                                           data-confirm="ترجّع «{{ $product->name }}» للمتجر؟ هيرجع يظهر للزباين تاني.">
                                         @csrf
-                                        <button class="btn-ghost px-2 py-1 text-xs">ترجيع</button>
+                                        <button class="btn-ghost px-2 py-1 text-xs">{{ __('admin.products.restore') }}</button>
                                     </form>
                                 @else
                                     <a href="{{ route('admin.products.edit', $product) }}" class="text-xs text-brand-600 hover:underline">تعديل</a>
@@ -57,7 +57,7 @@
                                           data-confirm="تأرشف «{{ $product->name }}»؟ هيختفي من المتجر، والأوردرات القديمة هتفضل سليمة.">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="btn-ghost px-2 py-1 text-xs text-rose-600">أرشفة</button>
+                                        <button class="btn-ghost px-2 py-1 text-xs text-rose-600">{{ __('admin.products.archive') }}</button>
                                     </form>
                                 @endif
                             </span>

@@ -136,7 +136,7 @@ class AppServiceProvider extends ServiceProvider
                 ? response()->json(['message' => 'بعتنلنا رسايل كتير من نفس الجهاز. استنى شوية وجرب تاني.'], 429)
                 : app(ContactController::class)->throttled($request)));
 
-        // The player-ID check spends a provider call each time. Twenty a minute
+        // «اتأكد من الـID» spends a provider call each time. Twenty a minute
         // covers a buyer fixing a typo and stops the endpoint being a free
         // lookup service for someone else's game API.
         RateLimiter::for('player-id', fn (Request $request) => Limit::perMinute(20)

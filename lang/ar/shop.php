@@ -1,28 +1,38 @@
 <?php
 
-/**
- * نصوص الواجهة. كل مفتاح هنا لازم يكون موجود في lang/en/shop.php بنفس الاسم:
- * ملف ناقص = نص إنجليزي يظهر عربي أو العكس.
- */
 return [
     'brand' => 'توب أب',
-    'tagline' => 'بطاقات ألعاب واشتراكات',
-
-    'nav' => [
-        'all_cards' => 'كل البطاقات',
-        'menu' => 'القائمة',
-        'how_it_works' => 'كيف يعمل المتجر',
-        'search' => 'ابحث عن بطاقة أو لعبة أو منصة',
-        'search_label' => 'ابحث',
-        'cart' => 'السلة',
-        'account' => 'حسابي',
-        'login' => 'دخول',
-        'logout' => 'خروج',
-        'language' => 'اللغة',
-        'theme' => 'المظهر',
-        'currency' => 'العملة',
+    'cart' => [
+        'title' => 'السلة',
+        'subtitle' => 'راجع طلبك قبل الدفع.',
+        'empty' => 'السلة فارغة.',
+        'product' => 'المنتج',
+        'player_id_col' => 'معرّف اللاعب',
+        'quantity' => 'الكمية',
+        'total' => 'الإجمالي',
+        'remove' => 'حذف',
+        'summary' => 'ملخص الطلب',
+        'items' => 'عدد المنتجات',
+        'shipping' => 'التسليم',
+        'checkout' => 'إتمام الشراء',
+        'keep_shopping' => 'أكمل التسوق',
     ],
-
+    'code' => [
+        'title' => 'بطاقة :name',
+        'format' => 'كود رقمي',
+        'delivery' => 'فوري',
+        'usage' => 'مرة واحدة',
+        'note' => 'يظهر الكود في صفحة تتبع الطلب بمجرد تأكيد الدفع.',
+        'badge' => 'بطاقة كود',
+        'account_line' => 'الكود جاهز',
+    ],
+    'common' => [
+        'currency_egp' => 'ج.م',
+        'minutes_ago' => 'منذ :count دقيقة',
+        'hours_ago' => 'منذ :count ساعة',
+        'days_ago' => 'منذ :count يوم',
+        'just_now' => 'الآن',
+    ],
     'footer' => [
         'shop' => 'المتجر',
         'account' => 'حسابي',
@@ -39,8 +49,8 @@ return [
         'track' => 'تتبع الطلب',
         'rights' => 'كل الحقوق محفوظة',
         'blurb' => 'بطاقات ألعاب واشتراكات رقمية يصل كودها في ثوانٍ.',
+        'developer_aria' => 'تطوير Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'اشحن أي حساب في ثوانٍ',
@@ -48,13 +58,24 @@ return [
         'cta' => 'استعرض البطاقات',
         'micro' => 'تسليم فوري · دفع محلي · ضمان استرجاع',
     ],
-
-    'trust' => [
-        'instant' => 'تسليم فوري',
-        'local_payment' => 'دفع محلي',
-        'refund' => 'ضمان استرجاع',
+    'nav' => [
+        'all_cards' => 'كل البطاقات',
+        'menu' => 'القائمة',
+        'how_it_works' => 'كيف يعمل المتجر',
+        'search' => 'ابحث عن بطاقة أو لعبة أو منصة',
+        'search_label' => 'ابحث',
+        'cart' => 'السلة',
+        'account' => 'حسابي',
+        'login' => 'دخول',
+        'logout' => 'خروج',
+        'language' => 'اللغة',
+        'theme' => 'المظهر',
+        'currency' => 'العملة',
+        'aria' => 'التنقل',
+        'home' => 'الرئيسية',
+        'orders' => 'طلباتي',
+        'store' => 'المتجر',
     ],
-
     'product' => [
         'price' => 'السعر',
         'includes_fees' => 'شامل كل الرسوم.',
@@ -77,7 +98,7 @@ return [
         'usage' => 'الاستخدام',
         'one_time' => 'مرة واحدة',
     ],
-
+    'tagline' => 'بطاقات ألعاب واشتراكات',
     'topup' => [
         'title' => ':name',
         'format' => 'شحن مباشر',
@@ -87,38 +108,9 @@ return [
         'badge' => 'شحن بالمعرّف',
         'account_line' => 'أُضيف إلى الحساب',
     ],
-
-    'code' => [
-        'title' => 'بطاقة :name',
-        'format' => 'كود رقمي',
-        'delivery' => 'فوري',
-        'usage' => 'مرة واحدة',
-        'note' => 'يظهر الكود في صفحة تتبع الطلب بمجرد تأكيد الدفع.',
-        'badge' => 'بطاقة كود',
-        'account_line' => 'الكود جاهز',
-    ],
-
-    'cart' => [
-        'title' => 'السلة',
-        'subtitle' => 'راجع طلبك قبل الدفع.',
-        'empty' => 'السلة فارغة.',
-        'product' => 'المنتج',
-        'player_id_col' => 'معرّف اللاعب',
-        'quantity' => 'الكمية',
-        'total' => 'الإجمالي',
-        'remove' => 'حذف',
-        'summary' => 'ملخص الطلب',
-        'items' => 'عدد المنتجات',
-        'shipping' => 'التسليم',
-        'checkout' => 'إتمام الشراء',
-        'keep_shopping' => 'أكمل التسوق',
-    ],
-
-    'common' => [
-        'currency_egp' => 'ج.م',
-        'minutes_ago' => 'منذ :count دقيقة',
-        'hours_ago' => 'منذ :count ساعة',
-        'days_ago' => 'منذ :count يوم',
-        'just_now' => 'الآن',
+    'trust' => [
+        'instant' => 'تسليم فوري',
+        'local_payment' => 'دفع محلي',
+        'refund' => 'ضمان استرجاع',
     ],
 ];

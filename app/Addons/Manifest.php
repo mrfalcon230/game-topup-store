@@ -31,7 +31,8 @@ final class Manifest
         public readonly string $slug,
         public readonly string $version,
         public readonly ?string $author,
-        public readonly ?string $description,
+        /** @var array<string, string> language code => one line */
+        public readonly array $description,
         public readonly string $requires,
         public readonly array $provides,
         public readonly array $permissions,
@@ -69,7 +70,7 @@ final class Manifest
         $version = self::text($data, 'version', 32, true);
         $requires = self::text($data, 'requires', 32, true);
         $author = self::text($data, 'author', 120, false);
-        $description = self::text($data, 'description', 500, false);
+        $description = self::localized($data, 'description', 500);
 
         if (preg_match(self::SLUG_PATTERN, $slug) !== 1) {
             throw new InvalidManifestException(
@@ -125,6 +126,25 @@ final class Manifest
             permissions: $permissions,
             autoload: $autoload,
         );
+    }
+
+    /**
+     * The line the panel shows, in the reader's language. A manifest written in
+     * one language is English, and English is the fallback for the rest.
+     */
+    public function descriptionFor(?string $locale = null): ?string
+    {
+        if ($this->description === []) {
+            return null;
+        }
+
+        $locale = strtolower($locale ?? (string) app()->getLocale());
+        $short = substr($locale, 0, 2);
+
+        return $this->description[$locale]
+            ?? $this->description[$short]
+            ?? $this->description['en']
+            ?? (array_values($this->description)[0] ?? null);
     }
 
     public function namespace(): string
@@ -231,6 +251,54 @@ final class Manifest
         }
 
         return $value;
+    }
+
+    /**
+     * A field that may be one line or a map of language code to line.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, string>
+     */
+    private static function localized(array $data, string $key, int $max): array
+    {
+        $value = $data[$key] ?? null;
+
+        if ($value === null || $value === '') {
+            return [];
+        }
+
+        // Manifests written before the map existed carry one English line.
+        if (is_string($value)) {
+            $value = ['en' => $value];
+        }
+
+        if (! is_array($value) || array_is_list($value)) {
+            throw new InvalidManifestException(
+                "The field [{$key}] must be text, or a map of language code to text such as {\"en\": \"...\", \"ar\": \"...\"}."
+            );
+        }
+
+        $out = [];
+
+        foreach ($value as $locale => $text) {
+            if (! is_string($locale) || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1) {
+                throw new InvalidManifestException("The field [{$key}] has [{$locale}], which is not a language code such as en or ar.");
+            }
+
+            if (! is_string($text) || trim($text) === '') {
+                throw new InvalidManifestException("The [{$locale}] line in [{$key}] is empty.");
+            }
+
+            $text = trim($text);
+
+            if (mb_strlen($text) > $max) {
+                throw new InvalidManifestException("The [{$locale}] line in [{$key}] is longer than {$max} characters.");
+            }
+
+            $out[$locale] = $text;
+        }
+
+        return $out;
     }
 
     /**

@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => 'Kartu game dan langganan',
         'meta_description_default' => 'Kartu PlayStation, Xbox, Steam, Netflix, dan Spotify dengan kode resmi, kirim langsung, dan pembayaran lokal di Mesir.',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => 'Pengembalian',
         'back_to_top' => 'Ke atas',
     ],
-
     'static' => [
         'about' => [
             'title' => 'Tentang kami',
             'lead' => 'Topup adalah toko Mesir untuk kartu game dan langganan digital. Kami menjual kode, bukan akun, dan memberikannya di halaman pesanan begitu kamu bayar.',
             'sections' => [
-                'what' => ['heading' => 'Apa yang kami jual', 'body' => 'Kartu isi ulang untuk platform game dan langganan: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox, dan layanan lain. Setiap produk mencantumkan harga dalam pound Mesir, dan kamu membayar tepat sebesar itu.'],
-                'delivery' => ['heading' => 'Kapan kodenya datang', 'body' => 'Kode diberikan di halaman pesanan begitu pembayaran dikonfirmasi, dan tetap tersimpan di «Akun saya». Kalau kodenya tidak berfungsi, kami kembalikan seluruh uangnya.'],
-                'payment' => ['heading' => 'Pembayaran', 'body' => 'InstaPay, Vodafone Cash, Fawry, dan Visa/Mastercard. Harga dikonversi ke mata uangmu saat kamu melihatnya, dan kamu bayar dalam mata uang yang tertera di halaman pembayaran.'],
+                'what' => [
+                    'heading' => 'Apa yang kami jual',
+                    'body' => 'Kartu isi ulang untuk platform game dan langganan: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox, dan layanan lain. Setiap produk mencantumkan harga dalam pound Mesir, dan kamu membayar tepat sebesar itu.',
+                ],
+                'delivery' => [
+                    'heading' => 'Kapan kodenya datang',
+                    'body' => 'Kode diberikan di halaman pesanan begitu pembayaran dikonfirmasi, dan tetap tersimpan di «Akun saya». Kalau kodenya tidak berfungsi, kami kembalikan seluruh uangnya.',
+                ],
+                'payment' => [
+                    'heading' => 'Pembayaran',
+                    'body' => 'InstaPay, Vodafone Cash, Fawry, dan Visa/Mastercard. Harga dikonversi ke mata uangmu saat kamu melihatnya, dan kamu bayar dalam mata uang yang tertera di halaman pembayaran.',
+                ],
             ],
         ],
         'refunds' => [
             'title' => 'Ketentuan pengembalian',
             'lead' => 'Kode digital tidak bisa dikembalikan setelah ditampilkan, kecuali kalau kodenya tidak berfungsi. Kapan kami mengembalikan semuanya ada di bawah.',
             'sections' => [
-                'when_full' => ['heading' => 'Kapan kami kembalikan semua', 'body' => 'Kalau kode yang kamu terima tidak berlaku atau sudah pernah dipakai, atau nominal yang masuk berbeda dari yang kamu beli. Jaminan penuh, tanpa biaya.'],
-                'when_decide' => ['heading' => 'Kapan kami periksa dulu', 'body' => 'Hitungannya mulai saat kamu membuka kode. Kalau sudah lewat 14 hari sejak pembelian dan kamu belum mencoba memakainya, kami periksa dulu, baru memutuskan.'],
-                'how' => ['heading' => 'Cara minta pengembalian', 'body' => 'Tulis lewat halaman kontak dengan nomor pesanan dan apa yang salah. Kami jawab di hari kerja yang sama dan uangnya kembali lewat metode pembayaran yang sama.'],
-                'excluded' => ['heading' => 'Yang tidak bisa dikembalikan', 'body' => 'Kalau kodenya sudah dipakai atau masuk sebagai saldo ke akun platformmu, atau kalau masalahnya di akunmu, bukan di kodenya.'],
+                'when_full' => [
+                    'heading' => 'Kapan kami kembalikan semua',
+                    'body' => 'Kalau kode yang kamu terima tidak berlaku atau sudah pernah dipakai, atau nominal yang masuk berbeda dari yang kamu beli. Jaminan penuh, tanpa biaya.',
+                ],
+                'when_decide' => [
+                    'heading' => 'Kapan kami periksa dulu',
+                    'body' => 'Hitungannya mulai saat kamu membuka kode. Kalau sudah lewat 14 hari sejak pembelian dan kamu belum mencoba memakainya, kami periksa dulu, baru memutuskan.',
+                ],
+                'how' => [
+                    'heading' => 'Cara minta pengembalian',
+                    'body' => 'Tulis lewat halaman kontak dengan nomor pesanan dan apa yang salah. Kami jawab di hari kerja yang sama dan uangnya kembali lewat metode pembayaran yang sama.',
+                ],
+                'excluded' => [
+                    'heading' => 'Yang tidak bisa dikembalikan',
+                    'body' => 'Kalau kodenya sudah dipakai atau masuk sebagai saldo ke akun platformmu, atau kalau masalahnya di akunmu, bukan di kodenya.',
+                ],
             ],
         ],
         'terms' => [
             'title' => 'Ketentuan pemakaian',
             'lead' => 'Memakai toko ini berarti menerima ketentuan ini. Ditulis dengan bahasa sederhana, dan kami tidak mengubahnya tanpa kabar.',
             'sections' => [
-                'account' => ['heading' => 'Akunmu', 'body' => 'Kamu bertanggung jawab atas data akunmu dan setiap pesanan yang dibuat dengan akun itu. Kalau merasa ada yang masuk ke akunmu, ganti kata sandi dan hubungi kami.'],
-                'order_payment' => ['heading' => 'Pesanan dan pembayaran', 'body' => 'Pesanan dikonfirmasi setelah pembayaran. Harga di halaman pembayaran adalah yang ditagih, dan tidak berubah lagi.'],
-                'allowed_use' => ['heading' => 'Pemakaian yang boleh', 'body' => 'Kartu untuk dipakai sendiri atau dihadiahkan. Menjual ulang dalam jumlah besar, atau mencoba mengambil kode dengan alat otomatis, tidak diperbolehkan.'],
-                'liability' => ['heading' => 'Tanggung jawab', 'body' => 'Kami bertanggung jawab memberikan kode yang berfungsi. Kami tidak bertanggung jawab kalau platform menangguhkan akunmu atau mengubah ketentuannya.'],
+                'account' => [
+                    'heading' => 'Akunmu',
+                    'body' => 'Kamu bertanggung jawab atas data akunmu dan setiap pesanan yang dibuat dengan akun itu. Kalau merasa ada yang masuk ke akunmu, ganti kata sandi dan hubungi kami.',
+                ],
+                'order_payment' => [
+                    'heading' => 'Pesanan dan pembayaran',
+                    'body' => 'Pesanan dikonfirmasi setelah pembayaran. Harga di halaman pembayaran adalah yang ditagih, dan tidak berubah lagi.',
+                ],
+                'allowed_use' => [
+                    'heading' => 'Pemakaian yang boleh',
+                    'body' => 'Kartu untuk dipakai sendiri atau dihadiahkan. Menjual ulang dalam jumlah besar, atau mencoba mengambil kode dengan alat otomatis, tidak diperbolehkan.',
+                ],
+                'liability' => [
+                    'heading' => 'Tanggung jawab',
+                    'body' => 'Kami bertanggung jawab memberikan kode yang berfungsi. Kami tidak bertanggung jawab kalau platform menangguhkan akunmu atau mengubah ketentuannya.',
+                ],
             ],
         ],
         'privacy' => [
             'title' => 'Privasi',
             'lead' => 'Kami mengumpulkan data sesedikit mungkin: hanya yang perlu untuk menyelesaikan pesanan dan membuat akunmu berjalan.',
             'sections' => [
-                'collected' => ['heading' => 'Apa yang kami kumpulkan', 'body' => 'Nama, alamat email, dan nomor telepon kalau kamu berikan, ditambah rincian pesanan. Data pembayaran dibaca gateway dan tidak kami simpan.'],
-                'used_for' => ['heading' => 'Untuk apa', 'body' => 'Menyelesaikan pesanan, mengirim kode, menjawab permintaan pengembalian, dan menjaga toko dari penipuan.'],
-                'who_sees' => ['heading' => 'Siapa yang melihat', 'body' => 'Tim dukungan kami dan gateway pembayaran sebatas yang dibutuhkan untuk pembayaran. Kami tidak menjual datamu dan tidak membagikannya ke pihak lain.'],
-                'rights' => ['heading' => 'Hakmu', 'body' => 'Kamu bisa minta salinan datamu atau penghapusannya lewat halaman kontak, dengan email akunmu.'],
+                'collected' => [
+                    'heading' => 'Apa yang kami kumpulkan',
+                    'body' => 'Nama, alamat email, dan nomor telepon kalau kamu berikan, ditambah rincian pesanan. Data pembayaran dibaca gateway dan tidak kami simpan.',
+                ],
+                'used_for' => [
+                    'heading' => 'Untuk apa',
+                    'body' => 'Menyelesaikan pesanan, mengirim kode, menjawab permintaan pengembalian, dan menjaga toko dari penipuan.',
+                ],
+                'who_sees' => [
+                    'heading' => 'Siapa yang melihat',
+                    'body' => 'Tim dukungan kami dan gateway pembayaran sebatas yang dibutuhkan untuk pembayaran. Kami tidak menjual datamu dan tidak membagikannya ke pihak lain.',
+                ],
+                'rights' => [
+                    'heading' => 'Hakmu',
+                    'body' => 'Kamu bisa minta salinan datamu atau penghapusannya lewat halaman kontak, dengan email akunmu.',
+                ],
             ],
         ],
         'security' => [
             'title' => 'Keamanan toko',
             'lead' => 'Kami menjual kode dan dompet digital, jadi datamu dan uangmu ada di tengahnya. Halaman ini menjelaskan apa yang kami lindungi, apa yang kami harapkan darimu, dan cara memberi kabar kalau ada yang tidak beres.',
             'sections' => [
-                'protect' => ['heading' => 'Apa yang kami lindungi', 'body' => 'Kata sandimu disimpan dalam bentuk hash dan tidak pernah masuk catatan. Data pembayaran langsung ke gateway dan nomor kartumu tidak kami simpan. Seluruh koneksi ke situs lewat HTTPS, dan cookie hanya berjalan di HTTPS.'],
-                'expected' => ['heading' => 'Apa yang kami harapkan darimu', 'body' => 'Kata sandi panjang dan berbeda dari yang kamu pakai di tempat lain. Kalau merasa ada yang tahu, ganti segera dari akunmu. Kami tidak pernah meminta kata sandi atau kode verifikasi lewat pesan atau telepon.'],
-                'report' => ['heading' => 'Cara melaporkan celah', 'body' => 'Tulis ke :security_email apa yang kamu temukan dan cara mengulanginya. Kami jawab dan perbaiki sebelum ada pengumuman apa pun, dan tidak menyebut namamu tanpa izinmu.'],
-                'forbidden' => ['heading' => 'Yang tidak boleh', 'body' => 'Jangan mencoba masuk ke akun orang lain, menghapus data, atau menguji beban ke toko yang sebenarnya. Kalau perlu menguji sesuatu, bilang dulu, kami atur bersama.'],
-                'incident' => ['heading' => 'Kalau ada yang rusak', 'body' => 'Kami mencadangkan data setiap hari dan bisa mengembalikan toko normal dalam beberapa menit. Saat gangguan atau ada masalah dengan pesananmu, halaman kontak adalah jalur tercepat.'],
+                'protect' => [
+                    'heading' => 'Apa yang kami lindungi',
+                    'body' => 'Kata sandimu disimpan dalam bentuk hash dan tidak pernah masuk catatan. Data pembayaran langsung ke gateway dan nomor kartumu tidak kami simpan. Seluruh koneksi ke situs lewat HTTPS, dan cookie hanya berjalan di HTTPS.',
+                ],
+                'expected' => [
+                    'heading' => 'Apa yang kami harapkan darimu',
+                    'body' => 'Kata sandi panjang dan berbeda dari yang kamu pakai di tempat lain. Kalau merasa ada yang tahu, ganti segera dari akunmu. Kami tidak pernah meminta kata sandi atau kode verifikasi lewat pesan atau telepon.',
+                ],
+                'report' => [
+                    'heading' => 'Cara melaporkan celah',
+                    'body' => 'Tulis ke :security_email apa yang kamu temukan dan cara mengulanginya. Kami jawab dan perbaiki sebelum ada pengumuman apa pun, dan tidak menyebut namamu tanpa izinmu.',
+                ],
+                'forbidden' => [
+                    'heading' => 'Yang tidak boleh',
+                    'body' => 'Jangan mencoba masuk ke akun orang lain, menghapus data, atau menguji beban ke toko yang sebenarnya. Kalau perlu menguji sesuatu, bilang dulu, kami atur bersama.',
+                ],
+                'incident' => [
+                    'heading' => 'Kalau ada yang rusak',
+                    'body' => 'Kami mencadangkan data setiap hari dan bisa mengembalikan toko normal dalam beberapa menit. Saat gangguan atau ada masalah dengan pesananmu, halaman kontak adalah jalur tercepat.',
+                ],
             ],
         ],
         'faq' => [
             'title' => 'Pertanyaan umum',
             'lead' => 'Yang paling sering ditanyakan, dengan jawaban singkat.',
             'sections' => [
-                'delivery' => ['heading' => 'Kapan kodenya datang?', 'body' => 'Di halaman pesanan begitu pembayaran dikonfirmasi, dan juga tersimpan di «Akun saya».'],
-                'not_working' => ['heading' => 'Kodenya tidak berfungsi, bagaimana?', 'body' => 'Kirim nomor pesanan dan apa yang terjadi lewat halaman kontak, kami ganti kodenya atau kembalikan seluruh uangnya.'],
-                'pay_card' => ['heading' => 'Bisa bayar dengan kartu?', 'body' => 'Bisa, Visa dan Mastercard, juga InstaPay, Vodafone Cash, dan Fawry.'],
-                'currency' => ['heading' => 'Harganya pound atau dolar?', 'body' => 'Harga dasarnya dalam pound Mesir. Kalau kamu ganti mata uang di atas, harga dikonversi dengan kurs hari itu, dan kamu bayar dalam mata uang yang tertera di halaman pembayaran.'],
-                'refund' => ['heading' => 'Kode bisa dikembalikan?', 'body' => 'Kalau tidak berfungsi, bisa, dan penuh. Kalau sudah dipakai atau masuk sebagai saldo, tidak ada pengembalian. Rinciannya di ketentuan pengembalian.'],
+                'delivery' => [
+                    'heading' => 'Kapan kodenya datang?',
+                    'body' => 'Di halaman pesanan begitu pembayaran dikonfirmasi, dan juga tersimpan di «Akun saya».',
+                ],
+                'not_working' => [
+                    'heading' => 'Kodenya tidak berfungsi, bagaimana?',
+                    'body' => 'Kirim nomor pesanan dan apa yang terjadi lewat halaman kontak, kami ganti kodenya atau kembalikan seluruh uangnya.',
+                ],
+                'pay_card' => [
+                    'heading' => 'Bisa bayar dengan kartu?',
+                    'body' => 'Bisa, Visa dan Mastercard, juga InstaPay, Vodafone Cash, dan Fawry.',
+                ],
+                'currency' => [
+                    'heading' => 'Harganya pound atau dolar?',
+                    'body' => 'Harga dasarnya dalam pound Mesir. Kalau kamu ganti mata uang di atas, harga dikonversi dengan kurs hari itu, dan kamu bayar dalam mata uang yang tertera di halaman pembayaran.',
+                ],
+                'refund' => [
+                    'heading' => 'Kode bisa dikembalikan?',
+                    'body' => 'Kalau tidak berfungsi, bisa, dan penuh. Kalau sudah dipakai atau masuk sebagai saldo, tidak ada pengembalian. Rinciannya di ketentuan pengembalian.',
+                ],
             ],
         ],
         'list_separator' => ', ',
@@ -92,12 +165,10 @@ return [
             'contact' => 'Hubungi kami',
         ],
     ],
-
     'payment' => [
         'available' => 'Sekarang kamu bisa bayar lewat :gateways. Harga dikonversi ke mata uangmu saat kamu melihatnya, dan kamu bayar dalam mata uang yang tertera di halaman pembayaran.',
         'gateways' => 'Pembayaran lewat gateway yang tersedia di halaman pembayaran: :gateways.',
     ],
-
     'contact' => [
         'title' => 'Hubungi kami',
         'lead' => 'Ada masalah dengan kode atau pertanyaan sebelum membeli? Tulis di sini. Pesan masuk ke tim toko dan kami jawab ke alamat yang kamu tulis di hari kerja yang sama.',
@@ -114,7 +185,6 @@ return [
         'more_title' => 'Butuh rincian lain?',
         'honeypot_label' => 'Situs',
     ],
-
     'auth' => [
         'login_title' => 'Masuk ke akunmu',
         'login_heading' => 'Masuk',
@@ -142,7 +212,6 @@ return [
         'new_password' => 'Kata sandi baru',
         'reset_submit' => 'Simpan kata sandi',
     ],
-
     'checkout' => [
         'title' => 'Selesaikan pesanan dan bayar',
         'heading' => 'Selesaikan pesanan',
@@ -162,8 +231,21 @@ return [
         'terms_note' => 'Dengan menekan Bayar, kamu menerima ketentuan pemakaian.',
         'order_summary' => 'Pesanan',
         'total' => 'Total',
+        'manual_title' => 'Pembayaran manual',
+        'manual_lead' => 'Kirim jumlahnya ke :method, lalu unggah foto bukti. Kami tinjau dan konfirmasi pesananmu secepatnya.',
+        'manual_number' => 'Nomor rekening',
+        'manual_name' => 'Nama pemilik rekening',
+        'manual_instructions' => 'Petunjuk transfer',
+        'choose_method' => 'Pilih metode pembayaran',
+        'receipt' => 'Foto bukti',
+        'receipt_hint' => 'JPG, PNG, atau PDF, paling besar 4 MB.',
+        'receipt_required' => 'Unggah foto bukti sebelum mengirim pesanan.',
+        'transaction_ref' => 'Nomor transaksi',
+        'transaction_ref_hint' => 'Nomor yang muncul di pesan transfer.',
+        'submit_receipt' => 'Kirim pesanan untuk ditinjau',
+        'receipt_sent' => 'Bukti sudah kami terima, dan pesanan menunggu peninjauan.',
+        'no_manual_methods' => 'Saat ini tidak ada metode pembayaran manual yang tersedia.',
     ],
-
     'order' => [
         'track_title' => 'Lacak pesanan',
         'reference_label' => 'Nomor pesanan',
@@ -187,8 +269,14 @@ return [
         'quantity' => 'Jumlah: :count',
         'total' => 'Total',
         'payment_line' => 'Pembayaran: :provider · :status',
+        'awaiting_review' => 'Menunggu bukti',
+        'awaiting_review_note' => 'Bukti sudah kami terima. Kami tinjau dan konfirmasi pesanannya; kodemu muncul di sini begitu dikonfirmasi.',
+        'rejected' => 'Bukti ditolak',
+        'rejected_note' => 'Bukti ini belum bisa kami konfirmasi. Lihat alasannya dan unggah bukti lain.',
+        'rejection_reason' => 'Alasan penolakan',
+        'upload_again' => 'Unggah bukti lain',
+        'step_review' => 'Peninjauan',
     ],
-
     'track' => [
         'title' => 'Lacak pesanan',
         'heading' => 'Lacak pesananmu',
@@ -200,7 +288,6 @@ return [
         'total' => 'Total',
         'open_full' => 'Buka halaman pesanan',
     ],
-
     'home' => [
         'meta_category' => 'Kartu :name dengan kode resmi, kirim langsung, dan pembayaran lokal di Mesir. Pilih bagian yang cocok untukmu di Topup.',
         'meta_default' => 'Beli kartu PlayStation, Xbox, Steam, Google Play, Netflix, dan Spotify dengan kode resmi, kirim langsung, dan pembayaran lokal di Mesir.',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => 'Keranjang',
         'nav_account' => 'Akun saya',
     ],
-
     'account' => [
         'title' => 'Akun saya',
         'greeting' => 'Halo, :name',
@@ -293,7 +379,6 @@ return [
         'all_movements' => 'Semua mutasi saldo',
         'admin_panel' => 'Panel',
     ],
-
     'cart_page' => [
         'title' => 'Keranjang — kartumu sebelum bayar',
         'empty_title' => 'Keranjang masih kosong',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => 'Digital — langsung',
         'total' => 'Total',
     ],
-
     'product_page' => [
         'breadcrumb_home' => 'Beranda',
         'back_to_products' => '→ Kembali ke produk',
@@ -327,7 +411,6 @@ return [
         'review_pending' => 'menunggu pemeriksaan',
         'customer' => 'Pembeli',
     ],
-
     'wallet' => [
         'title' => 'Dompet saya',
         'lead' => 'Saldomu di toko, bisa dipakai untuk membayar di kasir.',
@@ -342,7 +425,6 @@ return [
         'balance_after' => 'Saldo setelah',
         'empty' => 'Belum ada mutasi.',
     ],
-
     'partials' => [
         'or' => 'atau',
         'sign_in_with' => 'Masuk dengan :provider',
@@ -353,4 +435,30 @@ return [
         'region_TR' => 'Turki',
         'card_label' => 'Kartu isi ulang · :region',
     ],
+    'home.all_offers' => 'Semua penawaran',
+    'home.apply_filters' => 'Terapkan',
+    'home.delivery_instant_short' => 'Terkirim langsung setelah pembayaran',
+    'home.empty_query' => 'Tidak ada kartu bernama «:query». Coba kata lain atau lihat semua kartu.',
+    'home.empty_section' => 'Belum ada kartu di bagian ini.',
+    'home.empty_title' => 'Tidak ada hasil',
+    'home.group_cards' => 'Kartu hadiah',
+    'home.group_games' => 'Game',
+    'home.group_mobile' => 'Seluler',
+    'home.group_social' => 'Media sosial',
+    'home.group_subs' => 'Langganan',
+    'home.group_wallets' => 'Dompet digital',
+    'home.minutes' => 'mnt',
+    'home.percent_off' => 'diskon :percent%',
+    'home.seconds' => 'dtk',
+    'home.shop_by_platform' => 'Belanja per platform',
+    'home.sort_cheapest' => 'Termurah dulu',
+    'home.sort_priciest' => 'Termahal dulu',
+    'home.today_offers' => 'Penawaran hari ini',
+    'home.trust_delivery' => 'Pengiriman instan',
+    'home.trust_delivery_body' => 'Kode muncul di halaman pesanan begitu pembayaran dikonfirmasi',
+    'home.trust_pay' => 'Pembayaran aman',
+    'home.trust_pay_body' => 'Datamu terlindungi',
+    'home.trust_support' => 'Dukungan WhatsApp',
+    'home.trust_support_body' => 'Kami jawab sepanjang hari di nomor yang sama',
+    'home.upto' => 'Hingga :cap EGP',
 ];

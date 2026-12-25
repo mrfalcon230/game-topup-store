@@ -11,7 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Notification settings: which bot sends, and which message types it sends.
+ * إعدادات الإشعارات: البوت الذي يرسل، وأنواع الرسائل التي تُرسل.
  *
  * The token is write-only from the panel's point of view. A field left empty
  * keeps the stored value, and every render shows a mask instead of the secret.

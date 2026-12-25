@@ -16,6 +16,13 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+     * The version this copy is. A shop owner checking whether an update landed
+     * needs a number to compare, and the update script compares the same one.
+     * Keep it in step with the first entry in CHANGELOG.md.
+     */
+    'version' => env('APP_VERSION', '1.0.0'),
+
+    /*
      * Where a stranger sends a vulnerability report, and the page that tells
      * them how. Derived from APP_URL so security.txt and the policy page can
      * never point at a domain the shop no longer uses; SECURITY_CONTACT
@@ -96,6 +103,19 @@ return [
     'admin_email' => env('ADMIN_EMAIL', 'admin@example.com'),
     'admin_password' => env('ADMIN_PASSWORD'),
     'demo_customer_email' => env('DEMO_CUSTOMER_EMAIL', 'customer@example.com'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Installer
+    |--------------------------------------------------------------------------
+    |
+    | Set INSTALLER_ENABLED=true in .env to open /install again on a store that
+    | is already installed. Deleting storage/app/installed.lock does the same
+    | thing without touching this file. Neither is something the UI can do.
+    |
+    */
+
+    'installer_enabled' => env('INSTALLER_ENABLED', false),
 
     /*
     |--------------------------------------------------------------------------

@@ -7,18 +7,18 @@
 
     <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-xl font-bold text-ink-900">شجرة الفئات</h2>
+            <h2 class="text-xl font-bold text-ink-900">{{ __('admin.categories.tree') }}</h2>
             <p class="mt-1 max-w-2xl text-sm text-ink-500">
                 فئة رئيسية وتحتها فئات فرعية. القائمة اللي بيشوفها الزائر في المتجر بتتبني من الشجرة دي،
                 مش من قايمة ثابتة في الكود.
             </p>
         </div>
         <nav class="flex items-center gap-1.5 text-xs text-ink-500" aria-label="مسار الصفحة">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-900">لوحة التحكم</a>
+            <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-900">{{ __('pages.layout.dashboard') }}</a>
             <span aria-hidden="true">/</span>
-            <a href="{{ route('admin.products.index') }}" class="hover:text-ink-900">المنتجات</a>
+            <a href="{{ route('admin.products.index') }}" class="hover:text-ink-900">{{ __('pages.track.products') }}</a>
             <span aria-hidden="true">/</span>
-            <span class="font-medium text-ink-900">الفئات</span>
+            <span class="font-medium text-ink-900">{{ __('admin.roles.resources.categories') }}</span>
         </nav>
     </div>
 
@@ -33,7 +33,7 @@
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section class="card p-5">
             <div class="mb-4 flex items-center justify-between gap-3">
-                <h2 class="text-sm font-bold text-ink-900">الترتيب</h2>
+                <h2 class="text-sm font-bold text-ink-900">{{ __('pages.home.filter_sort') }}</h2>
                 <p class="text-xs text-ink-500">اسحب الفئة من المقبض لتغيير ترتيبها.</p>
             </div>
 
@@ -57,7 +57,7 @@
                             <span class="min-w-0 truncate font-medium text-ink-900" title="{{ $root->name }}">{{ $root->name }}</span>
                             <span class="min-w-0 truncate text-xs text-ink-500">/{{ $root->slug }}</span>
                             @unless ($root->visible)
-                                <span class="badge bg-amber-50 text-amber-700">مخفية</span>
+                                <span class="badge bg-amber-50 text-amber-700">{{ __('admin.categories.hidden') }}</span>
                             @endunless
                             <span class="ms-auto flex items-center gap-1">
                                 <a href="{{ route('admin.categories.index', ['edit' => $root->id]) }}" class="btn-ghost px-2 py-1 text-xs">تعديل</a>
@@ -119,13 +119,13 @@
                 @endif
 
                 <div>
-                    <label class="label" for="name">الاسم</label>
+                    <label class="label" for="name">{{ __('validation.attributes.name') }}</label>
                     <input class="input" id="name" name="name" value="{{ old('name', $editing->name ?? '') }}" required>
                     @error('name') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="label" for="parent_id">الفئة الأب</label>
+                    <label class="label" for="parent_id">{{ __('validation.attributes.parent_id') }}</label>
                     <select class="input" id="parent_id" name="parent_id">
                         <option value="">— فئة رئيسية —</option>
                         @foreach ($parents as $parent)
@@ -140,26 +140,26 @@
 
                 {{-- The icon is stored by name; the modal is the picker. --}}
                 <div>
-                    <label class="label" for="icon">الأيقونة</label>
+                    <label class="label" for="icon">{{ __('admin.categories.icon') }}</label>
                     <div class="flex items-center gap-2">
                         <span id="icon-preview" class="grid h-10 w-10 place-items-center rounded-xl border border-ink-100 bg-ink-50 text-ink-700">
                             {{-- Unescaped on purpose: whitelisted icon name, see Ui::icon(). --}}
                             {!! $ui::icon(old('icon', $editing->icon ?? 'box'), 20) !!}
                         </span>
                         <input class="input font-mono" id="icon" name="icon" value="{{ old('icon', $editing->icon ?? '') }}" placeholder="gamepad" readonly>
-                        <button type="button" class="btn-ghost shrink-0" data-icon-open>اختيار</button>
+                        <button type="button" class="btn-ghost shrink-0" data-icon-open>{{ __('admin.categories.choose') }}</button>
                     </div>
                     @error('icon') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- A real file upload, with a preview before saving. --}}
                 <div>
-                    <label class="label" for="image">صورة الفئة</label>
+                    <label class="label" for="image">{{ __('admin.categories.image') }}</label>
                     <div class="rounded-xl border border-dashed border-ink-200 p-3" data-drop>
                         <div class="flex flex-wrap items-center gap-3">
                             <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only" data-file-input>
                             <label for="image" class="btn-ghost cursor-pointer">
-                                اختيار صورة
+                                <span aria-hidden="true">📷</span> اختار صورة
                             </label>
                             <span class="text-xs text-ink-500" data-file-name>مفيش صورة مختارة</span>
                         </div>
@@ -174,7 +174,7 @@
                     @if ($editing && $editing->image_path)
                         <label class="mt-2 flex items-center gap-2 text-xs text-ink-600">
                             <input type="checkbox" name="remove_image" value="1" class="h-4 w-4 accent-brand-600">
-                            امسح الصورة الحالية
+                            {{ __('admin.categories.clear_image') }}
                         </label>
                     @endif
                 </div>
@@ -182,7 +182,7 @@
                 <label class="flex items-center gap-2 text-sm text-ink-700">
                     <input type="checkbox" name="visible" value="1" class="h-4 w-4 accent-brand-600"
                            @checked(old('visible', $editing->visible ?? true))>
-                    ظاهرة في المتجر
+                    {{ __('admin.categories.visible') }}
                 </label>
 
                 <button class="btn-primary w-full">{{ $editing ? 'حفظ التعديل' : 'إضافة الفئة' }}</button>
@@ -196,8 +196,8 @@
     <div id="icon-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink-900/50 p-4">
         <div class="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-xl">
             <div class="mb-3 flex items-center justify-between gap-3">
-                <h3 class="text-sm font-bold text-ink-900">مكتبة الأيقونات</h3>
-                <button type="button" class="btn-ghost px-2 py-1 text-xs" data-icon-close>إغلاق</button>
+                <h3 class="text-sm font-bold text-ink-900">{{ __('admin.categories.icon_library') }}</h3>
+                <button type="button" class="btn-ghost px-2 py-1 text-xs" data-icon-close>{{ __('admin.categories.close') }}</button>
             </div>
 
             <input class="input mb-3" id="icon-search" placeholder="ابحث… (مثال: ألعاب، هدية، محفظة)">

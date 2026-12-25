@@ -14,22 +14,34 @@
 return [
     'available' => [
         'classic' => [
-            'family' => 'classic',
+            'family' => 'light',
+            'bg' => '#FAFAFA',
+            'label' => 'فاتح / كلاسيك',
+            'note' => 'أبيض هادي وأكسنت أخضر غامق. الافتراضي.',
             'mode' => 'light',
             'swatches' => ['#FAFAFA', '#FFFFFF', '#14532D', '#0B0F0D'],
         ],
         'premium' => [
-            'family' => 'classic',
+            'family' => 'dark',
+            'bg' => '#0B0C0F',
+            'label' => 'غامق / بريميوم',
+            'note' => 'أسود دخاني، ٤ مستويات سطح، أكسنت بنفسجي فاقع : زي Eneba وDriffle.',
             'mode' => 'dark',
             'swatches' => ['#0B0C0F', '#171A21', '#7C5CFF', '#F4F6F9'],
         ],
         'bright' => [
-            'family' => 'bright',
+            'family' => 'light',
+            'bg' => '#EDF1FA',
+            'label' => 'فاتح / ملوّن',
+            'note' => 'أرضية فاتحة مايلة للأزرق وكروت بيضا وأكسنت أزرق : زي G2A.',
             'mode' => 'light',
             'swatches' => ['#EDF1FA', '#FFFFFF', '#1D4ED8', '#0E1424'],
         ],
         'neon' => [
-            'family' => 'bright',
+            'family' => 'dark',
+            'bg' => '#05070B',
+            'label' => 'غامق / نيون جيمنج',
+            'note' => 'أسود مزرق وليموني فاقع مع جلو خفيف. تباين عالي للجمهور الصغير.',
             'mode' => 'dark',
             'swatches' => ['#05070B', '#0D141D', '#B6FF3B', '#ECFFF0'],
         ],

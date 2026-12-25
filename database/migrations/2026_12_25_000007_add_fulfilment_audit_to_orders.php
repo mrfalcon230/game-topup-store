@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * Who marked a top-up as shipped, and when.
  *
  * A manual top-up is a promise made by a person. The order has to carry that
- * person's name, so a customer asking "where is my balance?" gets an answer and not a
+ * person's name, so a customer asking «فين الرصيد؟» gets an answer and not a
  * shrug.
  */
 return new class extends Migration

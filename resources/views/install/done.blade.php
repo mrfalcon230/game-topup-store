@@ -11,10 +11,10 @@
         <table class="lines">
             <tbody>
                 <tr><th style="width:170px">الموقع</th><td><a class="link" href="{{ $summary['url'] ?? '/' }}">{{ $summary['url'] ?? '' }}</a></td></tr>
-                <tr><th>اسم المتجر</th><td>{{ $summary['store_name'] ?? '' }}</td></tr>
+                <tr><th>{{ __('admin.settings.store_name') }}</th><td>{{ $summary['store_name'] ?? '' }}</td></tr>
                 <tr><th>إيميل الأدمن</th><td>{{ $summary['admin_email'] ?? '' }}</td></tr>
                 <tr><th>الداتابيز</th><td>{{ $summary['driver'] ?? '' }}</td></tr>
-                <tr><th>عدد المنتجات</th><td>{{ $summary['products'] ?? 0 }}</td></tr>
+                <tr><th>{{ __('shop.cart.items') }}</th><td>{{ $summary['products'] ?? 0 }}</td></tr>
                 <tr><th>PHP</th><td>{{ $summary['php'] ?? '' }}</td></tr>
                 <tr><th>ملف القفل</th><td><code>{{ $lockPath }}</code></td></tr>
             </tbody>

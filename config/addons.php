@@ -27,6 +27,10 @@ return [
         'files' => 2000,
     ],
 
+    // Replaced copies kept in addons/.trash, newest first. The rest are deleted
+    // so a folder nobody looks at cannot grow without a limit.
+    'keep_trashed' => 5,
+
     // An addon that throws this many times switches itself off. The store keeps
     // serving throughout; only the addon stops.
     'failures_before_disable' => 3,

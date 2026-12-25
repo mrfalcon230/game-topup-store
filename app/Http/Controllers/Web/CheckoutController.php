@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Web;
 use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Payments\PaymentGatewayManager;
+use App\Services\ManualPaymentService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
 use App\Services\WalletService;
@@ -24,12 +26,13 @@ class CheckoutController extends Controller
         private readonly OrderService $orders,
         private readonly PaymentService $payments,
         private readonly WalletService $wallets,
+        private readonly ManualPaymentService $manual,
     ) {}
 
     public function show(Request $request, PaymentGatewayManager $gateways, WalletService $wallets): View
     {
         // Store credit is only offered when there is some: a disabled checkbox
-        // reading a 0.00 total is noise.
+        // reading 0.00 ج.م is noise.
         // One token per checkout page, kept in the session rather than minted
         // in the template: a token that is fresh on every page load lets two
         // open tabs each buy the same cart.
@@ -44,6 +47,7 @@ class CheckoutController extends Controller
             'checkoutToken' => $checkoutToken,
             'gateways' => $gateways->available(),
             'walletBalance' => $wallets->balance($request->user()),
+            'manualMethods' => PaymentMethod::query()->active()->get(),
         ]);
     }
 
@@ -58,7 +62,23 @@ class CheckoutController extends Controller
             // order for the same cart. The page always sends one.
             'checkout_key' => ['required', 'string', 'max:64'],
             'use_wallet' => ['nullable', 'boolean'],
+            // A hand-checked transfer: the shopper picks a wallet or bank
+            // account and uploads the receipt with the order.
+            'payment_method_id' => ['nullable', 'integer', 'exists:payment_methods,id'],
         ]);
+
+        $manualMethod = isset($validated['payment_method_id']) && $validated['payment_method_id'] !== null
+            ? PaymentMethod::query()->active()->find($validated['payment_method_id'])
+            : null;
+
+        if ($manualMethod !== null) {
+            $request->validate([
+                'receipt' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+                'reference' => ['nullable', 'string', 'max:60'],
+            ], [
+                'receipt.required' => __('pages.checkout.receipt_required'),
+            ]);
+        }
 
         $lines = json_decode($validated['items'], true);
 
@@ -90,7 +110,7 @@ class CheckoutController extends Controller
             $gateway = (string) array_key_first($available);
         }
 
-        if ($gateway === '') {
+        if ($gateway === '' && $manualMethod === null) {
             return back()->withErrors(['items' => 'لا توجد بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
         }
 
@@ -195,7 +215,7 @@ class CheckoutController extends Controller
         }
 
         // The token has bought its order. A second tab still holding it gets
-        // "this order already exists" instead of a duplicate charge.
+        // «الطلب ده اتعمل خلاص» instead of a duplicate charge.
         if ($sessionToken !== null) {
             $request->session()->put('checkout_consumed', $sessionToken);
         }
@@ -204,6 +224,14 @@ class CheckoutController extends Controller
             // The wallet paid for everything, so there is nothing to send to a
             // gateway — settle it and queue delivery.
             $this->payments->markPaid($order);
+        } elseif ($manualMethod !== null) {
+            // Nothing is paid yet: the order waits for a person to look at the
+            // receipt, and the shopper is told exactly that.
+            $this->manual->submit($order, $manualMethod, $request->file('receipt'), $request->input('reference'));
+
+            return redirect()
+                ->route('orders.show', $order)
+                ->with('status', __('pages.checkout.receipt_sent'));
         } else {
             $this->payments->startCheckout($order, $gateway);
         }

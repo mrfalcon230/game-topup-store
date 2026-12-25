@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => 'Oyun kartları ve abonelikler',
         'meta_description_default' => 'PlayStation, Xbox, Steam, Netflix ve Spotify kartları: resmî kodlar, anında teslim ve Mısır\'da yerel ödeme.',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => 'İade',
         'back_to_top' => 'Yukarı dön',
     ],
-
     'static' => [
         'about' => [
             'title' => 'Hakkımızda',
             'lead' => 'Topup, Mısır\'da oyun kartları ve dijital abonelik satan bir mağaza. Hesap değil kod satıyoruz ve kodu ödeme yapılır yapılmaz sipariş sayfasında veriyoruz.',
             'sections' => [
-                'what' => ['heading' => 'Ne satıyoruz', 'body' => 'Oyun platformları ve abonelikler için yükleme kartları: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox ve başka servisler. Her ürünün fiyatı Mısır lirası olarak yazılı ve tam o kadar ödüyorsun.'],
-                'delivery' => ['heading' => 'Kod ne zaman gelir', 'body' => 'Kod, ödeme onaylandığı anda sipariş sayfasında verilir ve «Hesabım»da da durur. Kod çalışmazsa tutarın tamamını iade ediyoruz.'],
-                'payment' => ['heading' => 'Ödeme', 'body' => 'InstaPay, Vodafone Cash, Fawry ve Visa/Mastercard. Fiyatlar sayfaya bakarken kendi para birimine çevrilir ve ödemeyi ödeme sayfasında gördüğün para birimiyle yaparsın.'],
+                'what' => [
+                    'heading' => 'Ne satıyoruz',
+                    'body' => 'Oyun platformları ve abonelikler için yükleme kartları: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox ve başka servisler. Her ürünün fiyatı Mısır lirası olarak yazılı ve tam o kadar ödüyorsun.',
+                ],
+                'delivery' => [
+                    'heading' => 'Kod ne zaman gelir',
+                    'body' => 'Kod, ödeme onaylandığı anda sipariş sayfasında verilir ve «Hesabım»da da durur. Kod çalışmazsa tutarın tamamını iade ediyoruz.',
+                ],
+                'payment' => [
+                    'heading' => 'Ödeme',
+                    'body' => 'InstaPay, Vodafone Cash, Fawry ve Visa/Mastercard. Fiyatlar sayfaya bakarken kendi para birimine çevrilir ve ödemeyi ödeme sayfasında gördüğün para birimiyle yaparsın.',
+                ],
             ],
         ],
         'refunds' => [
             'title' => 'İade koşulları',
             'lead' => 'Dijital kod gösterildikten sonra iade edilmez; tek istisna kodun çalışmaması. Tamamını hangi durumda iade ettiğimiz aşağıda.',
             'sections' => [
-                'when_full' => ['heading' => 'Tamamını iade ettiğimiz durumlar', 'body' => 'Gelen kod geçersizse ya da daha önce kullanılmışsa, veya yüklenen tutar satın aldığından farklıysa. Komisyonsuz tam garanti.'],
-                'when_decide' => ['heading' => 'Durumu incelediğimiz haller', 'body' => 'Süre, kodu açtığın andan başlar. Satın almadan 14 gün geçmiş ve kodu kullanmayı denememişsen durumu inceler, sonra karar veririz.'],
-                'how' => ['heading' => 'Nasıl iade istenir', 'body' => 'İletişim sayfasından sipariş numarası ve sorunu yazarak bize ulaş. Aynı iş günü cevap veririz ve para aynı ödeme yöntemine döner.'],
-                'excluded' => ['heading' => 'İade olmayan durumlar', 'body' => 'Kod kullanılmışsa ya da platformdaki hesabına bakiye olarak geçmişse, veya sorun kodda değil senin hesabındaysa.'],
+                'when_full' => [
+                    'heading' => 'Tamamını iade ettiğimiz durumlar',
+                    'body' => 'Gelen kod geçersizse ya da daha önce kullanılmışsa, veya yüklenen tutar satın aldığından farklıysa. Komisyonsuz tam garanti.',
+                ],
+                'when_decide' => [
+                    'heading' => 'Durumu incelediğimiz haller',
+                    'body' => 'Süre, kodu açtığın andan başlar. Satın almadan 14 gün geçmiş ve kodu kullanmayı denememişsen durumu inceler, sonra karar veririz.',
+                ],
+                'how' => [
+                    'heading' => 'Nasıl iade istenir',
+                    'body' => 'İletişim sayfasından sipariş numarası ve sorunu yazarak bize ulaş. Aynı iş günü cevap veririz ve para aynı ödeme yöntemine döner.',
+                ],
+                'excluded' => [
+                    'heading' => 'İade olmayan durumlar',
+                    'body' => 'Kod kullanılmışsa ya da platformdaki hesabına bakiye olarak geçmişse, veya sorun kodda değil senin hesabındaysa.',
+                ],
             ],
         ],
         'terms' => [
             'title' => 'Kullanım koşulları',
             'lead' => 'Mağazayı kullanmak bu koşulları kabul etmek demek. Sade bir dille yazıldı ve haber vermeden değiştirmiyoruz.',
             'sections' => [
-                'account' => ['heading' => 'Hesabın', 'body' => 'Hesap bilgilerinden ve o hesapla verilen her siparişten sen sorumlusun. Hesabına biri girdiğini düşünüyorsan şifreyi değiştir ve bize yaz.'],
-                'order_payment' => ['heading' => 'Sipariş ve ödeme', 'body' => 'Sipariş ödemeden sonra onaylanır. Ödeme sayfasında gördüğün fiyat çekilen tutardır ve sonradan değişmez.'],
-                'allowed_use' => ['heading' => 'İzin verilen kullanım', 'body' => 'Kartlar kişisel kullanım veya hediye içindir. Toplu yeniden satış ve kodları otomatik araçlarla çıkarma denemesi yasak.'],
-                'liability' => ['heading' => 'Sorumluluk', 'body' => 'Çalışan bir kodun tesliminden sorumluyuz. Hesabının platform tarafından kapatılmasından veya platformun koşullarını değiştirmesinden sorumlu değiliz.'],
+                'account' => [
+                    'heading' => 'Hesabın',
+                    'body' => 'Hesap bilgilerinden ve o hesapla verilen her siparişten sen sorumlusun. Hesabına biri girdiğini düşünüyorsan şifreyi değiştir ve bize yaz.',
+                ],
+                'order_payment' => [
+                    'heading' => 'Sipariş ve ödeme',
+                    'body' => 'Sipariş ödemeden sonra onaylanır. Ödeme sayfasında gördüğün fiyat çekilen tutardır ve sonradan değişmez.',
+                ],
+                'allowed_use' => [
+                    'heading' => 'İzin verilen kullanım',
+                    'body' => 'Kartlar kişisel kullanım veya hediye içindir. Toplu yeniden satış ve kodları otomatik araçlarla çıkarma denemesi yasak.',
+                ],
+                'liability' => [
+                    'heading' => 'Sorumluluk',
+                    'body' => 'Çalışan bir kodun tesliminden sorumluyuz. Hesabının platform tarafından kapatılmasından veya platformun koşullarını değiştirmesinden sorumlu değiliz.',
+                ],
             ],
         ],
         'privacy' => [
             'title' => 'Gizlilik',
             'lead' => 'Mümkün olduğunca az veri topluyoruz: sadece siparişi tamamlamaya ve hesabının çalışmasına yetecek kadar.',
             'sections' => [
-                'collected' => ['heading' => 'Neyi topluyoruz', 'body' => 'Ad, e-posta adresi ve verirsen telefon numarası, bir de sipariş ayrıntıları. Ödeme verisini ödeme geçidi okur, bizde saklanmaz.'],
-                'used_for' => ['heading' => 'Ne için', 'body' => 'Siparişleri tamamlamak, kodu göndermek, iade isteklerini yanıtlamak ve mağazayı dolandırıcılıktan korumak için.'],
-                'who_sees' => ['heading' => 'Kimler görüyor', 'body' => 'Destek ekibimiz ve ödemenin gerektirdiği kadarıyla ödeme geçidi. Verini satmıyoruz ve başka kimseyle paylaşmıyoruz.'],
-                'rights' => ['heading' => 'Hakların', 'body' => 'İletişim sayfasından hesabının e-postasıyla verinin bir kopyasını veya silinmesini isteyebilirsin.'],
+                'collected' => [
+                    'heading' => 'Neyi topluyoruz',
+                    'body' => 'Ad, e-posta adresi ve verirsen telefon numarası, bir de sipariş ayrıntıları. Ödeme verisini ödeme geçidi okur, bizde saklanmaz.',
+                ],
+                'used_for' => [
+                    'heading' => 'Ne için',
+                    'body' => 'Siparişleri tamamlamak, kodu göndermek, iade isteklerini yanıtlamak ve mağazayı dolandırıcılıktan korumak için.',
+                ],
+                'who_sees' => [
+                    'heading' => 'Kimler görüyor',
+                    'body' => 'Destek ekibimiz ve ödemenin gerektirdiği kadarıyla ödeme geçidi. Verini satmıyoruz ve başka kimseyle paylaşmıyoruz.',
+                ],
+                'rights' => [
+                    'heading' => 'Hakların',
+                    'body' => 'İletişim sayfasından hesabının e-postasıyla verinin bir kopyasını veya silinmesini isteyebilirsin.',
+                ],
             ],
         ],
         'security' => [
             'title' => 'Mağazanın güvenliği',
             'lead' => 'Kod ve dijital cüzdan satıyoruz, yani verin ve paran ortada duruyor. Bu sayfa neyi koruduğumuzu, senden ne beklediğimizi ve bir sorun olursa nasıl haber vereceğini anlatıyor.',
             'sections' => [
-                'protect' => ['heading' => 'Neyi koruyoruz', 'body' => 'Şifren özetlenerek saklanır ve hiçbir kayda düz yazılmaz. Ödeme verisi doğrudan ödeme geçidine gider, kart numaranı saklamayız. Sitenin tamamı HTTPS üzerinden çalışır ve çerezler yalnızca HTTPS ile gider.'],
-                'expected' => ['heading' => 'Senden beklediğimiz', 'body' => 'Başka yerlerde kullandığından farklı, uzun bir şifre. Birinin bildiğini düşünüyorsan hesabından hemen değiştir. Şifreyi veya doğrulama kodunu mesajla ya da telefonla asla istemeyiz.'],
-                'report' => ['heading' => 'Açık nasıl bildirilir', 'body' => 'Bulduğunu ve nasıl tekrarlandığını :security_email adresine yaz. Cevap verir ve herhangi bir kamuya açıklamadan önce düzeltiriz; adını iznin olmadan anmayız.'],
-                'forbidden' => ['heading' => 'Neye izin yok', 'body' => 'Başkasının hesabına girmeyi denemek, veri silmek ve gerçek mağazaya yük testi yapmak yasak. Bir şey denemen gerekiyorsa önce söyle, birlikte ayarlayalım.'],
-                'incident' => ['heading' => 'Bir şey bozulursa', 'body' => 'Her gün yedek alıyoruz ve mağazayı birkaç dakikada normale döndürebiliyoruz. Kesinti ya da siparişinle ilgili bir sorunda en hızlı yol iletişim sayfası.'],
+                'protect' => [
+                    'heading' => 'Neyi koruyoruz',
+                    'body' => 'Şifren özetlenerek saklanır ve hiçbir kayda düz yazılmaz. Ödeme verisi doğrudan ödeme geçidine gider, kart numaranı saklamayız. Sitenin tamamı HTTPS üzerinden çalışır ve çerezler yalnızca HTTPS ile gider.',
+                ],
+                'expected' => [
+                    'heading' => 'Senden beklediğimiz',
+                    'body' => 'Başka yerlerde kullandığından farklı, uzun bir şifre. Birinin bildiğini düşünüyorsan hesabından hemen değiştir. Şifreyi veya doğrulama kodunu mesajla ya da telefonla asla istemeyiz.',
+                ],
+                'report' => [
+                    'heading' => 'Açık nasıl bildirilir',
+                    'body' => 'Bulduğunu ve nasıl tekrarlandığını :security_email adresine yaz. Cevap verir ve herhangi bir kamuya açıklamadan önce düzeltiriz; adını iznin olmadan anmayız.',
+                ],
+                'forbidden' => [
+                    'heading' => 'Neye izin yok',
+                    'body' => 'Başkasının hesabına girmeyi denemek, veri silmek ve gerçek mağazaya yük testi yapmak yasak. Bir şey denemen gerekiyorsa önce söyle, birlikte ayarlayalım.',
+                ],
+                'incident' => [
+                    'heading' => 'Bir şey bozulursa',
+                    'body' => 'Her gün yedek alıyoruz ve mağazayı birkaç dakikada normale döndürebiliyoruz. Kesinti ya da siparişinle ilgili bir sorunda en hızlı yol iletişim sayfası.',
+                ],
             ],
         ],
         'faq' => [
             'title' => 'Sık sorulan sorular',
             'lead' => 'En sık sorulanlar ve kısa cevapları.',
             'sections' => [
-                'delivery' => ['heading' => 'Kod ne zaman gelir?', 'body' => 'Ödeme onaylandığı anda sipariş sayfasında ve «Hesabım»da.'],
-                'not_working' => ['heading' => 'Kod çalışmıyor, ne yapmalıyım?', 'body' => 'İletişim sayfasından sipariş numarasını ve ne olduğunu yaz; kodu değiştiririz veya tutarın tamamını iade ederiz.'],
-                'pay_card' => ['heading' => 'Kartla ödeyebilir miyim?', 'body' => 'Evet, Visa ve Mastercard; ayrıca InstaPay, Vodafone Cash ve Fawry.'],
-                'currency' => ['heading' => 'Fiyatlar lira mı dolar mı?', 'body' => 'Temel fiyat Mısır lirası. Yukarıdan para birimini değiştirirsen fiyatlar günün kuruyla çevrilir ve ödemeyi ödeme sayfasında gördüğün para birimiyle yaparsın.'],
-                'refund' => ['heading' => 'Kodu iade edebilir miyim?', 'body' => 'Çalışmıyorsa evet, tamamı iade edilir. Kullanılmış veya hesaba bakiye olarak geçmişse iade yok. Ayrıntılar iade koşullarında.'],
+                'delivery' => [
+                    'heading' => 'Kod ne zaman gelir?',
+                    'body' => 'Ödeme onaylandığı anda sipariş sayfasında ve «Hesabım»da.',
+                ],
+                'not_working' => [
+                    'heading' => 'Kod çalışmıyor, ne yapmalıyım?',
+                    'body' => 'İletişim sayfasından sipariş numarasını ve ne olduğunu yaz; kodu değiştiririz veya tutarın tamamını iade ederiz.',
+                ],
+                'pay_card' => [
+                    'heading' => 'Kartla ödeyebilir miyim?',
+                    'body' => 'Evet, Visa ve Mastercard; ayrıca InstaPay, Vodafone Cash ve Fawry.',
+                ],
+                'currency' => [
+                    'heading' => 'Fiyatlar lira mı dolar mı?',
+                    'body' => 'Temel fiyat Mısır lirası. Yukarıdan para birimini değiştirirsen fiyatlar günün kuruyla çevrilir ve ödemeyi ödeme sayfasında gördüğün para birimiyle yaparsın.',
+                ],
+                'refund' => [
+                    'heading' => 'Kodu iade edebilir miyim?',
+                    'body' => 'Çalışmıyorsa evet, tamamı iade edilir. Kullanılmış veya hesaba bakiye olarak geçmişse iade yok. Ayrıntılar iade koşullarında.',
+                ],
             ],
         ],
         'list_separator' => ', ',
@@ -92,12 +165,10 @@ return [
             'contact' => 'Bize ulaş',
         ],
     ],
-
     'payment' => [
         'available' => 'Şu an :gateways ile ödeyebilirsin. Fiyatlar sayfaya bakarken kendi para birimine çevrilir ve ödemeyi ödeme sayfasında gördüğün para birimiyle yaparsın.',
         'gateways' => 'Ödeme, ödeme sayfasında görünen geçitlerden geçer: :gateways.',
     ],
-
     'contact' => [
         'title' => 'Bize ulaş',
         'lead' => 'Kodla ilgili bir sorun mu var, satın almadan önce bir soru mu? Buradan yaz. Mesaj mağaza ekibine gider ve verdiğin adrese aynı iş günü cevap veririz.',
@@ -114,7 +185,6 @@ return [
         'more_title' => 'Daha fazla ayrıntı mı lazım?',
         'honeypot_label' => 'Site',
     ],
-
     'auth' => [
         'login_title' => 'Hesabına giriş yap',
         'login_heading' => 'Giriş',
@@ -142,7 +212,6 @@ return [
         'new_password' => 'Yeni şifre',
         'reset_submit' => 'Şifreyi kaydet',
     ],
-
     'checkout' => [
         'title' => 'Siparişi tamamla ve öde',
         'heading' => 'Ödemeye geç',
@@ -162,8 +231,21 @@ return [
         'terms_note' => '«Öde»ye basarak kullanım koşullarını kabul edersin.',
         'order_summary' => 'Sipariş',
         'total' => 'Toplam',
+        'manual_title' => 'Manuel ödeme',
+        'manual_lead' => 'Tutarı :method hesabına gönder, sonra fişin fotoğrafını yükle. Kontrol edip siparişini en kısa sürede onaylıyoruz.',
+        'manual_number' => 'Hesap numarası',
+        'manual_name' => 'Hesap sahibi',
+        'manual_instructions' => 'Havale talimatı',
+        'choose_method' => 'Bir ödeme yöntemi seç',
+        'receipt' => 'Fiş fotoğrafı',
+        'receipt_hint' => 'JPG, PNG veya PDF, en çok 4 MB.',
+        'receipt_required' => 'Siparişi göndermeden önce fişin fotoğrafını yükle.',
+        'transaction_ref' => 'İşlem numarası',
+        'transaction_ref_hint' => 'Havale mesajında görünen numara.',
+        'submit_receipt' => 'Siparişi incelemeye gönder',
+        'receipt_sent' => 'Fişin elimizde, sipariş inceleme bekliyor.',
+        'no_manual_methods' => 'Şu anda açık manuel ödeme yöntemi yok.',
     ],
-
     'order' => [
         'track_title' => 'Siparişi takip et',
         'reference_label' => 'Sipariş numarası',
@@ -187,8 +269,14 @@ return [
         'quantity' => 'Adet: :count',
         'total' => 'Toplam',
         'payment_line' => 'Ödeme: :provider · :status',
+        'awaiting_review' => 'Fiş bekliyor',
+        'awaiting_review_note' => 'Fişin elimizde. Kontrol edip siparişi onaylıyoruz; kodların onaydan hemen sonra burada görünür.',
+        'rejected' => 'Fiş reddedildi',
+        'rejected_note' => 'Bu fişi onaylayamadık. Gerekçeye bak ve başka bir fiş yükle.',
+        'rejection_reason' => 'Ret gerekçesi',
+        'upload_again' => 'Başka fiş yükle',
+        'step_review' => 'İnceleme',
     ],
-
     'track' => [
         'title' => 'Siparişi takip et',
         'heading' => 'Siparişini takip et',
@@ -200,7 +288,6 @@ return [
         'total' => 'Toplam',
         'open_full' => 'Sipariş sayfasını aç',
     ],
-
     'home' => [
         'meta_category' => ':name kartları: resmî kodlar, anında teslim ve Mısır\'da yerel ödeme. Topup\'ta sana uygun bölümü seç.',
         'meta_default' => 'PlayStation, Xbox, Steam, Google Play, Netflix ve Spotify kartlarını resmî kodlarla, anında teslim ve Mısır\'da yerel ödemeyle al.',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => 'Sepet',
         'nav_account' => 'Hesabım',
     ],
-
     'account' => [
         'title' => 'Hesabım',
         'greeting' => 'Merhaba :name',
@@ -293,7 +379,6 @@ return [
         'all_movements' => 'Tüm bakiye hareketleri',
         'admin_panel' => 'Panel',
     ],
-
     'cart_page' => [
         'title' => 'Sepet — ödemeden önce kartların',
         'empty_title' => 'Sepet boş',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => 'Dijital — anında',
         'total' => 'Toplam',
     ],
-
     'product_page' => [
         'breadcrumb_home' => 'Ana sayfa',
         'back_to_products' => '→ Ürünlere dön',
@@ -327,7 +411,6 @@ return [
         'review_pending' => 'inceleme bekliyor',
         'customer' => 'Müşteri',
     ],
-
     'wallet' => [
         'title' => 'Cüzdanım',
         'lead' => 'Mağazadaki bakiyen; kasada ödemede kullanabilirsin.',
@@ -342,7 +425,6 @@ return [
         'balance_after' => 'Sonraki bakiye',
         'empty' => 'Henüz hareket yok.',
     ],
-
     'partials' => [
         'or' => 'veya',
         'sign_in_with' => ':provider ile giriş yap',
@@ -353,4 +435,30 @@ return [
         'region_TR' => 'Türkiye',
         'card_label' => 'Yükleme kartı · :region',
     ],
+    'home.all_offers' => 'Tüm teklifler',
+    'home.apply_filters' => 'Uygula',
+    'home.delivery_instant_short' => 'Ödemeden hemen sonra teslim',
+    'home.empty_query' => '«:query» adında kart yok. Başka bir kelime dene ya da tüm kartlara bak.',
+    'home.empty_section' => 'Bu bölümde şu anda kart yok.',
+    'home.empty_title' => 'Sonuç yok',
+    'home.group_cards' => 'Hediye kartları',
+    'home.group_games' => 'Oyunlar',
+    'home.group_mobile' => 'Mobil',
+    'home.group_social' => 'Sosyal',
+    'home.group_subs' => 'Abonelikler',
+    'home.group_wallets' => 'Dijital cüzdanlar',
+    'home.minutes' => 'dk',
+    'home.percent_off' => '%:percent indirim',
+    'home.seconds' => 'sn',
+    'home.shop_by_platform' => 'Platforma göre al',
+    'home.sort_cheapest' => 'Önce ucuz',
+    'home.sort_priciest' => 'Önce pahalı',
+    'home.today_offers' => 'Bugünün teklifleri',
+    'home.trust_delivery' => 'Anında teslim',
+    'home.trust_delivery_body' => 'Kod, ödeme onaylanınca sipariş sayfasında görünür',
+    'home.trust_pay' => 'Güvenli ödeme',
+    'home.trust_pay_body' => 'Bilgilerin korunur',
+    'home.trust_support' => 'WhatsApp desteği',
+    'home.trust_support_body' => 'Gün boyu aynı numaradan yanıt veriyoruz',
+    'home.upto' => ':cap EGP\'ye kadar',
 ];

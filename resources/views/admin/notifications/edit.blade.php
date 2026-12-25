@@ -104,7 +104,7 @@
         </div>
     </div>
 
-    <section class="card mt-6 max-w-3xl overflow-hidden">
+    <section class="card mt-6 max-w-3xl overflow-hidden overflow-x-auto">
         <h3 class="border-b border-ink-100 px-5 py-3 text-sm font-bold">{{ __('admin.notifications.log') }}</h3>
         @if ($attempts->isEmpty())
             <p class="px-5 py-8 text-center text-sm text-ink-500">{{ __('admin.notifications.log_empty') }}</p>

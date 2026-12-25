@@ -32,8 +32,8 @@
 
 <span {{ $attributes->merge(['class' => 'whitespace-nowrap']) }}>
     <bdi dir="ltr" class="font-semibold tabular-nums">{{ number_format($shown->minor / (10 ** $places), $places, '.', '') }}</bdi>
-    <bdi dir="ltr" class="text-xs font-medium text-ink-500">{{ $shown->currency->symbol() }}</bdi>
+    <bdi dir="ltr" class="text-xs font-medium s-mid">{{ $shown->currency->symbol() }}</bdi>
     @if ($equivalent !== null)
-        <bdi dir="ltr" class="block text-xs font-normal text-ink-400">≈ {{ number_format($equivalent->minor / (10 ** $equivalent->currency->exponent()), $equivalent->currency->exponent(), '.', '') }} {{ $equivalent->currency->symbol() }}</bdi>
+        <bdi dir="ltr" class="block text-xs font-normal s-low">≈ {{ number_format($equivalent->minor / (10 ** $equivalent->currency->exponent()), $equivalent->currency->exponent(), '.', '') }} {{ $equivalent->currency->symbol() }}</bdi>
     @endif
 </span>

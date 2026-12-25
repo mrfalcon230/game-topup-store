@@ -1,13 +1,11 @@
 /* ==========================================================================
-   neon: dark gaming neon. High contrast for a young audience: blue-black, a
-   sharp lemon accent, a soft glow on the logo and the primary buttons only.
-   All text clears AA on every surface.
+   neon : غامق / نيون جيمنج
+   تباين عالي لجمهور صغير: أسود مزرق، ليموني فاقع، جلو خفيف على العلامة
+   وعلى الأزرار الأساسية بس. النص كله AA على كل سطح.
    ========================================================================== */
-[data-theme="neon"],
-[data-theme="g"] {
+html[data-theme="neon"],
+html[data-theme="g"] {
     --bg: #05070B;
-    /* Measured on the footer's own background: 6.7:1 on white, 7.2:1 on the dark. */
-    --dev-link: #60A5FA;
     --section: #0A0F16;
     --card: #0D141D;
     --panel: #111A24;
@@ -35,6 +33,10 @@
     --deal-600: #9BE82A;
     --ok-500: #3DFF9E;
     --off-500: #FF5A5A;
+    /* خلفيات الحالات ونصها في الوضع الغامق */
+    --off-ink: #FF8A8A; --ok-ink: #6BFFB0; --warn-ink: #FFD666;
+    --off-050: #2B1116; --ok-050: #0A2418; --warn-050: #2A230E;
+
     --glow: 0 0 18px rgba(182, 255, 59, .40);
 
     --body-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;

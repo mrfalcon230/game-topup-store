@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'آپ کو یقین ہے؟',
     'confirm_cancel' => 'منسوخ کریں',
     'confirm_ok' => 'ہاں، آگے بڑھیں',
+    'forbidden_action_lead' => 'پینل میں آپ کا کردار یہ کام کرنے نہیں دیتا۔ اگر ضرورت ہو تو کردار سنبھالنے والے سے مانگیں۔',
+    'forbidden_action_title' => 'آپ کو اس کی اجازت نہیں',
 ];

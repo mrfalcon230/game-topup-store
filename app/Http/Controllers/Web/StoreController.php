@@ -53,22 +53,25 @@ class StoreController extends Controller
                 ->orderBy('platform')
                 ->orderBy('price_minor')
                 ->orderBy('id'))
-            ->paginate(24)
+            // Twelve, not twenty-four: on a 390px screen the grid is two
+            // columns, so twenty-four cards made the shelf four thousand pixels
+            // tall before a shopper reached anything else.
+            ->paginate(12)
             ->withQueryString();
 
         return view('store.index', [
             'products' => $products,
             'platforms' => Product::query()->active()->distinct()->orderBy('platform')->pluck('platform'),
             'categories' => Category::query()->orderBy('position')->get(),
-            // One card per platform for the "best sellers" row: ten brands on
+            // One card per platform for the «الأكثر مبيعاً» row: ten brands on
             // the first screen, never the same artwork twice in a row.
-            // One read of the catalogue, used twice: the "best sellers" row
+            // One read of the catalogue, used twice: the «الأكثر مبيعاً» row
             // and the per-platform shelves used to run the same query, with the
             // same two eager loads and the same stock count, back to back. The
             // page paid for four copies of it before it rendered a single card.
             'popular' => $all->unique('platform')->take(10)->values(),
             'shelves' => $all->groupBy('platform'),
-            // "Today's deals" used to be sliced out of the current page, so it
+            // «عروض النهاردة» used to be sliced out of the current page, so it
             // showed nothing whenever the page had no discounted card on it.
             // It is now a query over the whole active catalogue.
             // Two offers from two different brands. Ordered by discount alone,

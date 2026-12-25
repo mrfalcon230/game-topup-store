@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => '游戏卡与订阅',
         'meta_description_default' => 'PlayStation、Xbox、Steam、Netflix 和 Spotify 的卡，官方卡密，即时发货，埃及本地支付。',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => '退款',
         'back_to_top' => '回到顶部',
     ],
-
     'static' => [
         'about' => [
             'title' => '关于我们',
             'lead' => 'Topup 是一家埃及的商店，卖游戏卡和数字订阅。我们卖的是卡密，不是账户；付款后卡密就出现在订单页。',
             'sections' => [
-                'what' => ['heading' => '我们卖什么', 'body' => '游戏平台和订阅的充值卡：PlayStation、Xbox、Steam、Google Play、Apple、Nintendo、Roblox 以及其他服务。每个商品的价格都用埃及镑标出，你付的就是这个数。'],
-                'delivery' => ['heading' => '卡密什么时候到', 'body' => '付款确认后卡密立刻在订单页给出，也会留在「我的账户」里。如果卡密用不了，我们把钱全额退回。'],
-                'payment' => ['heading' => '付款', 'body' => 'InstaPay、Vodafone Cash、Fawry 以及 Visa/Mastercard。价格在你浏览时换算成你的货币，你按付款页显示的货币支付。'],
+                'what' => [
+                    'heading' => '我们卖什么',
+                    'body' => '游戏平台和订阅的充值卡：PlayStation、Xbox、Steam、Google Play、Apple、Nintendo、Roblox 以及其他服务。每个商品的价格都用埃及镑标出，你付的就是这个数。',
+                ],
+                'delivery' => [
+                    'heading' => '卡密什么时候到',
+                    'body' => '付款确认后卡密立刻在订单页给出，也会留在「我的账户」里。如果卡密用不了，我们把钱全额退回。',
+                ],
+                'payment' => [
+                    'heading' => '付款',
+                    'body' => 'InstaPay、Vodafone Cash、Fawry 以及 Visa/Mastercard。价格在你浏览时换算成你的货币，你按付款页显示的货币支付。',
+                ],
             ],
         ],
         'refunds' => [
             'title' => '退款规则',
             'lead' => '数字卡密一旦显示就不再退回，除非它本身用不了。什么时候全额退款，写在下面。',
             'sections' => [
-                'when_full' => ['heading' => '什么时候全额退款', 'body' => '如果收到的卡密无效或已经被用过，或者充进的金额和买的不一样。全额保障，不收任何费用。'],
-                'when_decide' => ['heading' => '什么时候我们先核实', 'body' => '时间从你打开卡密那一刻算起。如果买后过了 14 天你还没试着用，我们先核实再决定。'],
-                'how' => ['heading' => '怎么申请退款', 'body' => '通过联系页面写上订单号和出了什么问题。我们在同一个工作日回复，钱按原来的付款方式退回。'],
-                'excluded' => ['heading' => '什么时候不退', 'body' => '如果卡密已经被使用，或者已经作为余额进了你的平台账户，或者问题出在你的账户而不是卡密。'],
+                'when_full' => [
+                    'heading' => '什么时候全额退款',
+                    'body' => '如果收到的卡密无效或已经被用过，或者充进的金额和买的不一样。全额保障，不收任何费用。',
+                ],
+                'when_decide' => [
+                    'heading' => '什么时候我们先核实',
+                    'body' => '时间从你打开卡密那一刻算起。如果买后过了 14 天你还没试着用，我们先核实再决定。',
+                ],
+                'how' => [
+                    'heading' => '怎么申请退款',
+                    'body' => '通过联系页面写上订单号和出了什么问题。我们在同一个工作日回复，钱按原来的付款方式退回。',
+                ],
+                'excluded' => [
+                    'heading' => '什么时候不退',
+                    'body' => '如果卡密已经被使用，或者已经作为余额进了你的平台账户，或者问题出在你的账户而不是卡密。',
+                ],
             ],
         ],
         'terms' => [
             'title' => '使用条款',
             'lead' => '使用这个商店就表示你接受这些条款。它们用简单的语言写成，我们改之前会通知。',
             'sections' => [
-                'account' => ['heading' => '你的账户', 'body' => '你对自己的账户信息和用它下的每个订单负责。如果觉得有人进了你的账户，请改密码并告诉我们。'],
-                'order_payment' => ['heading' => '订单与付款', 'body' => '付款后订单才成立。付款页上的价格就是实际扣款，之后不会再变。'],
-                'allowed_use' => ['heading' => '可以做什么', 'body' => '卡可以自己用，也可以送人。批量转卖，或者用任何方式批量提取卡密，都是不允许的。'],
-                'liability' => ['heading' => '责任', 'body' => '我们负责给出能用的卡密。平台封你的账户或改它的条款，我们不负责。'],
+                'account' => [
+                    'heading' => '你的账户',
+                    'body' => '你对自己的账户信息和用它下的每个订单负责。如果觉得有人进了你的账户，请改密码并告诉我们。',
+                ],
+                'order_payment' => [
+                    'heading' => '订单与付款',
+                    'body' => '付款后订单才成立。付款页上的价格就是实际扣款，之后不会再变。',
+                ],
+                'allowed_use' => [
+                    'heading' => '可以做什么',
+                    'body' => '卡可以自己用，也可以送人。批量转卖，或者用任何方式批量提取卡密，都是不允许的。',
+                ],
+                'liability' => [
+                    'heading' => '责任',
+                    'body' => '我们负责给出能用的卡密。平台封你的账户或改它的条款，我们不负责。',
+                ],
             ],
         ],
         'privacy' => [
             'title' => '隐私',
             'lead' => '我们收集尽量少的信息：只收下单和让账户正常运行所需要的。',
             'sections' => [
-                'collected' => ['heading' => '我们收集什么', 'body' => '姓名、邮箱，你愿意给的电话，还有订单详情。付款信息由支付网关读取，我们不保存。'],
-                'used_for' => ['heading' => '用来做什么', 'body' => '完成订单、发卡密、回复退款申请，以及防止商店被欺诈。'],
-                'who_sees' => ['heading' => '谁能看到', 'body' => '我们的支持团队和支付网关，只限付款需要的那部分。我们不出售你的信息，也不给别人。'],
-                'rights' => ['heading' => '你的权利', 'body' => '你可以通过联系页面，用账户邮箱申请一份你的信息副本或者删除它。'],
+                'collected' => [
+                    'heading' => '我们收集什么',
+                    'body' => '姓名、邮箱，你愿意给的电话，还有订单详情。付款信息由支付网关读取，我们不保存。',
+                ],
+                'used_for' => [
+                    'heading' => '用来做什么',
+                    'body' => '完成订单、发卡密、回复退款申请，以及防止商店被欺诈。',
+                ],
+                'who_sees' => [
+                    'heading' => '谁能看到',
+                    'body' => '我们的支持团队和支付网关，只限付款需要的那部分。我们不出售你的信息，也不给别人。',
+                ],
+                'rights' => [
+                    'heading' => '你的权利',
+                    'body' => '你可以通过联系页面，用账户邮箱申请一份你的信息副本或者删除它。',
+                ],
             ],
         ],
         'security' => [
             'title' => '商店的安全',
             'lead' => '我们卖卡密和数字钱包，所以你的信息和钱都在中间。这一页说明我们保护什么、需要你配合什么，以及发现问题怎么告诉我们。',
             'sections' => [
-                'protect' => ['heading' => '我们保护什么', 'body' => '你的密码以哈希保存，从不写进日志。付款信息直接送到网关，我们不保存卡号。整个站点走 HTTPS，Cookie 也只走 HTTPS。'],
-                'expected' => ['heading' => '需要你配合什么', 'body' => '用长密码，而且别和其他地方一样。如果觉得有人知道，马上在账户里改掉。我们永远不会通过消息或电话索要密码或验证码。'],
-                'report' => ['heading' => '怎么报告漏洞', 'body' => '把你发现的问题和复现方法写到 :security_email。我们会回复，并在任何公开说明之前修好；没有你的同意不会提你的名字。'],
-                'forbidden' => ['heading' => '什么不允许', 'body' => '不要试着进别人的账户，不要删数据，也不要对真实商店做压力测试。需要测试什么，先告诉我们，我们一起安排。'],
-                'incident' => ['heading' => '出故障的时候', 'body' => '我们每天备份，几分钟内就能把商店恢复。遇到中断或者订单有问题，联系页面是最快的路。'],
+                'protect' => [
+                    'heading' => '我们保护什么',
+                    'body' => '你的密码以哈希保存，从不写进日志。付款信息直接送到网关，我们不保存卡号。整个站点走 HTTPS，Cookie 也只走 HTTPS。',
+                ],
+                'expected' => [
+                    'heading' => '需要你配合什么',
+                    'body' => '用长密码，而且别和其他地方一样。如果觉得有人知道，马上在账户里改掉。我们永远不会通过消息或电话索要密码或验证码。',
+                ],
+                'report' => [
+                    'heading' => '怎么报告漏洞',
+                    'body' => '把你发现的问题和复现方法写到 :security_email。我们会回复，并在任何公开说明之前修好；没有你的同意不会提你的名字。',
+                ],
+                'forbidden' => [
+                    'heading' => '什么不允许',
+                    'body' => '不要试着进别人的账户，不要删数据，也不要对真实商店做压力测试。需要测试什么，先告诉我们，我们一起安排。',
+                ],
+                'incident' => [
+                    'heading' => '出故障的时候',
+                    'body' => '我们每天备份，几分钟内就能把商店恢复。遇到中断或者订单有问题，联系页面是最快的路。',
+                ],
             ],
         ],
         'faq' => [
             'title' => '常见问题',
             'lead' => '最常被问到的几个问题，配上简短回答。',
             'sections' => [
-                'delivery' => ['heading' => '卡密什么时候到？', 'body' => '付款确认后立刻出现在订单页，也留在「我的账户」里。'],
-                'not_working' => ['heading' => '卡密用不了怎么办？', 'body' => '通过联系页面把订单号和出现的情况发给我们，我们换一张，或者全额退款。'],
-                'pay_card' => ['heading' => '可以用卡付款吗？', 'body' => '可以，Visa 和 Mastercard，也可以用 InstaPay、Vodafone Cash 和 Fawry。'],
-                'currency' => ['heading' => '价格是镑还是美元？', 'body' => '基础价格是埃及镑。如果你在上方换了货币，价格按当天的汇率换算，你按付款页显示的货币支付。'],
-                'refund' => ['heading' => '卡密能退吗？', 'body' => '用不了就可以，而且是全额。已经用过或者变成余额就不退。细节在退款规则里。'],
+                'delivery' => [
+                    'heading' => '卡密什么时候到？',
+                    'body' => '付款确认后立刻出现在订单页，也留在「我的账户」里。',
+                ],
+                'not_working' => [
+                    'heading' => '卡密用不了怎么办？',
+                    'body' => '通过联系页面把订单号和出现的情况发给我们，我们换一张，或者全额退款。',
+                ],
+                'pay_card' => [
+                    'heading' => '可以用卡付款吗？',
+                    'body' => '可以，Visa 和 Mastercard，也可以用 InstaPay、Vodafone Cash 和 Fawry。',
+                ],
+                'currency' => [
+                    'heading' => '价格是镑还是美元？',
+                    'body' => '基础价格是埃及镑。如果你在上方换了货币，价格按当天的汇率换算，你按付款页显示的货币支付。',
+                ],
+                'refund' => [
+                    'heading' => '卡密能退吗？',
+                    'body' => '用不了就可以，而且是全额。已经用过或者变成余额就不退。细节在退款规则里。',
+                ],
             ],
         ],
         'list_separator' => '、',
@@ -92,12 +165,10 @@ return [
             'contact' => '联系我们',
         ],
     ],
-
     'payment' => [
         'available' => '现在可以用 :gateways 付款。价格在你浏览时换算成你的货币，你按付款页显示的货币支付。',
         'gateways' => '付款走付款页上出现的网关：:gateways。',
     ],
-
     'contact' => [
         'title' => '联系我们',
         'lead' => '卡密有问题，或者买之前有疑问？在这里写。留言会到商店团队，我们在同一个工作日回复你写的地址。',
@@ -114,7 +185,6 @@ return [
         'more_title' => '需要更多细节？',
         'honeypot_label' => '网站',
     ],
-
     'auth' => [
         'login_title' => '登录你的账户',
         'login_heading' => '登录',
@@ -142,7 +212,6 @@ return [
         'new_password' => '新密码',
         'reset_submit' => '保存密码',
     ],
-
     'checkout' => [
         'title' => '完成订单并付款',
         'heading' => '完成订单',
@@ -162,8 +231,21 @@ return [
         'terms_note' => '点「付款」表示你接受使用条款。',
         'order_summary' => '订单',
         'total' => '合计',
+        'manual_title' => '手动付款',
+        'manual_lead' => '先把金额转到 :method，再上传凭证照片。我们审核后会尽快确认你的订单。',
+        'manual_number' => '账户号码',
+        'manual_name' => '账户姓名',
+        'manual_instructions' => '转账说明',
+        'choose_method' => '选择付款方式',
+        'receipt' => '凭证照片',
+        'receipt_hint' => 'JPG、PNG 或 PDF，最大 4 MB。',
+        'receipt_required' => '提交订单前请上传凭证照片。',
+        'transaction_ref' => '交易号',
+        'transaction_ref_hint' => '转账短信里出现的号码。',
+        'submit_receipt' => '提交订单等待审核',
+        'receipt_sent' => '凭证已收到，订单正在等待审核。',
+        'no_manual_methods' => '目前没有可用的手动付款方式。',
     ],
-
     'order' => [
         'track_title' => '查询订单',
         'reference_label' => '订单号',
@@ -187,8 +269,14 @@ return [
         'quantity' => '数量：:count',
         'total' => '合计',
         'payment_line' => '付款：:provider · :status',
+        'awaiting_review' => '等待凭证',
+        'awaiting_review_note' => '凭证已收到。我们审核并确认订单，确认后兑换码会立刻出现在这里。',
+        'rejected' => '凭证被拒绝',
+        'rejected_note' => '这张凭证无法确认。请看原因并重新上传一张。',
+        'rejection_reason' => '拒绝原因',
+        'upload_again' => '重新上传凭证',
+        'step_review' => '审核',
     ],
-
     'track' => [
         'title' => '查询订单',
         'heading' => '查你的订单',
@@ -200,7 +288,6 @@ return [
         'total' => '合计',
         'open_full' => '打开订单页',
     ],
-
     'home' => [
         'meta_category' => ':name 卡，官方卡密，即时发货，埃及本地支付。在 Topup 上选适合你的栏目。',
         'meta_default' => '买 PlayStation、Xbox、Steam、Google Play、Netflix 和 Spotify 的卡，官方卡密，即时发货，埃及本地支付。',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => '购物车',
         'nav_account' => '我的账户',
     ],
-
     'account' => [
         'title' => '我的账户',
         'greeting' => '你好，:name',
@@ -293,7 +379,6 @@ return [
         'all_movements' => '全部余额变动',
         'admin_panel' => '管理',
     ],
-
     'cart_page' => [
         'title' => '购物车 — 付款前的卡',
         'empty_title' => '购物车是空的',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => '数字 — 即时',
         'total' => '合计',
     ],
-
     'product_page' => [
         'breadcrumb_home' => '首页',
         'back_to_products' => '→ 返回商品',
@@ -327,7 +411,6 @@ return [
         'review_pending' => '等待审核',
         'customer' => '买家',
     ],
-
     'wallet' => [
         'title' => '我的钱包',
         'lead' => '你在商店里的余额，结算时可以用。',
@@ -342,7 +425,6 @@ return [
         'balance_after' => '变动后余额',
         'empty' => '还没有变动。',
     ],
-
     'partials' => [
         'or' => '或',
         'sign_in_with' => '用 :provider 登录',
@@ -353,4 +435,30 @@ return [
         'region_TR' => '土耳其',
         'card_label' => '充值卡 · :region',
     ],
+    'home.all_offers' => '全部优惠',
+    'home.apply_filters' => '应用',
+    'home.delivery_instant_short' => '付款后立即交付',
+    'home.empty_query' => '没有名为«:query»的卡。换个词试试，或者看看全部卡。',
+    'home.empty_section' => '这个分类目前没有可用的卡。',
+    'home.empty_title' => '没有结果',
+    'home.group_cards' => '礼品卡',
+    'home.group_games' => '游戏',
+    'home.group_mobile' => '手机',
+    'home.group_social' => '社交',
+    'home.group_subs' => '订阅',
+    'home.group_wallets' => '数字钱包',
+    'home.minutes' => '分钟',
+    'home.percent_off' => '减 :percent%',
+    'home.seconds' => '秒',
+    'home.shop_by_platform' => '按平台选购',
+    'home.sort_cheapest' => '最便宜在前',
+    'home.sort_priciest' => '最贵在前',
+    'home.today_offers' => '今日优惠',
+    'home.trust_delivery' => '即时交付',
+    'home.trust_delivery_body' => '付款确认后，兑换码立刻出现在订单页',
+    'home.trust_pay' => '安全支付',
+    'home.trust_pay_body' => '你的资料受到保护',
+    'home.trust_support' => 'WhatsApp 支持',
+    'home.trust_support_body' => '同一个号码，全天有人回复',
+    'home.upto' => '最高 :cap EGP',
 ];

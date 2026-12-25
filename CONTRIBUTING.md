@@ -16,12 +16,12 @@ yourself and `php artisan migrate --seed`.
 ## Before you open a pull request
 
 ```bash
+php artisan test          # the suite runs against MySQL, not SQLite
 ./vendor/bin/pint --test  # style
 ```
 
-- Walk anything that could take money, send mail, or change a price all the way
-  through before you open the pull request. A page that loads is not a feature
-  that works.
+- Add a test for anything that could take money, send mail, or change a price.
+  A test that only asserts a page returns 200 is not a test of the feature.
 - Keep comments about *why*. The code already says what it does.
 - Arabic is the product language. New user-facing strings go through the same
   tone as the rest of the interface, not machine translation.

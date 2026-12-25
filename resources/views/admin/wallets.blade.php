@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="space-y-4">
-        <section class="card px-5 py-4">
+        <section class="card px-5 py-4 overflow-x-auto">
             <form method="GET" action="{{ route('admin.wallets.index') }}" class="flex flex-wrap items-end gap-3">
                 <div class="flex-1">
                     <label class="text-xs text-ink-500" for="wallet-search">دور على عميل بالاسم أو الإيميل</label>
@@ -21,8 +21,8 @@
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
                         <th class="px-4 py-3 text-start font-medium">العميل</th>
-                        <th class="px-4 py-3 text-start font-medium">الرصيد</th>
-                        <th class="px-4 py-3 text-start font-medium">إضافة أو خصم</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.wallets.col_balance') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.wallets.col_adjust') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -39,12 +39,12 @@
                                 <form method="POST" action="{{ route('admin.wallets.adjust', $user) }}" class="flex flex-wrap items-center gap-2">
                                     @csrf
                                     <select name="direction" class="input w-24 text-xs">
-                                        <option value="add">إضافة</option>
-                                        <option value="subtract">خصم</option>
+                                        <option value="add">{{ __('admin.wallets.add') }}</option>
+                                        <option value="subtract">{{ __('admin.wallets.subtract') }}</option>
                                     </select>
                                     <input name="amount" class="input w-24 font-mono text-xs" placeholder="0.00" inputmode="decimal">
                                     <input name="reason" class="input flex-1 text-xs" placeholder="السبب (إجباري)">
-                                    <button class="btn-ghost px-3 text-xs">تنفيذ</button>
+                                    <button class="btn-ghost px-3 text-xs">{{ __('admin.wallets.apply') }}</button>
                                 </form>
                             </td>
                         </tr>
@@ -56,14 +56,14 @@
         <div>{{ $users->links() }}</div>
 
         <section class="card overflow-hidden">
-            <h2 class="border-b border-ink-100 px-5 py-4 text-sm font-bold">آخر حركات الرصيد</h2>
+            <h2 class="border-b border-ink-100 px-5 py-4 text-sm font-bold">{{ __('admin.wallets.recent') }}</h2>
             <table class="w-full text-sm">
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
                         <th class="px-4 py-3 text-start font-medium">العميل</th>
                         <th class="px-4 py-3 text-start font-medium">النوع</th>
-                        <th class="px-4 py-3 text-start font-medium">المبلغ</th>
-                        <th class="px-4 py-3 text-start font-medium">السبب</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('validation.attributes.amount') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.wallets.col_reason') }}</th>
                         <th class="px-4 py-3 text-start font-medium">الوقت</th>
                     </tr>
                 </thead>
@@ -73,9 +73,9 @@
                             <td class="px-4 py-3 text-xs">{{ $transaction->wallet?->user?->email ?? '—' }}</td>
                             <td class="px-4 py-3 text-xs">
                                 @switch($transaction->type)
-                                    @case('deposit') إيداع @break
+                                    @case('deposit') {{ __('pages.wallet.deposit') }} @break
                                     @case('purchase') دفع أوردر @break
-                                    @case('refund') استرداد @break
+                                    @case('refund') {{ __('pages.wallet.refund') }} @break
                                     @default تعديل
                                 @endswitch
                             </td>

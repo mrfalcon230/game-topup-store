@@ -1,4 +1,4 @@
-# Deploying Top Up
+# Deploying توب أب
 
 The store is a Laravel 12 app. It wants MySQL 8 in production: SQLite has a
 single writer, so two shoppers at the same second queue behind each other. It
@@ -95,3 +95,11 @@ the API from a single server will hit 60/minute quickly — issue it an API key
 (`/api/v1/reseller`) or raise the limit for that key, rather than opening the
 address up.
 
+## Tests
+
+```bash
+php artisan test
+```
+
+649 tests, 4035 assertions. The suite needs no network. It runs against MySQL 8.4
+in CI; `DB_CONNECTION=sqlite DB_DATABASE=:memory:` also works for a quick look.

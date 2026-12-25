@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'کارت بازی و اشتراک',
-
     'nav' => [
         'all_cards' => 'همه کارت‌ها',
         'menu' => 'منو',
@@ -21,7 +20,6 @@ return [
         'theme' => 'پوسته',
         'currency' => 'واحد پول',
     ],
-
     'footer' => [
         'shop' => 'فروشگاه',
         'account' => 'حساب من',
@@ -38,8 +36,8 @@ return [
         'track' => 'پیگیری سفارش',
         'rights' => 'همه حقوق محفوظ است',
         'blurb' => 'کارت بازی و اشتراک دیجیتال: کد چند ثانیه بعد می‌رسد.',
+        'developer_aria' => 'ساخته‌شده به‌دست Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'هر حسابی را در چند ثانیه شارژ کن',
@@ -47,13 +45,11 @@ return [
         'cta' => 'کارت‌ها را ببین',
         'micro' => 'تحویل فوری · پرداخت محلی · ضمانت بازگشت',
     ],
-
     'trust' => [
         'instant' => 'تحویل فوری',
         'local_payment' => 'پرداخت محلی',
         'refund' => 'ضمانت بازگشت',
     ],
-
     'product' => [
         'price' => 'قیمت',
         'includes_fees' => 'همه کارمزدها حساب شده.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'مصرف',
         'one_time' => 'یک‌بار',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'شارژ مستقیم',
@@ -86,7 +81,6 @@ return [
         'badge' => 'شارژ با شناسه',
         'account_line' => 'روی حساب نشست',
     ],
-
     'code' => [
         'title' => 'کارت :name',
         'format' => 'کد دیجیتال',
@@ -96,7 +90,6 @@ return [
         'badge' => 'کارت با کد',
         'account_line' => 'کد آماده است',
     ],
-
     'cart' => [
         'title' => 'سبد خرید',
         'subtitle' => 'سفارش را پیش از پرداخت ببین.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'پرداخت',
         'keep_shopping' => 'خرید بیشتر',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count دقیقه پیش',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count روز پیش',
         'just_now' => 'همین حالا',
     ],
+    'nav.aria' => 'ناوبری',
+    'nav.home' => 'خانه',
+    'nav.orders' => 'سفارش‌های من',
+    'nav.store' => 'فروشگاه',
 ];

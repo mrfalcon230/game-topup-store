@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Sei sicuro?',
     'confirm_cancel' => 'Annulla',
     'confirm_ok' => 'Sì, continua',
+    'forbidden_action_lead' => 'Il tuo ruolo nel pannello non consente questa azione. Se ti serve, chiedila a chi gestisce i ruoli.',
+    'forbidden_action_title' => 'Non hai il permesso per questo',
 ];

@@ -5,9 +5,9 @@
 @section('subheading', now()->translatedFormat('l، j F Y'))
 
 @section('content')
-    {{-- First shape: a stat card. A label, a number, a delta against the previous
-         period, and a seven-day sparkline in the corner. The four cards are not
-         copies of each other: only one carries a chart, only one carries a link. --}}
+    {{-- الشكل الأول: كارت إحصائية. تسمية + رقم + دلتا مقابل الفترة اللي فاتت،
+         وسباركلاين ٧ أيام في الركن. أربع كروت مش نسخة من بعضها: واحد بس فيه
+         رسم، وواحد فيه لينك. --}}
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         @foreach (array_slice($stats, 0, 4) as $stat)
             @php($inner = view('admin.partials.stat', ['stat' => $stat]))
@@ -29,17 +29,17 @@
             </span>
             <span class="flex items-center gap-2 text-sm font-bold text-ink-900">
                 {{ $stats[4]['value'] }}
-                <span class="text-caption font-medium text-brand-700">افتح ←</span>
+                <span class="text-caption font-medium text-brand-700">{{ __('admin.dashboard.open') }}</span>
             </span>
         </a>
     @endif
 
-    {{-- Second shape: the chart block plus the status block. --}}
+    {{-- الشكل الثاني: بلوك الرسم + بلوك الحالة. --}}
     <div class="mt-6 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <section class="block flex flex-col p-5 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="block__title">مبيعات آخر ١٤ يوم</h2>
+                    <h2 class="block__title">{{ __('admin.dashboard.sales_14') }}</h2>
                     <p class="block__hint">الأوردرات المدفوعة والمتسلّمة، محوّلة لعملة المتجر.</p>
                 </div>
                 <a href="{{ route('admin.orders.index') }}" class="chip">كل الأوردرات</a>
@@ -81,7 +81,7 @@
         </section>
     </div>
 
-    {{-- Third shape: a table row, under a header that carries a filter and a search. --}}
+    {{-- الشكل الثالث: صف في جدول، برأس فيه فلتر وبحث. --}}
     <section class="block mt-6">
         <div class="block__head">
             <div>
@@ -91,7 +91,7 @@
             <form method="GET" action="{{ route('admin.orders.index') }}" class="flex items-center gap-2">
                 <label class="sr-only" for="order-search">بحث برقم الأوردر</label>
                 <input id="order-search" name="q" class="input h-9 w-40 py-0 text-xs sm:w-56" placeholder="رقم الأوردر أو العميل">
-                <button class="chip">بحث</button>
+                <button class="chip">{{ __('pages.layout.search') }}</button>
             </form>
         </div>
 
@@ -123,7 +123,7 @@
                 </span>
                 <p class="empty__title">مفيش أوردرات لسه</p>
                 <p class="empty__body">أول ما حد يشتري، الأوردر بيظهر هنا بكل تفاصيله.</p>
-                <a href="{{ route('store.index') }}" class="btn-primary mt-4">افتح المتجر</a>
+                <a href="{{ route('store.index') }}" class="btn-primary mt-4">{{ __('admin.dashboard.open_store') }}</a>
             </div>
         @endforelse
     </section>
@@ -135,14 +135,19 @@
                     <h2 class="block__title">مخزون قرب يخلص</h2>
                     <p class="block__hint">{{ $lowStockCount > 0 ? $lowStockCount.' منتج بـ٥ أكواد أو أقل' : 'المخزون كله فوق الحد' }}</p>
                 </div>
-                <a href="{{ route('admin.codes.index') }}" class="chip">مخزون الأكواد</a>
+                <a href="{{ route('admin.codes.index') }}" class="chip">{{ __('admin.nav.codes') }}</a>
             </div>
             <ul class="divide-y divide-ink-100">
                 @forelse ($lowStock as $product)
                     <li class="row">
                         <span class="row__id">
                             <span class="row__title">{{ $product->name }}</span>
-                            <span class="row__meta">{{ $product->platform }}</span>
+                            {{-- Half the catalogue already names its platform
+                                 ("شحن 60 UC — PUBG Mobile"), so printing it
+                                 again read as a duplicated name. --}}
+                            @if (! str_contains($product->name, $product->platform))
+                                <span class="row__meta">{{ $product->platform }}</span>
+                            @endif
                         </span>
                         <span class="text-sm font-bold tabular-nums {{ $product->available_codes_count == 0 ? 'text-ink-400' : ($product->available_codes_count <= 2 ? 'text-danger-600' : 'text-warning-600') }}">
                             {{ $product->available_codes_count }}

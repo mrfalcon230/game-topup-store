@@ -1,7 +1,8 @@
 # Security review
 
-Audit done on 2026-12-24 against the running app with live HTTP probes. Every
-finding below carries the probe that found it, so it can be re-run.
+Audit done on 2026-12-24 against the running app (live HTTP probes) and pinned by
+`tests/Feature/SecurityTest.php`. Every finding below has the probe that found it
+and the test that keeps it fixed.
 
 ## Findings that were fixed
 

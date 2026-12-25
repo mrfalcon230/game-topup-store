@@ -29,4 +29,6 @@ return [
     'confirm_title' => '本当によろしいですか？',
     'confirm_cancel' => 'キャンセル',
     'confirm_ok' => 'はい、続ける',
+    'forbidden_action_lead' => '管理画面でのあなたのロールではこの操作ができません。必要ならロールを管理している人に依頼してください。',
+    'forbidden_action_title' => 'この操作の権限がありません',
 ];

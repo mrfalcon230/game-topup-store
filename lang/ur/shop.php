@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'گیم کارڈز اور سبسکرپشنز',
-
     'nav' => [
         'all_cards' => 'تمام کارڈز',
         'menu' => 'مینو',
@@ -21,7 +20,6 @@ return [
         'theme' => 'تھیم',
         'currency' => 'کرنسی',
     ],
-
     'footer' => [
         'shop' => 'اسٹور',
         'account' => 'میرا اکاؤنٹ',
@@ -38,8 +36,8 @@ return [
         'track' => 'آرڈر ٹریک کریں',
         'rights' => 'جملہ حقوق محفوظ ہیں',
         'blurb' => 'گیم کارڈز اور ڈیجیٹل سبسکرپشنز: کوڈ چند سیکنڈ میں آ جاتا ہے۔',
+        'developer_aria' => 'Mahmoud Gamal نے بنایا',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'کوئی بھی اکاؤنٹ چند سیکنڈ میں ری چارج کریں',
@@ -47,13 +45,11 @@ return [
         'cta' => 'کارڈز دیکھیں',
         'micro' => 'فوری ڈیلیوری · مقامی ادائیگی · رقم واپسی کی ضمانت',
     ],
-
     'trust' => [
         'instant' => 'فوری ڈیلیوری',
         'local_payment' => 'مقامی ادائیگی',
         'refund' => 'رقم واپسی کی ضمانت',
     ],
-
     'product' => [
         'price' => 'قیمت',
         'includes_fees' => 'تمام فیس شامل ہیں۔',
@@ -76,7 +72,6 @@ return [
         'usage' => 'استعمال',
         'one_time' => 'ایک بار',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'براہ راست ری چارج',
@@ -86,7 +81,6 @@ return [
         'badge' => 'آئی ڈی سے ری چارج',
         'account_line' => 'اکاؤنٹ میں شامل',
     ],
-
     'code' => [
         'title' => ':name کارڈ',
         'format' => 'ڈیجیٹل کوڈ',
@@ -96,7 +90,6 @@ return [
         'badge' => 'کوڈ والا کارڈ',
         'account_line' => 'کوڈ تیار',
     ],
-
     'cart' => [
         'title' => 'ٹوکری',
         'subtitle' => 'ادائیگی سے پہلے اپنا آرڈر دیکھ لیں۔',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'ادائیگی پر جائیں',
         'keep_shopping' => 'خریداری جاری رکھیں',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count منٹ پہلے',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count دن پہلے',
         'just_now' => 'ابھی',
     ],
+    'nav.aria' => 'نیویگیشن',
+    'nav.home' => 'ہوم',
+    'nav.orders' => 'میرے آرڈرز',
+    'nav.store' => 'دکان',
 ];

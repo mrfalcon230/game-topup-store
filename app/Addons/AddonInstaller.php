@@ -9,6 +9,7 @@ use App\Addons\Exceptions\InvalidManifestException;
 use App\Addons\Exceptions\UnsafeArchiveException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -72,6 +73,16 @@ class AddonInstaller
                     );
                 }
 
+                // The old copy may be running: its listeners and its autoloader
+                // leave the process before its files move, and the row is
+                // switched off before anything on disk changes.
+                $this->manager->unload($manifest->slug);
+
+                Addon::query()->where('slug', $manifest->slug)->update([
+                    'enabled' => false,
+                    'disabled_at' => now(),
+                ]);
+
                 $this->moveToTrash($manifest->slug, $target);
             }
 
@@ -98,7 +109,7 @@ class AddonInstaller
             'name' => $manifest->name,
             'version' => $manifest->version,
             'author' => $manifest->author,
-            'description' => $manifest->description,
+            'description' => $manifest->descriptionFor('en'),
             'manifest' => $manifest->toArray(),
             'enabled' => true,
             'failures' => 0,
@@ -143,6 +154,89 @@ class AddonInstaller
         $addon->delete();
 
         return true;
+    }
+
+    /**
+     * Register every addon folder on disk that the table does not hold yet.
+     *
+     * A folder dropped into addons/ by a deploy is invisible until something
+     * reads it, and a store that lists nothing is a store whose owner cannot
+     * turn anything on. This reads the folder, not the database, and it never
+     * changes the switch of an addon that is already known.
+     *
+     * @return array{registered: array<int, string>, updated: array<int, string>, skipped: array<string, string>}
+     */
+    public function discover(): array
+    {
+        $report = ['registered' => [], 'updated' => [], 'skipped' => []];
+
+        $base = $this->addonsPath();
+
+        if (! is_dir($base)) {
+            return $report;
+        }
+
+        foreach ((array) scandir($base) as $folder) {
+            if ($folder === '.' || $folder === '..' || str_starts_with($folder, '.')) {
+                continue;
+            }
+
+            $root = $base.'/'.$folder;
+
+            if (! is_dir($root) || ! is_file($root.'/addon.json')) {
+                continue;
+            }
+
+            try {
+                $manifest = Manifest::fromFile($root.'/addon.json', $this->storeVersion());
+
+                if ($manifest->slug !== $folder) {
+                    throw new InvalidManifestException(
+                        "The folder is [{$folder}] but the manifest says [{$manifest->slug}]; the folder has to carry the slug."
+                    );
+                }
+
+                $manifest->verifyFiles($root);
+            } catch (Throwable $e) {
+                $report['skipped'][$folder] = $e->getMessage();
+
+                continue;
+            }
+
+            $addon = Addon::query()->where('slug', $manifest->slug)->first();
+
+            if ($addon instanceof Addon) {
+                // What the folder says is the truth for everything except the
+                // switch, the failure count and when it was installed.
+                $addon->fill([
+                    'name' => $manifest->name,
+                    'version' => $manifest->version,
+                    'author' => $manifest->author,
+                    'description' => $manifest->descriptionFor('en'),
+                    'manifest' => $manifest->toArray(),
+                ])->save();
+
+                $report['updated'][] = $manifest->slug;
+
+                continue;
+            }
+
+            Addon::query()->create([
+                'slug' => $manifest->slug,
+                'name' => $manifest->name,
+                'version' => $manifest->version,
+                'author' => $manifest->author,
+                'description' => $manifest->descriptionFor('en'),
+                'manifest' => $manifest->toArray(),
+                'enabled' => false,
+                'failures' => 0,
+                'installed_at' => now(),
+            ]);
+
+            $report['registered'][] = $manifest->slug;
+        }
+
+        return $report;
     }
 
     /**
@@ -400,7 +494,7 @@ class AddonInstaller
                 'name' => $manifest->name,
                 'version' => $manifest->version,
                 'author' => $manifest->author,
-                'description' => $manifest->description,
+                'description' => $manifest->descriptionFor('en'),
                 'manifest' => $manifest->toArray(),
                 'enabled' => false,
                 'failures' => 0,
@@ -445,10 +539,38 @@ class AddonInstaller
             @file_put_contents($trash.'/.gitignore', "*\n");
         }
 
-        $aside = $trash.'/'.$slug.'-'.now()->format('YmdHis');
+        // Two replaces in the same second would land on one name and the
+        // second rename would fail; the suffix keeps them apart.
+        $aside = $trash.'/'.$slug.'-'.now()->format('YmdHis').'-'.Str::lower(Str::random(4));
 
         if (! @rename($target, $aside)) {
             throw new AddonException("The installed copy of [{$slug}] could not be replaced.");
+        }
+
+        $this->pruneTrash($trash);
+    }
+
+    /**
+     * Keep the last few replaced copies and drop the rest. A folder nothing
+     * cleans is a folder that fills a small disk.
+     */
+    private function pruneTrash(string $trash): void
+    {
+        $keep = max(0, (int) config('addons.keep_trashed', 5));
+
+        $folders = array_values(array_filter(
+            (array) scandir($trash),
+            static fn (string $item): bool => $item !== '.' && $item !== '..' && is_dir($trash.'/'.$item),
+        ));
+
+        if (count($folders) <= $keep) {
+            return;
+        }
+
+        sort($folders);
+
+        foreach (array_slice($folders, 0, count($folders) - $keep) as $old) {
+            $this->deleteTree($trash.'/'.$old);
         }
     }
 

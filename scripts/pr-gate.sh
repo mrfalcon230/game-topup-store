@@ -64,6 +64,17 @@ DIFFCOVER_CMD="${DIFFCOVER_CMD:-}"
 TESTDIFF_CMD="${TESTDIFF_CMD:-scripts/test-diff-guard.sh $BASE_REF}"
 [ -x scripts/test-diff-guard.sh ] || TESTDIFF_CMD="skip"
 
+# A key the code asks for and the language files do not have shows the key
+# itself on the screen, in every language, and no test notices.
+TRANS_CMD="${TRANS_CMD:-php scripts/check-translations.php}"
+
+# A JSON-LD block spelled out in a Blade template carries compiled PHP to the
+# visitor, and the JSON still parses, so the test suite never sees it. This
+# needs a running copy of the shop: PAGES_URL=http://127.0.0.1:8000.
+PAGES_URL="${PAGES_URL:-}"
+STRUCTURED_CMD="skip"
+[ -n "$PAGES_URL" ] && STRUCTURED_CMD="python3 scripts/check-structured-data.py $PAGES_URL"
+
 # --- steps ----------------------------------------------------------------
 run_step "format"          "$FMT_CMD"
 run_step "lint"            "$LINT_CMD"
@@ -75,6 +86,8 @@ run_step "mutation"        "$MUTATION_CMD"
 run_step "dependency-audit" "$AUDIT_CMD"
 run_step "secret-scan"     "$SECRET_CMD"
 run_step "sast"            "$SAST_CMD"
+run_step "translations"    "$TRANS_CMD"
+run_step "structured-data" "$STRUCTURED_CMD"
 
 echo
 if [ ${#failed[@]} -gt 0 ]; then

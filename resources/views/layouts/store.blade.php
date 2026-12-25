@@ -11,36 +11,52 @@
     $__theme = $theme ?? request()->query('theme') ?? \App\Models\Setting::get('theme', config('themes.default', 'classic'));
     $__theme = in_array($__theme, $__themes, true) ? $__theme : config('themes.default', 'classic');
 
-    // The visitor may switch light and dark; the family the shop was set to is
-    // the one they stay in, so a bright shop turns neon, not premium.
-    $__family = $__all[$__theme]['family'] ?? 'classic';
-    $__pair = ['light' => null, 'dark' => null];
-    foreach ($__all as $__key => $__meta) {
-        if (($__meta['family'] ?? 'classic') === $__family) {
-            $__pair[$__meta['mode'] ?? 'light'] = $__key;
+    // The two themes the switch moves between are the pair the shop was set to:
+    // classic goes with premium, bright with neon. Taking the last light and
+    // the last dark theme in the list instead gave every shop bright/neon.
+    $__pair = ['light' => $__theme, 'dark' => $__theme];
+    $__keys = array_keys($__all);
+    $__at = array_search($__theme, $__keys, true);
+    $__familyOf = fn (string $key): string => $__all[$key]['family'] ?? 'light';
+
+    if ($__familyOf($__theme) === 'light') {
+        for ($__i = $__at + 1; $__i < count($__keys); $__i++) {
+            if ($__familyOf($__keys[$__i]) === 'dark') {
+                $__pair['dark'] = $__keys[$__i];
+                break;
+            }
+        }
+    } else {
+        for ($__i = $__at - 1; $__i >= 0; $__i--) {
+            if ($__familyOf($__keys[$__i]) === 'light') {
+                $__pair['light'] = $__keys[$__i];
+                break;
+            }
         }
     }
-    $__pair['light'] ??= $__theme;
-    $__pair['dark'] ??= $__theme;
 @endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ config('app.dir', \App\Support\Locales::isRtl(app()->getLocale()) ? 'rtl' : 'ltr') }}"
       data-theme="{{ $__theme }}" data-theme-light="{{ $__pair['light'] }}" data-theme-dark="{{ $__pair['dark'] }}">
 <head>
+    {{-- The saved theme, applied before the first paint. The file lives in
+         public/ so the browser can also cache it; it is printed here so it
+         runs before the stylesheet has a chance to paint the wrong colours. --}}
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">{!! file_get_contents(public_path('theme-init.js')) !!}</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0A0C12">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" href="/img/topup/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/img/topup/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="/img/topup/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
 
     {{-- The two files the first screen needs: the Arabic text face and the
          banner image. Everything else can arrive a beat later. --}}
     <link rel="preload" href="/fonts/IBMPlexSansArabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
-    {{-- 600 and 700 carry the headings and every price; on a slow connection
-         they were still loading at first paint. --}}
+    {{-- 600 carries the headings and every price, so it is worth preloading.
+         There is no 700 face: the CSS asks for bold and gets 600, which is the
+         same weight the design was drawn with. --}}
     <link rel="preload" href="/fonts/IBMPlexSansArabic-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/IBMPlexSansArabic-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
     @hasSection('preload_image')
         <link rel="preload" href="@yield('preload_image')" as="image" fetchpriority="high">
     @endif
@@ -56,55 +72,28 @@
     @hasSection('meta_description')
         <meta property="og:description" content="@yield('meta_description')">
     @endif
-    <meta property="og:image" content="@yield('og_image', asset('images/hero-games.webp'))">
+    <meta property="og:image" content="@yield('og_image', asset('img/topup/og-image.png'))">
     <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale() === 'ar' ? 'ar_EG' : 'en_US') }}">
     <meta name="twitter:title" content="@yield('og_title', trim($__env->yieldContent('title', __('pages.layout.og_title_default'))).' — '.__('shop.brand'))">
     <meta name="twitter:description" content="@yield('meta_description', __('pages.layout.meta_description_default'))">
-    <meta name="twitter:image" content="@yield('og_image', asset('images/hero-games.webp'))">
+    <meta name="twitter:image" content="@yield('og_image', asset('img/topup/og-image.png'))">
     <meta name="twitter:card" content="summary_large_image">
     {{-- The hero is the LCP element on the home page. Preloading it means the
          browser starts the download while it is still reading the CSS, instead
          of after the stylesheet resolves. --}}
     @if (request()->routeIs('store.index'))
-        <link rel="preload" as="image" href="/images/hero-games.webp" type="image/webp" media="(min-width: 641px)">
-        <link rel="preload" as="image" href="/images/hero-games-mobile.webp" type="image/webp" media="(max-width: 640px)">
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Before the first paint: a saved choice, else the device's own. Without
          this the page paints the admin's theme and then swaps, which is a
          flash and a layout shift. --}}
-    <script nonce="{{ request()->attributes->get('csp_nonce') }}">try{var r=document.documentElement,s=localStorage.getItem('tu.mode'),m=s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=m==='dark'?r.dataset.themeDark:r.dataset.themeLight;}catch(e){}</script>
     @include('partials.theme-tokens')
     {{-- Inline, with the page's own nonce: a 619-byte file still costs a
          round trip before the first paint, and this has to run before it. --}}
     {{-- Who the shop is and how to search it, once per page: the same two blocks
          on every URL, so a crawler never has to guess the site name. --}}
-    <script type="application/ld+json" nonce="{{ request()->attributes->get('csp_nonce') }}">{{-- Unescaped on purpose: json_encode with JSON_HEX_TAG|JSON_HEX_AMP escapes < > & --}} {!! json_encode([
-        '@context' => 'https://schema.org',
-        '@graph' => [
-            [
-                '@type' => 'Organization',
-                '@id' => url('/').'#organization',
-                'name' => __('shop.brand'),
-                'url' => url('/'),
-                'logo' => asset('img/brands/playstation.webp'),
-            ],
-            [
-                '@type' => 'WebSite',
-                '@id' => url('/').'#website',
-                'url' => url('/'),
-                'name' => __('shop.brand'),
-                'inLanguage' => str_replace('_', '-', app()->getLocale() === 'ar' ? 'ar-EG' : 'en-US'),
-                'publisher' => ['@id' => url('/').'#organization'],
-                'potentialAction' => [
-                    '@type' => 'SearchAction',
-                    'target' => url('/').'?q={search_term_string}',
-                    'query-input' => 'required name=search_term_string',
-                ],
-            ],
-        ],
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    <script type="application/ld+json" nonce="{{ request()->attributes->get('csp_nonce') }}">{!! \App\Support\StructuredData::site() !!}</script>
 </head>
 {{-- The currency the visitor picked travels as data, not as an inline script:
      the CSP forbids inline scripts, and a blocked script here would leave the
@@ -123,11 +112,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
 
-            <a href="{{ route('store.index') }}" class="tu-brand">
-                <span class="tu-brand__mark">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M5 20h14"/></svg>
-                </span>
-                <span>{{ __('shop.brand') }}</span>
+            {{-- The mark is the shop's name here; the wordmark was removed on
+                 purpose, so the link carries the name for a screen reader. --}}
+            <a href="{{ route('store.index') }}" class="tu-brand" aria-label="{{ __('shop.brand') }}">
+                <x-brand-mark :size="40" />
             </a>
 
             <div class="tu-hd__search">
@@ -159,7 +147,7 @@
                     <span class="tu-lang"><b>EGP</b></span>
                 @endif
 
-                {{-- Arabic / English. A real link, so it works before any script
+                {{-- عربي / English. A real link, so it works before any script
                      and can be opened in a new tab. --}}
                 @include('partials.locale-switch')
 
@@ -168,9 +156,9 @@
                     <svg class="tu-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
                 </button>
 
-                <a href="{{ route('cart.index') }}" class="tu-ic tu-cart" aria-label="{{ __('shop.nav.cart') }}">
+                <a href="{{ route('cart.index') }}" class="tu-ic tu-cart" aria-label="{{ __('shop.nav.cart') }}" data-cart-label="{{ __('shop.nav.cart') }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h8.3a2 2 0 0 0 1.9-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
-                    <span class="tu-cart__n" data-cart-count hidden>0</span>
+                    <span class="tu-cart__n" data-cart-count aria-hidden="true" hidden>0</span>
                 </a>
 
                 @auth
@@ -249,10 +237,7 @@
             <div class="tu-ft__grid">
                 <div class="tu-ft__brand-block">
                     <p class="tu-ft__brand">
-                        <span class="tu-brand__mark">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M5 20h14"/></svg>
-                        </span>
-                        {{ __('shop.brand') }}
+                        <x-brand-mark :size="96" />
                     </p>
                     <p class="tu-ft__lede">{{ __('shop.footer.blurb') }}</p>
                 </div>
@@ -301,8 +286,9 @@
                     {{ __('pages.layout.rights_line', ['year' => date('Y'), 'brand' => __('shop.brand')]) }}
                     {{-- The name stays in Latin letters in every language: a name is a name. --}}
                     <span class="tu-credit">
-                        <a href="https://wa.me/201060685176" target="_blank" rel="noopener noreferrer"
-                           aria-label="{{ __('shop.footer.developer_aria') }}">Developed by Mahmoud Gamal</a>
+                        {{-- The visible words are the name; an aria-label that
+                             words it differently fails the label-content audit. --}}
+                        <a href="https://wa.me/201060685176" target="_blank" rel="noopener noreferrer">{{ __('shop.footer.developer_aria') }}</a>
                     </span>
                 </p>
 

@@ -97,7 +97,7 @@ right to left:
 | Database | **MySQL 8+** (default). SQLite works for a quick look with no server; it has one writer, so it is not the production choice |
 
 **Migrations verified on MySQL 8 (MariaDB 10.11) — fresh install in 8 seconds.**
-All 51 migrations ran from empty: 262 products, 2,096 codes, 4 orders, 2 users.
+Every migration ran from empty: 262 products, 2,096 codes, 4 orders, 2 users.
 
 ## Install
 

@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => 'Thẻ game và gói đăng ký',
         'meta_description_default' => 'Thẻ PlayStation, Xbox, Steam, Netflix và Spotify với mã chính hãng, giao ngay và thanh toán nội địa tại Ai Cập.',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => 'Hoàn tiền',
         'back_to_top' => 'Lên đầu trang',
     ],
-
     'static' => [
         'about' => [
             'title' => 'Về chúng tôi',
             'lead' => 'Topup là cửa hàng Ai Cập bán thẻ game và gói đăng ký số. Chúng tôi bán mã, không bán tài khoản, và đưa mã ngay trên trang đơn hàng sau khi bạn thanh toán.',
             'sections' => [
-                'what' => ['heading' => 'Chúng tôi bán gì', 'body' => 'Thẻ nạp cho nền tảng game và gói đăng ký: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox và các dịch vụ khác. Mỗi sản phẩm ghi giá bằng bảng Ai Cập, và bạn trả đúng chừng đó.'],
-                'delivery' => ['heading' => 'Khi nào mã đến', 'body' => 'Mã được đưa ngay trên trang đơn hàng khi thanh toán được xác nhận, và vẫn nằm trong «Tài khoản của tôi». Nếu mã không dùng được, chúng tôi hoàn lại toàn bộ tiền.'],
-                'payment' => ['heading' => 'Thanh toán', 'body' => 'InstaPay, Vodafone Cash, Fawry và Visa/Mastercard. Giá được đổi sang tiền tệ của bạn trong lúc xem, và bạn trả bằng loại tiền ghi trên trang thanh toán.'],
+                'what' => [
+                    'heading' => 'Chúng tôi bán gì',
+                    'body' => 'Thẻ nạp cho nền tảng game và gói đăng ký: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox và các dịch vụ khác. Mỗi sản phẩm ghi giá bằng bảng Ai Cập, và bạn trả đúng chừng đó.',
+                ],
+                'delivery' => [
+                    'heading' => 'Khi nào mã đến',
+                    'body' => 'Mã được đưa ngay trên trang đơn hàng khi thanh toán được xác nhận, và vẫn nằm trong «Tài khoản của tôi». Nếu mã không dùng được, chúng tôi hoàn lại toàn bộ tiền.',
+                ],
+                'payment' => [
+                    'heading' => 'Thanh toán',
+                    'body' => 'InstaPay, Vodafone Cash, Fawry và Visa/Mastercard. Giá được đổi sang tiền tệ của bạn trong lúc xem, và bạn trả bằng loại tiền ghi trên trang thanh toán.',
+                ],
             ],
         ],
         'refunds' => [
             'title' => 'Quy định hoàn tiền',
             'lead' => 'Mã số không trả lại được sau khi đã hiện ra, trừ khi mã không dùng được. Khi nào chúng tôi hoàn toàn bộ thì ở dưới.',
             'sections' => [
-                'when_full' => ['heading' => 'Khi nào hoàn toàn bộ', 'body' => 'Nếu mã nhận được không dùng được hoặc đã dùng rồi, hoặc số tiền nạp khác với số đã mua. Bảo đảm trọn vẹn, không tính phí.'],
-                'when_decide' => ['heading' => 'Khi nào chúng tôi xem trước', 'body' => 'Thời hạn tính từ lúc bạn mở mã. Nếu đã 14 ngày từ khi mua mà bạn chưa thử dùng, chúng tôi xem trước rồi mới quyết định.'],
-                'how' => ['heading' => 'Cách xin hoàn tiền', 'body' => 'Viết qua trang liên hệ kèm số đơn và chuyện gì đã xảy ra. Chúng tôi trả lời trong cùng ngày làm việc và tiền về theo đúng cách bạn đã trả.'],
-                'excluded' => ['heading' => 'Khi nào không hoàn', 'body' => 'Nếu mã đã được dùng hoặc đã vào tài khoản nền tảng của bạn dưới dạng số dư, hoặc nếu vấn đề nằm ở tài khoản của bạn chứ không phải ở mã.'],
+                'when_full' => [
+                    'heading' => 'Khi nào hoàn toàn bộ',
+                    'body' => 'Nếu mã nhận được không dùng được hoặc đã dùng rồi, hoặc số tiền nạp khác với số đã mua. Bảo đảm trọn vẹn, không tính phí.',
+                ],
+                'when_decide' => [
+                    'heading' => 'Khi nào chúng tôi xem trước',
+                    'body' => 'Thời hạn tính từ lúc bạn mở mã. Nếu đã 14 ngày từ khi mua mà bạn chưa thử dùng, chúng tôi xem trước rồi mới quyết định.',
+                ],
+                'how' => [
+                    'heading' => 'Cách xin hoàn tiền',
+                    'body' => 'Viết qua trang liên hệ kèm số đơn và chuyện gì đã xảy ra. Chúng tôi trả lời trong cùng ngày làm việc và tiền về theo đúng cách bạn đã trả.',
+                ],
+                'excluded' => [
+                    'heading' => 'Khi nào không hoàn',
+                    'body' => 'Nếu mã đã được dùng hoặc đã vào tài khoản nền tảng của bạn dưới dạng số dư, hoặc nếu vấn đề nằm ở tài khoản của bạn chứ không phải ở mã.',
+                ],
             ],
         ],
         'terms' => [
             'title' => 'Điều khoản sử dụng',
             'lead' => 'Dùng cửa hàng nghĩa là bạn chấp nhận những điều khoản này. Chúng được viết bằng lời đơn giản, và chúng tôi không đổi mà không báo.',
             'sections' => [
-                'account' => ['heading' => 'Tài khoản của bạn', 'body' => 'Bạn chịu trách nhiệm về thông tin tài khoản và mọi đơn đặt bằng tài khoản đó. Nếu thấy ai đó đã vào tài khoản, hãy đổi mật khẩu và cho chúng tôi biết.'],
-                'order_payment' => ['heading' => 'Đơn hàng và thanh toán', 'body' => 'Đơn được xác nhận sau khi thanh toán. Giá trên trang thanh toán là số tiền bị trừ, và sau đó không đổi nữa.'],
-                'allowed_use' => ['heading' => 'Được làm gì', 'body' => 'Thẻ để bạn dùng hoặc làm quà. Bán lại hàng loạt, hoặc tìm cách lấy mã bằng công cụ tự động, là không được phép.'],
-                'liability' => ['heading' => 'Trách nhiệm', 'body' => 'Chúng tôi chịu trách nhiệm đưa ra mã dùng được. Chúng tôi không chịu trách nhiệm khi nền tảng tạm khoá tài khoản của bạn hoặc đổi điều khoản của họ.'],
+                'account' => [
+                    'heading' => 'Tài khoản của bạn',
+                    'body' => 'Bạn chịu trách nhiệm về thông tin tài khoản và mọi đơn đặt bằng tài khoản đó. Nếu thấy ai đó đã vào tài khoản, hãy đổi mật khẩu và cho chúng tôi biết.',
+                ],
+                'order_payment' => [
+                    'heading' => 'Đơn hàng và thanh toán',
+                    'body' => 'Đơn được xác nhận sau khi thanh toán. Giá trên trang thanh toán là số tiền bị trừ, và sau đó không đổi nữa.',
+                ],
+                'allowed_use' => [
+                    'heading' => 'Được làm gì',
+                    'body' => 'Thẻ để bạn dùng hoặc làm quà. Bán lại hàng loạt, hoặc tìm cách lấy mã bằng công cụ tự động, là không được phép.',
+                ],
+                'liability' => [
+                    'heading' => 'Trách nhiệm',
+                    'body' => 'Chúng tôi chịu trách nhiệm đưa ra mã dùng được. Chúng tôi không chịu trách nhiệm khi nền tảng tạm khoá tài khoản của bạn hoặc đổi điều khoản của họ.',
+                ],
             ],
         ],
         'privacy' => [
             'title' => 'Quyền riêng tư',
             'lead' => 'Chúng tôi thu ít thông tin nhất có thể: chỉ những gì cần để hoàn tất đơn và để tài khoản của bạn chạy được.',
             'sections' => [
-                'collected' => ['heading' => 'Chúng tôi thu gì', 'body' => 'Tên, địa chỉ email, số điện thoại nếu bạn cho, và chi tiết đơn hàng. Thông tin thanh toán do cổng thanh toán đọc và chúng tôi không lưu.'],
-                'used_for' => ['heading' => 'Để làm gì', 'body' => 'Hoàn tất đơn, gửi mã, trả lời yêu cầu hoàn tiền và giữ cửa hàng khỏi bị lừa.'],
-                'who_sees' => ['heading' => 'Ai thấy', 'body' => 'Nhóm hỗ trợ của chúng tôi và cổng thanh toán, trong phạm vi cần cho việc thanh toán. Chúng tôi không bán thông tin của bạn và không chia sẻ cho ai khác.'],
-                'rights' => ['heading' => 'Quyền của bạn', 'body' => 'Bạn có thể xin một bản sao thông tin hoặc xin xoá qua trang liên hệ, kèm email của tài khoản.'],
+                'collected' => [
+                    'heading' => 'Chúng tôi thu gì',
+                    'body' => 'Tên, địa chỉ email, số điện thoại nếu bạn cho, và chi tiết đơn hàng. Thông tin thanh toán do cổng thanh toán đọc và chúng tôi không lưu.',
+                ],
+                'used_for' => [
+                    'heading' => 'Để làm gì',
+                    'body' => 'Hoàn tất đơn, gửi mã, trả lời yêu cầu hoàn tiền và giữ cửa hàng khỏi bị lừa.',
+                ],
+                'who_sees' => [
+                    'heading' => 'Ai thấy',
+                    'body' => 'Nhóm hỗ trợ của chúng tôi và cổng thanh toán, trong phạm vi cần cho việc thanh toán. Chúng tôi không bán thông tin của bạn và không chia sẻ cho ai khác.',
+                ],
+                'rights' => [
+                    'heading' => 'Quyền của bạn',
+                    'body' => 'Bạn có thể xin một bản sao thông tin hoặc xin xoá qua trang liên hệ, kèm email của tài khoản.',
+                ],
             ],
         ],
         'security' => [
             'title' => 'Bảo mật của cửa hàng',
             'lead' => 'Chúng tôi bán mã và ví số, nên thông tin và tiền của bạn nằm ở giữa. Trang này nói chúng tôi bảo vệ gì, mong bạn làm gì, và báo cho chúng tôi thế nào khi có chuyện.',
             'sections' => [
-                'protect' => ['heading' => 'Chúng tôi bảo vệ gì', 'body' => 'Mật khẩu được lưu dưới dạng băm và không bao giờ vào nhật ký. Thông tin thanh toán đi thẳng tới cổng thanh toán và chúng tôi không lưu số thẻ. Toàn bộ kết nối tới trang chạy qua HTTPS, và cookie cũng chỉ đi qua HTTPS.'],
-                'expected' => ['heading' => 'Chúng tôi mong bạn', 'body' => 'Một mật khẩu dài và khác với nơi khác. Nếu thấy ai đó biết, đổi ngay trong tài khoản. Chúng tôi không bao giờ hỏi mật khẩu hay mã xác nhận qua tin nhắn hay điện thoại.'],
-                'report' => ['heading' => 'Cách báo lỗ hổng', 'body' => 'Viết tới :security_email điều bạn tìm ra và cách làm lại. Chúng tôi trả lời và sửa trước mọi thông báo công khai, và không nêu tên bạn khi chưa được phép.'],
-                'forbidden' => ['heading' => 'Điều không được làm', 'body' => 'Đừng thử vào tài khoản người khác, đừng xoá dữ liệu, và đừng thử tải lên cửa hàng thật. Nếu cần thử gì, nói trước và chúng ta cùng sắp xếp.'],
-                'incident' => ['heading' => 'Khi có gì hỏng', 'body' => 'Chúng tôi sao lưu mỗi ngày và đưa cửa hàng về bình thường trong vài phút. Khi có sự cố hoặc trục trặc với đơn, trang liên hệ là đường nhanh nhất.'],
+                'protect' => [
+                    'heading' => 'Chúng tôi bảo vệ gì',
+                    'body' => 'Mật khẩu được lưu dưới dạng băm và không bao giờ vào nhật ký. Thông tin thanh toán đi thẳng tới cổng thanh toán và chúng tôi không lưu số thẻ. Toàn bộ kết nối tới trang chạy qua HTTPS, và cookie cũng chỉ đi qua HTTPS.',
+                ],
+                'expected' => [
+                    'heading' => 'Chúng tôi mong bạn',
+                    'body' => 'Một mật khẩu dài và khác với nơi khác. Nếu thấy ai đó biết, đổi ngay trong tài khoản. Chúng tôi không bao giờ hỏi mật khẩu hay mã xác nhận qua tin nhắn hay điện thoại.',
+                ],
+                'report' => [
+                    'heading' => 'Cách báo lỗ hổng',
+                    'body' => 'Viết tới :security_email điều bạn tìm ra và cách làm lại. Chúng tôi trả lời và sửa trước mọi thông báo công khai, và không nêu tên bạn khi chưa được phép.',
+                ],
+                'forbidden' => [
+                    'heading' => 'Điều không được làm',
+                    'body' => 'Đừng thử vào tài khoản người khác, đừng xoá dữ liệu, và đừng thử tải lên cửa hàng thật. Nếu cần thử gì, nói trước và chúng ta cùng sắp xếp.',
+                ],
+                'incident' => [
+                    'heading' => 'Khi có gì hỏng',
+                    'body' => 'Chúng tôi sao lưu mỗi ngày và đưa cửa hàng về bình thường trong vài phút. Khi có sự cố hoặc trục trặc với đơn, trang liên hệ là đường nhanh nhất.',
+                ],
             ],
         ],
         'faq' => [
             'title' => 'Câu hỏi thường gặp',
             'lead' => 'Những câu hay được hỏi nhất, kèm câu trả lời ngắn.',
             'sections' => [
-                'delivery' => ['heading' => 'Khi nào mã đến?', 'body' => 'Ngay trên trang đơn hàng khi thanh toán được xác nhận, và cũng nằm trong «Tài khoản của tôi».'],
-                'not_working' => ['heading' => 'Mã không dùng được thì sao?', 'body' => 'Gửi số đơn và điều đang xảy ra qua trang liên hệ, chúng tôi đổi mã hoặc hoàn lại toàn bộ tiền.'],
-                'pay_card' => ['heading' => 'Trả bằng thẻ được không?', 'body' => 'Được, Visa và Mastercard, cả InstaPay, Vodafone Cash và Fawry nữa.'],
-                'currency' => ['heading' => 'Giá tính bằng bảng hay đô la?', 'body' => 'Giá gốc bằng bảng Ai Cập. Nếu bạn đổi tiền tệ ở trên, giá đổi theo tỷ giá ngày đó, và bạn trả bằng loại tiền ghi trên trang thanh toán.'],
-                'refund' => ['heading' => 'Mã có trả lại được không?', 'body' => 'Nếu không dùng được thì được, và toàn bộ. Nếu đã dùng hoặc đã thành số dư thì không hoàn. Chi tiết ở quy định hoàn tiền.'],
+                'delivery' => [
+                    'heading' => 'Khi nào mã đến?',
+                    'body' => 'Ngay trên trang đơn hàng khi thanh toán được xác nhận, và cũng nằm trong «Tài khoản của tôi».',
+                ],
+                'not_working' => [
+                    'heading' => 'Mã không dùng được thì sao?',
+                    'body' => 'Gửi số đơn và điều đang xảy ra qua trang liên hệ, chúng tôi đổi mã hoặc hoàn lại toàn bộ tiền.',
+                ],
+                'pay_card' => [
+                    'heading' => 'Trả bằng thẻ được không?',
+                    'body' => 'Được, Visa và Mastercard, cả InstaPay, Vodafone Cash và Fawry nữa.',
+                ],
+                'currency' => [
+                    'heading' => 'Giá tính bằng bảng hay đô la?',
+                    'body' => 'Giá gốc bằng bảng Ai Cập. Nếu bạn đổi tiền tệ ở trên, giá đổi theo tỷ giá ngày đó, và bạn trả bằng loại tiền ghi trên trang thanh toán.',
+                ],
+                'refund' => [
+                    'heading' => 'Mã có trả lại được không?',
+                    'body' => 'Nếu không dùng được thì được, và toàn bộ. Nếu đã dùng hoặc đã thành số dư thì không hoàn. Chi tiết ở quy định hoàn tiền.',
+                ],
             ],
         ],
         'list_separator' => ', ',
@@ -92,12 +165,10 @@ return [
             'contact' => 'Liên hệ',
         ],
     ],
-
     'payment' => [
         'available' => 'Hiện có thể trả qua :gateways. Giá được đổi sang tiền tệ của bạn trong lúc xem, và bạn trả bằng loại tiền ghi trên trang thanh toán.',
         'gateways' => 'Thanh toán đi qua các cổng có trên trang thanh toán: :gateways.',
     ],
-
     'contact' => [
         'title' => 'Liên hệ',
         'lead' => 'Có trục trặc với mã hay câu hỏi trước khi mua? Viết ở đây. Lời nhắn tới nhóm của cửa hàng và chúng tôi trả lời tới địa chỉ bạn ghi trong cùng ngày làm việc.',
@@ -114,7 +185,6 @@ return [
         'more_title' => 'Cần thêm chi tiết?',
         'honeypot_label' => 'Trang web',
     ],
-
     'auth' => [
         'login_title' => 'Đăng nhập vào tài khoản',
         'login_heading' => 'Đăng nhập',
@@ -142,7 +212,6 @@ return [
         'new_password' => 'Mật khẩu mới',
         'reset_submit' => 'Lưu mật khẩu',
     ],
-
     'checkout' => [
         'title' => 'Hoàn tất đơn và thanh toán',
         'heading' => 'Hoàn tất đơn',
@@ -162,8 +231,21 @@ return [
         'terms_note' => 'Bấm «Thanh toán» nghĩa là bạn chấp nhận điều khoản sử dụng.',
         'order_summary' => 'Đơn hàng',
         'total' => 'Tổng',
+        'manual_title' => 'Thanh toán thủ công',
+        'manual_lead' => 'Chuyển số tiền tới :method, rồi tải ảnh biên lai lên. Chúng tôi kiểm tra và xác nhận đơn sớm nhất có thể.',
+        'manual_number' => 'Số tài khoản',
+        'manual_name' => 'Tên chủ tài khoản',
+        'manual_instructions' => 'Hướng dẫn chuyển khoản',
+        'choose_method' => 'Chọn cách thanh toán',
+        'receipt' => 'Ảnh biên lai',
+        'receipt_hint' => 'JPG, PNG hoặc PDF, tối đa 4 MB.',
+        'receipt_required' => 'Tải ảnh biên lai lên trước khi gửi đơn.',
+        'transaction_ref' => 'Mã giao dịch',
+        'transaction_ref_hint' => 'Mã hiện trong tin nhắn chuyển khoản.',
+        'submit_receipt' => 'Gửi đơn để duyệt',
+        'receipt_sent' => 'Chúng tôi đã nhận biên lai, và đơn đang chờ duyệt.',
+        'no_manual_methods' => 'Hiện không có cách thanh toán thủ công nào.',
     ],
-
     'order' => [
         'track_title' => 'Theo dõi đơn',
         'reference_label' => 'Số đơn',
@@ -187,8 +269,14 @@ return [
         'quantity' => 'Số lượng: :count',
         'total' => 'Tổng',
         'payment_line' => 'Thanh toán: :provider · :status',
+        'awaiting_review' => 'Chờ biên lai',
+        'awaiting_review_note' => 'Chúng tôi đã nhận biên lai. Chúng tôi kiểm tra và xác nhận đơn; mã của bạn hiện ở đây ngay khi đơn được xác nhận.',
+        'rejected' => 'Biên lai bị từ chối',
+        'rejected_note' => 'Chúng tôi chưa xác nhận được biên lai này. Xem lý do và tải biên lai khác lên.',
+        'rejection_reason' => 'Lý do từ chối',
+        'upload_again' => 'Tải biên lai khác lên',
+        'step_review' => 'Duyệt',
     ],
-
     'track' => [
         'title' => 'Theo dõi đơn',
         'heading' => 'Xem đơn của bạn',
@@ -200,7 +288,6 @@ return [
         'total' => 'Tổng',
         'open_full' => 'Mở trang đơn',
     ],
-
     'home' => [
         'meta_category' => 'Thẻ :name với mã chính hãng, giao ngay và thanh toán nội địa tại Ai Cập. Chọn mục hợp với bạn trên Topup.',
         'meta_default' => 'Mua thẻ PlayStation, Xbox, Steam, Google Play, Netflix và Spotify với mã chính hãng, giao ngay và thanh toán nội địa tại Ai Cập.',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => 'Giỏ hàng',
         'nav_account' => 'Tài khoản của tôi',
     ],
-
     'account' => [
         'title' => 'Tài khoản của tôi',
         'greeting' => 'Chào :name',
@@ -293,7 +379,6 @@ return [
         'all_movements' => 'Mọi biến động số dư',
         'admin_panel' => 'Quản trị',
     ],
-
     'cart_page' => [
         'title' => 'Giỏ hàng — thẻ của bạn trước khi trả',
         'empty_title' => 'Giỏ hàng đang trống',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => 'Số — ngay',
         'total' => 'Tổng',
     ],
-
     'product_page' => [
         'breadcrumb_home' => 'Trang chủ',
         'back_to_products' => '→ Quay lại sản phẩm',
@@ -327,7 +411,6 @@ return [
         'review_pending' => 'chờ duyệt',
         'customer' => 'Người mua',
     ],
-
     'wallet' => [
         'title' => 'Ví của tôi',
         'lead' => 'Số dư của bạn trong cửa hàng, dùng được khi thanh toán.',
@@ -342,7 +425,6 @@ return [
         'balance_after' => 'Số dư sau',
         'empty' => 'Chưa có biến động nào.',
     ],
-
     'partials' => [
         'or' => 'hoặc',
         'sign_in_with' => 'Đăng nhập bằng :provider',
@@ -353,4 +435,30 @@ return [
         'region_TR' => 'Thổ Nhĩ Kỳ',
         'card_label' => 'Thẻ nạp · :region',
     ],
+    'home.all_offers' => 'Tất cả ưu đãi',
+    'home.apply_filters' => 'Áp dụng',
+    'home.delivery_instant_short' => 'Giao ngay sau khi thanh toán',
+    'home.empty_query' => 'Không có thẻ nào tên «:query». Thử từ khác hoặc xem tất cả thẻ.',
+    'home.empty_section' => 'Mục này hiện chưa có thẻ nào.',
+    'home.empty_title' => 'Không có kết quả',
+    'home.group_cards' => 'Thẻ quà tặng',
+    'home.group_games' => 'Game',
+    'home.group_mobile' => 'Di động',
+    'home.group_social' => 'Mạng xã hội',
+    'home.group_subs' => 'Đăng ký',
+    'home.group_wallets' => 'Ví điện tử',
+    'home.minutes' => 'phút',
+    'home.percent_off' => 'giảm :percent%',
+    'home.seconds' => 'giây',
+    'home.shop_by_platform' => 'Mua theo nền tảng',
+    'home.sort_cheapest' => 'Rẻ nhất trước',
+    'home.sort_priciest' => 'Đắt nhất trước',
+    'home.today_offers' => 'Ưu đãi hôm nay',
+    'home.trust_delivery' => 'Giao ngay',
+    'home.trust_delivery_body' => 'Mã hiện trên trang đơn hàng ngay khi thanh toán được xác nhận',
+    'home.trust_pay' => 'Thanh toán an toàn',
+    'home.trust_pay_body' => 'Thông tin của bạn được bảo vệ',
+    'home.trust_support' => 'Hỗ trợ WhatsApp',
+    'home.trust_support_body' => 'Chúng tôi trả lời cả ngày trên cùng số đó',
+    'home.upto' => 'Tối đa :cap EGP',
 ];

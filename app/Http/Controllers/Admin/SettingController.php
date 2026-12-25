@@ -33,7 +33,6 @@ class SettingController extends Controller
         }
 
         return view('admin.settings.edit', [
-            'themes' => config('themes.available', []),
             'settings' => [
                 'store_name' => Setting::get('store_name', 'توب أب'),
                 'support_email' => Setting::get('support_email', ''),
@@ -44,49 +43,27 @@ class SettingController extends Controller
                 'maintenance_message' => Setting::get('maintenance_message', 'بنعمل صيانة سريعة، بنرجع بعد شوية.'),
                 'terms_note' => Setting::get('terms_note', ''),
                 'privacy_note' => Setting::get('privacy_note', ''),
-                'theme' => Setting::get('theme', (string) config('themes.default', 'classic')),
+                'theme' => Setting::get('theme', 'classic'),
             ],
+            'themes' => config('themes.available'),
             'gateways' => $rows,
             'currencies' => Currency::cases(),
         ]);
     }
 
     /**
-     * Re-express every rate against the new base, the same way the currencies
-     * screen does it: the numbers on the storefront keep meaning the same thing.
-     */
-    private function moveBaseCurrency(string $code): void
-    {
-        $row = CurrencyRate::query()->where('code', $code)->first();
-
-        if ($row === null || $row->is_base) {
-            return;
-        }
-
-        $factor = (float) ($row->rate ?: 1);
-
-        foreach (CurrencyRate::query()->get() as $other) {
-            $other->forceFill(['rate' => (float) $other->rate / $factor, 'is_base' => false])->save();
-        }
-
-        $row->forceFill(['rate' => 1, 'is_base' => true, 'enabled' => true])->save();
-
-        Cache::forget('currency-rates');
-    }
-
-    /**
-     * A theme on trial, on the real pages: the two iframes below load the shop
-     * with ?theme= and nothing else changes.
+     * معاينة ثيم قبل ما يتحفظ كافتراضي: بترندر الصفحة الرئيسية وصفحة منتج
+     * في iframe بنفس الـCSS، فاللي في المعاينة هو اللي هيطلع للعميل بالظبط.
      */
     public function preview(string $theme): View
     {
-        $themes = config('themes.available', []);
+        $themes = config('themes.available');
 
         abort_unless(array_key_exists($theme, $themes), 404);
 
         return view('admin.settings.theme-preview', [
             'theme' => $theme,
-            'label' => __('admin.settings.theme_'.$theme),
+            'label' => $themes[$theme]['label'],
             'themes' => $themes,
         ]);
     }
@@ -136,15 +113,16 @@ class SettingController extends Controller
             'maintenance_message' => $validated['maintenance_message'] ?? '',
             'terms_note' => $validated['terms_note'] ?? '',
             'privacy_note' => $validated['privacy_note'] ?? '',
-            'theme' => $validated['theme'] ?? (string) Setting::get('theme', config('themes.default', 'classic')),
+            'theme' => $validated['theme'] ?? Setting::get('theme', 'classic'),
         ];
 
         foreach ($values as $key => $value) {
             Setting::put($key, (string) $value);
         }
 
-        // The base currency is what the prices are stored and converted in, so
-        // the field on this screen has to move it, not just record a wish.
+        // The base currency is what prices are stored in, so moving it has to
+        // re-express every other rate; a setting that only changed the label
+        // left the shop adding dollars to pounds.
         $this->moveBaseCurrency($values['default_currency']);
 
         if ($touchesGateways) {
@@ -156,5 +134,25 @@ class SettingController extends Controller
         }
 
         return back()->with('status', 'اتحفظت الإعدادات.');
+    }
+
+    /** Re-express every rate against the new base, the way the currencies screen does. */
+    private function moveBaseCurrency(string $code): void
+    {
+        $row = CurrencyRate::query()->where('code', $code)->first();
+
+        if ($row === null || $row->is_base) {
+            return;
+        }
+
+        $factor = (float) ($row->rate ?: 1);
+
+        foreach (CurrencyRate::query()->get() as $other) {
+            $other->forceFill(['rate' => (float) $other->rate / $factor, 'is_base' => false])->save();
+        }
+
+        $row->forceFill(['rate' => 1, 'is_base' => true, 'enabled' => true])->save();
+
+        Cache::forget('currency-rates');
     }
 }

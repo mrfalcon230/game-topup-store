@@ -3,59 +3,25 @@
 @import './themes/bright.css';
 @import './themes/neon.css';
 
-/* WOFF2, not TTF: the same face at 44 KB instead of 172 KB. A TTF here cost
-   the admin 0.379 CLS because the swap arrived late. */
-@font-face {
-    font-family: 'Noto Kufi Arabic';
-    src: url('/fonts/NotoKufiArabic-Regular.woff2') format('woff2');
-    font-weight: 400;
-    font-display: swap;
-    /* Matched metrics: the fallback box is the same size as the real face, so
-       the swap does not move the page. */
-    ascent-override: 94%;
-    descent-override: 24%;
-    line-gap-override: 0%;
-}
 
-/* WOFF2, not TTF: the same face at 44 KB instead of 172 KB. A TTF here cost
-   the admin 0.379 CLS because the swap arrived late. */
-@font-face {
-    font-family: 'Noto Kufi Arabic';
-    src: url('/fonts/NotoKufiArabic-Medium.woff2') format('woff2');
-    font-weight: 500;
-    font-display: swap;
-    /* Matched metrics: the fallback box is the same size as the real face, so
-       the swap does not move the page. */
-    ascent-override: 94%;
-    descent-override: 24%;
-    line-gap-override: 0%;
-}
 
-/* WOFF2, not TTF: the same face at 44 KB instead of 172 KB. A TTF here cost
-   the admin 0.379 CLS because the swap arrived late. */
-@font-face {
-    font-family: 'Noto Kufi Arabic';
-    src: url('/fonts/NotoKufiArabic-Bold.woff2') format('woff2');
-    font-weight: 700;
-    font-display: swap;
-    /* Matched metrics: the fallback box is the same size as the real face, so
-       the swap does not move the page. */
-    ascent-override: 94%;
-    descent-override: 24%;
-    line-gap-override: 0%;
-}
+
+
+
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-    html {
+    /* الاتجاه بييجي من dir على <html> (المتجر بيحطه rtl، والنسخة الإنجليزية ltr).
+       الافتراضي هنا للصفحات اللي مش حاطة dir خالص. */
+    html:not([dir]) {
         direction: rtl;
     }
 
     body {
-        @apply bg-ink-50 font-sans text-ink-900 antialiased;
+        @apply bg-[var(--panel)] font-sans text-[var(--fg)] antialiased;
     }
 }
 
@@ -65,17 +31,17 @@
     }
 
     .btn-primary {
-        @apply btn bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50;
+        @apply btn bg-[var(--brand-600)] text-[var(--on-brand)] hover:bg-[var(--brand-700)] disabled:opacity-50;
     }
 
     .btn-ghost {
-        @apply btn border border-ink-100 bg-white text-ink-700 hover:border-ink-500/40;
+        @apply btn border border-[var(--card-border)] bg-[var(--card)] text-[var(--fg)] hover:border-[var(--border-strong)];
     }
 
     /* Destructive: the only place this red is a surface. It exists so "delete"
        never looks like "save". */
     .btn-danger {
-        @apply btn bg-danger-600 text-white hover:bg-danger-500;
+        @apply btn bg-[var(--off-500)] text-[var(--on-brand)] hover:bg-[var(--off-500)] disabled:opacity-50;
     }
 
     /* Disabled and busy states, so a button that is working says so instead of
@@ -99,30 +65,30 @@
     }
 
     .card {
-        @apply rounded-lg border border-ink-100 bg-white shadow-100;
+        @apply rounded-lg border border-[var(--card-border)] bg-[var(--card)] shadow-100;
     }
 
     /* A raised card: no border, a real shadow. Used where a block sits on top
        of another surface, so the page has more than one depth. */
     .card-raised {
-        @apply rounded-lg bg-white shadow-200;
+        @apply rounded-lg bg-[var(--card)] shadow-200;
     }
 
     /* The sunken surface: table heads, field wells, inline blocks. */
     .surface-sunken {
-        @apply rounded-md bg-ink-50;
+        @apply rounded-md bg-[var(--panel)];
     }
 
     /* ---- Stat card: label, value, a delta against the previous period and a
        seven-day sparkline. Three pieces of information, not one big number. */
     .stat {
-        @apply relative flex flex-col gap-1 rounded-lg border border-ink-100 bg-white p-4 shadow-100 sm:p-5;
+        @apply relative flex flex-col gap-1 rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-4 shadow-100 sm:p-5;
     }
     .stat__label {
-        @apply text-caption font-medium text-ink-500;
+        @apply text-caption font-medium text-[var(--fg-mid)];
     }
     .stat__value {
-        @apply text-metric text-ink-900;
+        @apply text-metric text-[var(--fg)];
     }
     .stat__row {
         @apply flex items-end justify-between gap-3;
@@ -130,55 +96,55 @@
     .stat__delta {
         @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold;
     }
-    .stat__delta--up { @apply bg-success-50 text-success-600; }
-    .stat__delta--down { @apply bg-danger-50 text-danger-600; }
-    .stat__delta--flat { @apply bg-ink-50 text-ink-500; }
+    .stat__delta--up { @apply bg-[var(--ok-050)] text-[var(--ok-ink)]; }
+    .stat__delta--down { @apply bg-[var(--off-050)] text-[var(--off-ink)]; }
+    .stat__delta--flat { @apply bg-[var(--panel)] text-[var(--fg-mid)]; }
     .stat__spark { @apply h-8 w-20 shrink-0; }
     .stat__note {
-        @apply shrink-0 rounded-full bg-ink-50 px-2 py-0.5 text-[11px] font-medium text-ink-500;
+        @apply shrink-0 rounded-full bg-[var(--panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--fg-mid)];
     }
 
     /* ---- A block: the wider shape (chart, list, table). Different skeleton
        from the stat card on purpose. */
     .block {
-        @apply overflow-hidden rounded-lg border border-ink-100 bg-white shadow-100;
+        @apply overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card)] shadow-100;
     }
     .block__head {
-        @apply flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4;
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] px-5 py-4;
     }
-    .block__title { @apply text-h3 font-semibold text-ink-900; }
-    .block__hint { @apply mt-0.5 text-caption text-ink-500; }
+    .block__title { @apply text-h3 font-semibold text-[var(--fg)]; }
+    .block__hint { @apply mt-0.5 text-caption text-[var(--fg-mid)]; }
 
     /* ---- A row: the third shape. 56px tall, identity first, muted cells. */
     .row {
-        @apply flex items-center gap-3 px-5 py-3 transition hover:bg-ink-50/70;
+        @apply flex items-center gap-3 px-5 py-3 transition hover:bg-[var(--panel)];
     }
     .row__id { @apply min-w-0 flex-1; }
-    .row__title { @apply truncate text-sm font-medium text-ink-900; }
-    .row__meta { @apply mt-0.5 truncate text-caption text-ink-500; }
+    .row__title { @apply truncate text-sm font-medium text-[var(--fg)]; }
+    .row__meta { @apply mt-0.5 truncate text-caption text-[var(--fg-mid)]; }
 
     /* Empty state: designed, not a grey sentence. */
     .empty {
         @apply flex flex-col items-center px-6 py-12 text-center;
     }
     .empty__icon {
-        @apply grid h-12 w-12 place-items-center rounded-full bg-ink-50 text-ink-400;
+        @apply grid h-12 w-12 place-items-center rounded-full bg-[var(--panel)] text-[var(--fg-low)];
     }
-    .empty__title { @apply mt-3 text-h3 font-semibold text-ink-900; }
-    .empty__body { @apply mt-1 max-w-sm text-body-sm text-ink-500; }
+    .empty__title { @apply mt-3 text-h3 font-semibold text-[var(--fg)]; }
+    .empty__body { @apply mt-1 max-w-sm text-body-sm text-[var(--fg-mid)]; }
 
     /* Filter chip used above tables. */
     .chip {
-        @apply inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-label text-ink-600 transition hover:border-ink-300 hover:text-ink-900;
+        @apply inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--card)] px-3 py-1.5 text-label text-[var(--fg-mid)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)];
     }
-    .chip--on { @apply border-brand-600 bg-brand-50 text-brand-700; }
+    .chip--on { @apply border-[var(--brand-500)] bg-[var(--brand-050)] text-[var(--brand-ink)]; }
 
     .label {
-        @apply mb-1.5 block text-sm font-medium text-ink-700;
+        @apply mb-1.5 block text-sm font-medium text-[var(--fg)];
     }
 
     .input {
-        @apply w-full rounded-xl border border-ink-100 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+        @apply w-full rounded-xl border border-[var(--card-border)] bg-[var(--card)] px-3.5 py-2.5 text-sm outline-none transition focus:border-[var(--brand-500)] focus:ring-2 focus:ring-[var(--brand-050)];
     }
 
     .badge {
@@ -190,24 +156,23 @@
        button inside the store layout rendered near-black on the green: 1.57:1,
        invisible. These two rules put the button's own colour back on top. */
     .tu-app .btn-primary {
-        color: #fff;
-        background-color: #0f3d22;
+        color: var(--on-brand);
+        background-color: var(--brand-600);
     }
 
     .tu-app .btn-primary:hover {
-        background-color: #0b2e19;
+        background-color: var(--brand-700);
     }
 
     .tu-app .btn-ghost {
-        color: #333b47;
-        background-color: #fff;
-        border: 1px solid #eceef2;
+        color: var(--fg);
+        background-color: var(--card);
+        border: 1px solid var(--card-border);
     }
 }
 /* ==========================================================================
-   Topup store front end
-   Every number here comes from references/tokens.json (GUIDE §1-3). Nothing is
-   eyeballed.
+   توب أب — واجهة المتجر
+   كل رقم هنا من references/tokens.json (SKILL §1–3). مفيش قيمة بالعين.
    ========================================================================== */
 
 @font-face { font-family: 'Plex Arabic'; font-weight: 400; font-display: swap;
@@ -216,23 +181,11 @@
 @font-face { font-family: 'Plex Arabic'; font-weight: 400; font-display: swap;
     src: url('/fonts/IBMPlexSansArabic-400-latin.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+2000-206F, U+20A0-20CF; }
-@font-face { font-family: 'Plex Arabic'; font-weight: 500; font-display: swap;
-    src: url('/fonts/IBMPlexSansArabic-500-arabic.woff2') format('woff2');
-    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: 'Plex Arabic'; font-weight: 500; font-display: swap;
-    src: url('/fonts/IBMPlexSansArabic-500-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+2000-206F, U+20A0-20CF; }
 @font-face { font-family: 'Plex Arabic'; font-weight: 600; font-display: swap;
     src: url('/fonts/IBMPlexSansArabic-600-arabic.woff2') format('woff2');
     unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: 'Plex Arabic'; font-weight: 600; font-display: swap;
     src: url('/fonts/IBMPlexSansArabic-600-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+2000-206F, U+20A0-20CF; }
-@font-face { font-family: 'Plex Arabic'; font-weight: 700; font-display: swap;
-    src: url('/fonts/IBMPlexSansArabic-700-arabic.woff2') format('woff2');
-    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: 'Plex Arabic'; font-weight: 700; font-display: swap;
-    src: url('/fonts/IBMPlexSansArabic-700-latin.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+2000-206F, U+20A0-20CF; }
 @font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap;
     src: url('/fonts/Inter-Variable.woff2') format('woff2'); }
@@ -248,7 +201,7 @@
     unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
 
 :root {
-    /* Spacing and size scale — every px in this file comes back to here */
+    /* مقياس المسافات والأحجام — كل px في الملف بيرجع هنا */
     --s-1: 1px;
     --s-2: 2px;
     --s-3: 3px;
@@ -306,7 +259,7 @@
     --s-620: 620px;
     --s-999: 999px;
     --s-1200: 1200px;
-    /* Literal colors — independent of the theme */
+    /* ألوان حرفية — مستقلة عن الثيم */
     --c-000: #000;
     --c-000000: #000000;
     --c-030405: #030405;
@@ -443,7 +396,7 @@
     --c-9-14-12-14: rgba(9,14,12,.14);
     --c-9-14-12-22: rgba(9,14,12,.22);
     --c-9-14-12-35: rgba(9,14,12,.35);
-    /* GUIDE §1.2 — the panel */
+    /* SKILL §1.2 — اللوحة */
     --ink-900: #0A0C12;
     --ink-800: #12151F;
     --ink-700: #171B28;
@@ -454,26 +407,17 @@
     --text-mid: #A7B0C0;
     --text-low: #6C7689;
 
-    --brand-500: #2B5CFF;
-    --brand-600: #1F49D6;
-    --brand-050: #E8EEFF;
 
-    --deal-500: #FF6A2B;
-    --deal-600: #E2551A;
-
-    --ok-500: #12B76A;
-    --warn-500: #F5A524;
-    --err-500: #E5484D;
 
     --surface-light: #FFFFFF;
     --surface-light-alt: #F5F7FA;
 
-    /* GUIDE §3 */
+    /* SKILL §3 */
     --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
     --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
     --sp-12: 48px; --sp-16: 64px;
 
-    --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-full: 9999px;
+ --r-full: 9999px;
 
     --sh-100: 0 1px 0 0 rgba(26, 26, 26, .07);
     --sh-200: 0 3px 1px -1px rgba(26, 26, 26, .07);
@@ -481,97 +425,93 @@
     --sh-400: 0 8px 16px -4px rgba(26, 26, 26, .22);
     --sh-500: 0 12px 20px -8px rgba(26, 26, 26, .24);
 
-    /* Official platform colors */
+    /* ألوان المنصات الرسمية */
     --p-ps: #0070D1; --p-xb: #107C10; --p-st: #1B2838;
     --p-gp: #01875F; --p-ap: #111111; --p-nt: #E60012;
 
-    --on-brand: #FFFFFF;
     --wrap: 1280px;
     --hd-h: 56px;
-}
 
-/* Dark mode — neon green on black (the approved identity) */
-[data-theme="dark"], [data-theme="g"] {
-    --bg: var(--c-07080a); --section: var(--c-0b0d10); --card: var(--c-101317); --panel: var(--c-12161a); --chip: var(--c-12161a);
-    --border: var(--c-255-255-255-08); --border-strong: var(--c-255-255-255-18);
-    --card-border: var(--c-255-255-255-07);
-    --card-shadow: 0 var(--s-10) var(--s-26) calc(-1 * var(--s-20)) var(--c-0-0-0-95);
-    --fg: var(--c-f2f5f3); --fg-mid: var(--c-9aa6a0); --fg-low: var(--c-6b7772);
-    --brand-500: var(--c-b6ff3b); --brand-600: var(--c-9be82a); --on-brand: var(--c-0a0f07); --brand-ink: var(--c-b6ff3b);
-    --deal-500: var(--c-b6ff3b); --ok-500: var(--c-b6ff3b); --off-500: var(--c-ff4d4d);
-    --header: var(--c-07080a);
-    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
-}
 
-/* Light mode — same identity, white surface */
-[data-theme="light"] {
-    --bg: #FAFAFA; --section: #FFFFFF; --card: #FFFFFF; --panel: #F1F3F2; --chip: #F1F3F2;
-    --border: var(--c-9-14-12-10); --border-strong: var(--c-9-14-12-22);
-    --card-border: var(--c-9-14-12-09);
-    --card-shadow: 0 var(--s-8) var(--s-20) calc(-1 * var(--s-16)) var(--c-9-14-12-35);
-    --fg: var(--c-0b0f0d); --fg-mid: var(--c-4c5751); --fg-low: var(--c-78837d);
-    /* One calm accent: deep green, white text on it, 8.9:1 against white. */
-    --brand-500: #14532D; --brand-600: #0F3D22; --on-brand: #FFFFFF; --brand-ink: #14532D;
-    --deal-500: #14532D; --ok-500: #14532D; --off-500: #B42318;
-    --header: #FFFFFF;
-    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
-
 /* ==========================================================================
-   Direction themes: same components, a different skin. A theme only changes
-   the variables.
+   الافتراضيات — بتشتغل بس لما مفيش ثيم على <html>
+   (صفحات الأدمن، وأي صفحة بره المتجر). أي ثيم بيحط data-theme وبيغلبها،
+   عشان مفيش تعارض في الـspecificity: السيلكتور ده مش بيتطابق أصلاً لما
+   يكون فيه ثيم.
    ========================================================================== */
-[data-theme="t1"] {
-    --bg: var(--c-ffffff); --section: var(--c-ffffff); --card: var(--c-ffffff); --panel: var(--c-f6f7f9); --chip: var(--c-f6f7f9);
-    --border: var(--c-eaebef); --border-strong: var(--c-d5d8de); --card-border: var(--c-eaebef);
-    --card-shadow: 0 var(--s-1) var(--s-2) var(--c-11-11-15-05);
-    --fg: var(--c-0b0b0f); --fg-mid: var(--c-6e7380); --fg-low: var(--c-9aa0ac);
-    --brand-500: var(--c-0b0b0f); --brand-600: var(--c-000000); --on-brand: var(--c-ffffff);
-    --deal-500: var(--c-0b0b0f); --ok-500: var(--c-107c10);
-    --header: var(--c-ffffff);
-    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
-}
-[data-theme="t2"] {
-    --bg: var(--c-07060a); --section: var(--c-0d0916); --card: var(--c-120c1f); --panel: var(--c-0f0a1b); --chip: var(--c-150e24);
-    --border: var(--c-178-107-255-20); --border-strong: var(--c-178-107-255-45); --card-border: var(--c-178-107-255-22);
-    --card-shadow: 0 var(--s-10) var(--s-30) calc(-1 * var(--s-20)) var(--c-178-107-255-55);
-    --fg: var(--c-f4eeff); --fg-mid: var(--c-9e93b8); --fg-low: var(--c-6e6486);
-    --brand-500: var(--c-b26bff); --brand-600: var(--c-8a3bff); --on-brand: var(--c-0b0713);
-    --deal-500: var(--c-b26bff); --ok-500: var(--c-12b76a);
-    --header: var(--c-07060a);
-    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
-}
-[data-theme="t3"] {
-    --bg: var(--c-f2eada); --section: var(--c-faf5ea); --card: var(--c-faf5ea); --panel: var(--c-efe5d3); --chip: var(--c-efe5d3);
-    --border: var(--c-d8c9b2); --border-strong: var(--c-c2af92); --card-border: var(--c-d8c9b2);
-    --card-shadow: 0 var(--s-1) 0 var(--c-26-22-18-06);
-    --fg: var(--c-1a1612); --fg-mid: var(--c-6b6154); --fg-low: var(--c-948872);
-    --brand-500: var(--c-c8412f); --brand-600: var(--c-a8341f); --on-brand: var(--c-fbf3e4);
-    --deal-500: var(--c-c8412f); --ok-500: var(--c-4f6b3a);
-    --header: var(--c-f2eada);
-    --head-font: 'Amiri', serif; --head-weight: 700;
-}
-[data-theme="t4"] {
-    --bg: var(--c-f1f1ef); --section: var(--c-ffffff); --card: var(--c-ffffff); --panel: var(--c-f4f4f2); --chip: var(--c-ffffff);
-    --border: var(--c-e4e4e0); --border-strong: var(--c-cfcfc9); --card-border: var(--c-e4e4e0);
-    --card-shadow: 0 var(--s-1) var(--s-2) var(--c-17-18-20-05);
-    --fg: var(--c-111214); --fg-mid: var(--c-6b6e76); --fg-low: var(--c-9a9da4);
-    --brand-500: var(--c-111214); --brand-600: var(--c-000000); --on-brand: var(--c-ffffff);
-    --deal-500: var(--c-111214); --ok-500: var(--c-107c10);
-    --header: var(--c-ffffff);
-    --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
+html:not([data-theme]) {
+    --bg: #FAFAFA;
+    --section: #FFFFFF;
+    --card: #FFFFFF;
+    --panel: #F1F3F2;
+    --chip: #F1F3F2;
+    --header: #FFFFFF;
+    --border: rgba(9, 14, 12, .10);
+    --border-strong: rgba(9, 14, 12, .22);
+    --card-border: rgba(9, 14, 12, .09);
+    --fg: #0B0F0D;
+    --fg-mid: #4C5751;
+    --fg-low: #64706B;
+    /* the brand ramp is the theme's: see resources/css/themes/*.css */
+
+    --deal-500: #FF6A2B;
+    --deal-600: #E2551A;
+    --ok-500: #12B76A;
+    --warn-500: #F5A524;
+    --err-500: #E5484D;
+    --on-brand: #FFFFFF;
+    --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+
+    /* خلفيات الحالات: خفيفة على الفاتح، وبتتقلب في الثيمات الغامقة. */
+    --off-050: #FDECEC;
+    --ok-050: #E7F8F0;
+    --warn-050: #FEF4E6;
+
+    /* نص الحالة: النسخة اللي بتقرا على خلفية الحالة نفسها، مش اللون الصريح. */
+    --off-ink: #B42318;
+    --ok-ink: #0B6B3A;
+    --warn-ink: #8A5300;
+
+    /* الهيرو: النص أبيض فوق الصورة، والخلفية غامقة قبل ما الصورة توصل. */
+    --hero-fg: #FFFFFF;
+    --hero-bg: #2B2622;
+
+    /* خلفية مربع الأرت (البطاقة/التايل) قبل الصورة. */
+    --art-bg: #F6F7F9;
+
+    /* التوست: شريط عائم فوق الصفحة. */
+    --toast-bg: #141A22;
+    --toast-fg: #FFFFFF;
+
+    /* مستويات السطح: ١ = الأرضية، ٢ = الكارت، ٣ = اللي فوق الكارت.
+       الثيم الغامق بيستخدمهم عشان يعمل ٣-٤ أعماق زي Eneba/Driffle. */
+    --surface-2: var(--card);
+    --surface-3: var(--panel);
+
+    /* شكل الثيم: الكارت والزرار والجلو وحلقة الفوكس. */
+    --card-radius: var(--r-lg);
+    --btn-radius: var(--r-md);
+    --glow: none;
+    --ring: var(--brand-500);
+
+    /* خط الثيم. العناوين ليها --head-font من زمان، والنص كان مثبّت هنا. */
+    --body-font: 'Plex Arabic', Cairo, Tahoma, sans-serif;
 }
 
-/* ---------- Base ---------- */
-html:not([dir]) { direction: rtl; }
+/* الثيمات بقت في resources/css/themes/*.css — ملف توكنز لكل ثيم،
+   ومفيش أي ثيم بيلمس Blade أو layout. أي اسم ثيم قديم (light/dark/g) لسه
+   شغال كـalias جوّه الملفات دي عشان الروابط القديمة ما تتكسرش. */
+
+/* ---------- الأساس ---------- */
 html { -webkit-text-size-adjust: 100%; }
 
 .tu-app {
     background: var(--bg);
     color: var(--fg);
-    font-family: 'Plex Arabic', Cairo, Tahoma, sans-serif;
+    font-family: var(--body-font);
     font-size: var(--s-16);
-    line-height: var(--s-28);               /* Arabic 1.75 (GUIDE §6) */
+    line-height: var(--s-28);               /* عربي 1.75 (SKILL §6) */
     -webkit-font-smoothing: antialiased;
     padding-bottom: 0;
 }
@@ -587,30 +527,9 @@ html { -webkit-text-size-adjust: 100%; }
 
 .tu-wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--sp-4); }
 
-/* ---------- Header ---------- */
+/* ---------- الهيدر ---------- */
 /* On a phone the search icon opens the field as a second header line: the
    field itself cannot sit in the row at 390px without squeezing the icons. */
-@media (max-width: 1023px) {
-    /* The category row is a desktop strip. Under 1024 it is a drawer: a row
-       that scrolls sideways was never found, and the shop had no way into the
-       catalogue from the header at all. */
-    .tu-hd.is-menu-open .tu-cats {
-        display: flex; flex-direction: column; align-items: stretch; gap: 0;
-        position: absolute; inset-inline: 0; inset-block-start: 100%;
-        height: auto; max-height: calc(100dvh - var(--hd-h));
-        overflow-y: auto; padding: var(--sp-2) var(--sp-4) var(--sp-4);
-        background: var(--header);
-        border-block-end: var(--s-1) solid var(--border);
-        box-shadow: 0 18px 30px -22px rgb(0 0 0 / 0.35);
-    }
-    .tu-hd.is-menu-open .tu-cats a {
-        height: auto; padding-block: var(--sp-3);
-        border-bottom: var(--s-1) solid var(--border);
-    }
-    .tu-hd.is-menu-open .tu-cats a:last-child { border-bottom: 0; }
-    .tu-hd.is-menu-open .tu-cats .tu-cat-sub { padding-inline-start: var(--sp-4); font-size: var(--s-13); }
-}
-
 @media (max-width: 1039px) {
     .tu-hd.is-search-open .tu-hd__row { flex-wrap: wrap; height: auto; padding-block: var(--sp-2); }
     .tu-hd.is-search-open .tu-hd__search { display: block; order: 5; flex: 1 0 100%; }
@@ -618,7 +537,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 
 .tu-hd { position: sticky; top: 0; z-index: 50; background: var(--header); border-bottom: var(--s-1) solid var(--border); }
-.tu-hd__row { display: flex; align-items: center; gap: var(--sp-3); height: var(--hd-h); }
+.tu-hd__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); min-width: 0; min-height: var(--hd-h); height: auto; padding-block: var(--s-2); }
 .tu-brand { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--s-17); font-weight: 700; color: var(--fg); letter-spacing: 0; }
 .tu-brand__mark {
     width: var(--s-28); height: var(--s-28); border-radius: var(--r-sm);
@@ -626,6 +545,39 @@ html { -webkit-text-size-adjust: 100%; }
     background: var(--brand-500); color: var(--on-brand);
 }
 .tu-brand__mark svg { width: var(--s-16); height: var(--s-16); }
+/* The mark draws its own card, so it carries no wrapper background and takes
+   the glyph colour from the theme's on-brand token. */
+.tu-mark { flex: none; color: var(--on-brand, #fff); }
+
+/* The language switch. It had no styles at all, so the browser drew the raw
+   <summary>: a full-size globe with the code dropped underneath it, outside
+   the control and outside the header row. */
+.tu-locale { position: relative; flex: none; }
+.tu-locale__now {
+    display: inline-flex; align-items: center; gap: var(--s-6);
+    height: var(--s-36); padding-inline: var(--sp-3);
+    border: var(--s-1) solid var(--border); border-radius: var(--r-md);
+    background: var(--chip); color: var(--fg-mid);
+    font-size: var(--s-13); font-weight: 600; white-space: nowrap;
+    cursor: pointer; list-style: none;
+}
+.tu-locale__now::-webkit-details-marker { display: none; }
+.tu-locale__now::marker { content: ''; }
+.tu-locale__now svg { width: var(--s-16); height: var(--s-16); flex: none; }
+.tu-locale__now b { font-family: 'Inter', sans-serif; font-size: var(--s-12); font-weight: 600; color: var(--fg); line-height: 1; }
+.tu-locale__list {
+    position: absolute; inset-inline-start: 0; top: calc(100% + var(--s-6)); z-index: 60;
+    display: grid; gap: var(--s-1); min-width: var(--s-160); max-height: 60vh; overflow: auto;
+    padding: var(--s-6); background: var(--card);
+    border: var(--s-1) solid var(--border); border-radius: var(--r-md);
+    box-shadow: var(--card-shadow);
+}
+.tu-locale__opt {
+    padding: var(--s-8) var(--s-10); border-radius: var(--r-sm);
+    font-size: var(--s-13); color: var(--fg-mid); white-space: nowrap;
+}
+.tu-locale__opt:hover { background: var(--chip); color: var(--fg); }
+.tu-locale__opt.is-on { color: var(--fg); font-weight: 700; }
 
 .tu-hd__search { display: none; }
 .tu-search {
@@ -642,7 +594,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-search input::placeholder { color: var(--fg-low); }
 .tu-search svg { width: var(--s-18); height: var(--s-18); flex: none; }
 
-.tu-hd__side { margin-inline-start: auto; display: flex; align-items: center; gap: var(--sp-2); }
+.tu-hd__side { margin-inline-start: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2); min-width: 0; max-width: 100%; }
 .tu-lang {
     display: inline-flex; align-items: center; gap: var(--s-6);
     height: var(--s-36); padding-inline: var(--sp-3);
@@ -671,7 +623,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 .tu-cats { display: none; }
 
-/* ---------- Platform tiles ---------- */
+/* ---------- تايلز المنصات ---------- */
 .tu-quick {
     display: grid; grid-auto-flow: column; grid-auto-columns: var(--s-72);
     gap: var(--sp-2);
@@ -695,7 +647,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-tile__i svg { width: var(--s-24); height: var(--s-24); }
 .tu-tile__t { font-size: var(--s-11); line-height: var(--s-14); font-weight: 600; text-align: center; white-space: nowrap; }
 
-/* ---------- Sections ---------- */
+/* ---------- أقسام ---------- */
 .tu-sec { padding-block: var(--sp-6); }
 .tu-sec:first-of-type { padding-top: 0; }
 .tu-sec__hd { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
@@ -706,7 +658,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-sec__more { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--s-13); font-weight: 600; color: var(--brand-500); white-space: nowrap; }
 .tu-sec__more svg { width: var(--s-14); height: var(--s-14); }
 
-/* ---------- Card ---------- */
+/* ---------- الكارت ---------- */
 .tu-card {
     display: flex; flex-direction: column;
     background: var(--card); border: var(--s-1) solid var(--card-border); border-radius: var(--r-md);
@@ -730,10 +682,10 @@ html { -webkit-text-size-adjust: 100%; }
 
 .tu-card__b { display: flex; flex-direction: column; gap: var(--s-6); padding: var(--sp-3); }
 .tu-card__t {
-    font-size: var(--s-16); line-height: 1.35; font-weight: 600; color: var(--fg);
+    font-size: var(--s-14); line-height: var(--s-20); font-weight: 600; color: var(--fg);
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     text-overflow: ellipsis; word-break: normal; overflow-wrap: normal;
-    min-height: 44px;
+    min-height: var(--s-40);
 }
 .tu-card__reg { display: flex; align-items: center; gap: var(--s-6); font-size: var(--s-13); line-height: var(--s-18); font-weight: 500; color: var(--fg-mid); min-width: 0; }
 .tu-card__reg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -756,14 +708,14 @@ html { -webkit-text-size-adjust: 100%; }
     border-radius: var(--r-sm); background: var(--deal-500); color: var(--on-brand);
     font-size: var(--s-12); line-height: 1; font-weight: 700; white-space: nowrap;
 }
-/* In light mode the background is dark green, so dark text on it reads 3.8:1 — white gives 5.3:1 */
-[data-theme="light"] .tu-badge { color: var(--c-ffffff); }
+/* في اللايت الخلفية خضراء غامقة، فالنص الغامق عليها 3.8:1 — أبيض بيدي 5.3:1 */
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-badge { color: var(--c-ffffff); }
 .tu-stock { display: flex; align-items: center; gap: var(--s-6); font-size: var(--s-13); line-height: var(--s-18); color: var(--fg-mid); }
 .tu-stock--out { color: var(--fg-low); }
 .tu-dot { width: var(--s-6); height: var(--s-6); border-radius: 50%; background: var(--ok-500); flex: none; }
 .tu-dot--out { background: var(--fg-low); }
 
-/* ---------- Today's deals ---------- */
+/* ---------- عروض النهاردة ---------- */
 .tu-deals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .tu-deal {
     display: flex; flex-direction: column;
@@ -794,10 +746,10 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .tu-count svg { width: var(--s-13); height: var(--s-13); }
 
-/* ---------- Shelves ---------- */
+/* ---------- الرفوف ---------- */
 .tu-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 
-/* ---------- Trust ---------- */
+/* ---------- الثقة ---------- */
 .tu-trust {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1);
     background: var(--section); border: var(--s-1) solid var(--border); border-radius: var(--r-lg);
@@ -809,7 +761,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-trust__t { font-size: var(--s-14); line-height: var(--s-20); font-weight: 600; color: var(--fg); }
 .tu-trust__d { font-size: var(--s-13); line-height: var(--s-18); color: var(--fg-mid); }
 
-/* ---------- Change strip ---------- */
+/* ---------- الفكة ---------- */
 .tu-denoms { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 .tu-den {
     display: flex; flex-direction: column; gap: var(--sp-2);
@@ -828,7 +780,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .tu-chip:hover { border-color: var(--brand-500); color: var(--brand-500); }
 
-/* ---------- Footer ---------- */
+/* ---------- الفوتر ---------- */
 .tu-ft {
     background: var(--section); border-top: var(--s-1) solid var(--border);
     margin-top: var(--sp-10); padding-block: var(--sp-6) var(--sp-4);
@@ -872,17 +824,6 @@ html { -webkit-text-size-adjust: 100%; }
 /* Two columns even on the smallest phone: four stacked groups made the footer
    taller than a screen. The brand takes the first row on its own. */
 @media (max-width: 639px) {
-    /* Three fixed-height items in one row did not fit a phone: the row ran
-       wider than the screen, and the proof line under it was clipped at the
-       edge. Two rows, height by content, and the proof gets its own space. */
-    .tu-trustbar__in {
-        height: auto; flex-wrap: wrap; justify-content: center;
-        gap: var(--sp-2) var(--sp-4); padding-block: var(--sp-3);
-    }
-    .tu-trustbar__i { font-size: var(--s-12); }
-    .tu-trustbar .tu-proof { padding-block: var(--sp-2) var(--sp-3); text-align: center; }
-}
-@media (max-width: 639px) {
     .tu-ft__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tu-ft__brand-block { grid-column: 1 / -1; }
     .tu-ft__bar { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
@@ -898,7 +839,7 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-ft__brand-block { grid-column: auto; }
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- الأزرار ---------- */
 .tu-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
     height: var(--s-44); padding-inline: var(--sp-5);
@@ -913,7 +854,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-btn--ghost:hover { border-color: var(--border-strong); }
 .tu-btn--lg { height: var(--s-52); }
 
-/* ---------- Sticky buy bar (mobile) ---------- */
+/* ---------- شريط الشراء الثابت (موبايل) ---------- */
 .tu-bar {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
     display: flex; align-items: center; gap: var(--sp-3);
@@ -928,15 +869,15 @@ html { -webkit-text-size-adjust: 100%; }
 
 
 /* ==========================================================================
-   Hero: a single wide banner — the game art, a small line, a title, one button
+   الهيرو: بانر عرض واحد — أرت اللعبة + سطر صغير + عنوان + زرار واحد
    ========================================================================== */
 .tu-ban {
     --i: 0;
     position: relative; width: 100%; height: var(--s-332); overflow: hidden;
     background: var(--c-0b0d10);
 }
-/* Slider: the track moves with transform only. Nothing animates width/left,
-   and there is no library — all the motion stays on the compositor. */
+/* السلايدر: الـtrack بيتحرك بـtransform بس. مفيش animate على width/left،
+   ومفيش مكتبة — الحركة كلها على الكومبوزيتور. */
 .tu-ban__track {
     display: flex; direction: rtl; height: 100%;
     transform: translate3d(calc(var(--i) * 100%), 0, 0);
@@ -990,7 +931,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-ban__cta:active { transform: scale(.985); }
 .tu-ban__micro { font-size: var(--s-11); line-height: var(--s-14); color: var(--c-255-255-255-78); }
 
-/* The active slide's content enters with opacity and transform only */
+/* دخول محتوى الشريحة النشطة — opacity و transform بس */
 .tu-ban__slide .tu-ban__in > * { opacity: 0; }
 .tu-ban__slide.is-on .tu-ban__in > * { animation: tu-ban-in 420ms cubic-bezier(.22, .61, .36, 1) both; }
 .tu-ban__slide.is-on .tu-ban__in > *:nth-child(2) { animation-delay: 50ms; }
@@ -1002,13 +943,13 @@ html { -webkit-text-size-adjust: 100%; }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* Navigation dots */
+/* نقاط التنقّل */
 .tu-ban__dots {
     position: absolute; left: var(--s-16); bottom: var(--s-16); z-index: 3;
     display: flex; align-items: center; gap: var(--s-6);
     padding: var(--s-5) var(--s-8); border-radius: var(--s-999); background: var(--c-6-8-10-44);
 }
-/* Two-layer selector because .tu-app button resets background: none */
+/* السيلكتور بطبقتين لأن .tu-app button بينزّل background: none */
 .tu-ban__dots .tu-ban__dot {
     width: var(--s-18); height: var(--s-4); padding: 0; border: 0; border-radius: var(--s-2); cursor: pointer;
     background: var(--c-255-255-255-55);
@@ -1023,20 +964,20 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-ban__slide .tu-ban__in > * { opacity: 1; animation: none !important; }
 }
 
-/* Trust strip + the live proof line */
+/* شريط الثقة + سطر الإثبات الحيّ */
 .tu-trustbar { background: var(--panel); border-bottom: var(--s-1) solid var(--border); }
-[data-theme="light"] .tu-trustbar { background: var(--c-e6ebe7); border-bottom-color: var(--c-9-14-12-14); }
-[data-theme="light"] .tu-trustbar__i { color: var(--fg); }
-[data-theme="light"] .tu-trustbar__i svg { color: var(--brand-ink); }
-[data-theme="light"] .tu-trustbar .tu-proof { color: var(--c-2e3833); }
-[data-theme="light"] .tu-trustbar .tu-proof b { color: var(--fg); }
-.tu-trustbar__in { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); height: var(--s-44); }
-.tu-trustbar__i { display: inline-flex; align-items: center; gap: var(--s-5); font-size: var(--s-11_5); line-height: 1; font-weight: 600; color: var(--fg-mid); white-space: nowrap; }
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-trustbar { background: var(--c-e6ebe7); border-bottom-color: var(--c-9-14-12-14); }
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-trustbar__i { color: var(--fg); }
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-trustbar__i svg { color: var(--brand-ink); }
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-trustbar .tu-proof { color: var(--c-2e3833); }
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-trustbar .tu-proof b { color: var(--fg); }
+.tu-trustbar__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-8); min-height: var(--s-44); height: auto; padding-block: var(--s-2); }
+.tu-trustbar__i { display: inline-flex; align-items: center; gap: var(--s-5); min-width: 0; max-width: 100%; font-size: var(--s-11_5); line-height: 1.25; font-weight: 600; color: var(--fg-mid); white-space: normal; overflow-wrap: anywhere; }
 .tu-trustbar__i svg { width: var(--s-15); height: var(--s-15); flex: none; color: var(--fg-mid); }
 .tu-trustbar .tu-proof { justify-content: center; margin: 0; padding-bottom: var(--s-10); font-size: var(--s-11_5); line-height: var(--s-15); }
 .tu-trustbar .tu-proof i { width: var(--s-5); height: var(--s-5); }
 
-/* Category strip */
+/* شريط التصنيفات */
 .tu-catbar {
     display: flex; gap: var(--s-12); overflow-x: auto; padding: var(--s-10) var(--s-16) var(--s-8);
     scrollbar-width: none; -ms-overflow-style: none;
@@ -1054,14 +995,14 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-cat:active .tu-cat__i { transform: scale(.95); }
 .tu-cat__t { font-size: var(--s-11); line-height: var(--s-14); color: var(--fg-mid); text-align: center; white-space: nowrap; max-width: var(--s-60); overflow: hidden; text-overflow: ellipsis; }
 
-/* Theme toggle */
+/* توگل الوضع */
 .tu-theme { position: relative; }
 .tu-theme .tu-theme__sun { display: none; }
-[data-theme="light"] .tu-theme .tu-theme__sun { display: block; }
-[data-theme="light"] .tu-theme .tu-theme__moon { display: none; }
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-theme .tu-theme__sun { display: block; }
+:is([data-theme="light"],[data-theme="classic"],[data-theme="bright"]) .tu-theme .tu-theme__moon { display: none; }
 
 /* ==========================================================================
-   Desktop
+   سطح المكتب
    ========================================================================== */
 @media (min-width: 1040px) {
     :root { --hd-h: var(--s-64); }
@@ -1077,8 +1018,8 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-cats {
         display: flex; align-items: center; gap: var(--sp-6); height: var(--s-44);
         font-size: var(--s-14); font-weight: 500; color: var(--fg-mid);
-        /* One line that scrolls. It wrapped: "How it works" fell to a second
-           row and "Google Play" was cut in two. */
+        /* One line that scrolls. It wrapped: «إزاي بتشتغل» fell to a second
+           row and «Google Play» was cut in two. */
         flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
         scrollbar-width: none; white-space: nowrap;
     }
@@ -1124,7 +1065,7 @@ html { -webkit-text-size-adjust: 100%; }
 
     .tu-denoms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); }
 
-    /* 2fr for the brand + two columns + 1.2fr for payment: not four equal columns. */
+    /* 2fr للبراند + عمودان + 1.2fr للدفع: مش أربع أعمدة متساوية. */
     /* Five columns: the brand and the four link groups, one row, `gap` only. */
     .tu-ft__grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: var(--sp-6); }
     .tu-ft__brand-block { gap: var(--sp-4); }
@@ -1134,7 +1075,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 
 /* ==========================================================================
-   The approved direction: dark with neon green (the user's shenzopay reference)
+   الاتجاه المعتمد: غامق + أخضر نيون (مرجع المستخدم shenzopay)
    ========================================================================== */
 [data-theme="g"] {
     --bg: var(--c-07080a); --section: var(--c-0b0d10); --card: var(--c-101317); --panel: var(--c-161a1f); --chip: var(--c-12161a);
@@ -1149,16 +1090,15 @@ html { -webkit-text-size-adjust: 100%; }
 }
 [data-theme="g"] .tu-brand__mark { box-shadow: 0 0 var(--s-14) var(--c-182-255-59-45); }
 
-/* ---------- Code machine: the hero is the device ---------- */
+/* ---------- ماكينة الأكواد: الهيرو هو الجهاز ---------- */
 .tu-den b { font-family: 'Changa', sans-serif; font-weight: 800; font-size: var(--s-24); line-height: 1; color: var(--c-eaf0ec); font-variant-numeric: tabular-nums; }
 .tu-den span { font-family: 'Plex Arabic', 'Tajawal', sans-serif; font-weight: 500; font-size: var(--s-9_5); line-height: 1; color: var(--c-78847f); }
 .tu-den.is-on { border-color: var(--c-182-255-59-5); background: var(--c-182-255-59-07); }
 .tu-den.is-on b { color: var(--brand-500); text-shadow: 0 0 var(--s-20) var(--c-182-255-59-35); }
 .tu-den.is-on span { color: var(--c-9fb08f); }
 
-/* The ticket is an order summary coming out of the slot. No code here: the only
-   promise is that the code appears on the order page after payment, and the button
-   leads to the product page. */
+/* التذكرة = ملخص طلب بيطلع من الفتحة. مفيش كود هنا: الوعد الوحيد إن الكود
+   بيظهر في صفحة الطلب بعد الدفع، والزرار بيودّي على صفحة المنتج. */
 .tu-tk {
     position: relative; margin-top: var(--s-6); padding: var(--s-12) var(--s-14) 0; border-radius: var(--s-14);
     background: linear-gradient(180deg, var(--c-121814), var(--c-0c100e)); border: var(--s-1) solid var(--c-182-255-59-20);
@@ -1183,7 +1123,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-tk__cta:hover { background: var(--brand-600); }
 .tu-tk__cta:active { transform: scale(.97); }
 
-/* ---------- Platform row: on a solid background ---------- */
+/* ---------- صف المنصات: على خلفية صلبة ---------- */
 .tu-plats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-6); margin-top: var(--sp-3); }
 .tu-plat {
     display: flex; flex-direction: column; align-items: center; gap: var(--s-6); min-width: 0;
@@ -1196,12 +1136,12 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-plat__i svg { width: var(--s-22); height: var(--s-22); }
 .tu-plat__t { font-size: var(--s-9); line-height: var(--s-12); color: var(--fg-mid); text-align: center; max-width: 100%; height: var(--s-24); overflow: hidden; }
 
-/* ---------- Proof line ---------- */
+/* ---------- سطر الإثبات ---------- */
 .tu-proof { display: flex; align-items: center; gap: var(--s-6); margin-top: var(--sp-3); font-size: var(--s-12); line-height: var(--s-17); color: var(--fg-mid); }
 .tu-proof b { font-family: 'Inter', sans-serif; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
 .tu-proof i { width: var(--s-6); height: var(--s-6); border-radius: 50%; background: var(--brand-500); box-shadow: 0 0 var(--s-8) var(--brand-500); flex: none; }
 
-/* ---------- Product grid ---------- */
+/* ---------- شبكة المنتجات ---------- */
 .tu-pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .tu-pcard {
     display: flex; flex-direction: column; background: var(--card);
@@ -1237,21 +1177,18 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .tu-pcard__b { display: flex; flex-direction: column; flex: 1; gap: 2px; padding: 8px var(--s-10) var(--s-10); }
 .tu-pcard__t {
-    /* 16/1.35: the name of the product is the one line a shopper reads before
-       the price, so it is not the smallest text in the card. */
-    font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--fg);
+    /* 14/20: the card's own title was 12px under a 14px paragraph, so the
+       weakest thing in the card was the name of the product. */
+    font-size: var(--s-14); line-height: var(--s-20); font-weight: 600; color: var(--fg);
     margin: 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     text-overflow: ellipsis; word-break: normal;
-    /* Two lines reserved whether the title needs one or two: a card whose name
-       is short used to sit its price higher than the card beside it. */
-    min-height: 44px;
 }
-.tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin: auto 0 0; padding-top: 0; flex-wrap: nowrap; white-space: nowrap; font-size: var(--s-11); line-height: var(--s-15); }
+.tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin: 0; padding-top: 0; flex-wrap: nowrap; white-space: nowrap; font-size: var(--s-11); line-height: var(--s-15); }
 .tu-pcard__p b { font: 700 var(--s-13)/var(--s-16) 'Inter', sans-serif; color: var(--fg); font-variant-numeric: tabular-nums; }
-.tu-pcard__p s { font: 500 var(--s-10)/var(--s-13) 'Inter', sans-serif; color: #5c6660; }
+.tu-pcard__p s { font: 500 var(--s-10)/var(--s-13) 'Inter', sans-serif; color: var(--fg-low); }
 
-/* ---------- Bottom navigation bar ---------- */
+/* ---------- شريط التنقّل السفلي ---------- */
 .tu-nav {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
     display: grid; grid-template-columns: repeat(5, 1fr);
@@ -1262,10 +1199,11 @@ html { -webkit-text-size-adjust: 100%; }
    row of 10px labels is a miss-tap waiting to happen. */
 .tu-nav a {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: var(--s-3); min-height: var(--s-44); padding-block: var(--s-2);
+    gap: var(--s-3); min-height: var(--s-44); padding-block: var(--s-2); padding-inline: var(--s-1);
+    min-width: 0; overflow-wrap: anywhere; text-align: center;
     font-size: var(--s-10); line-height: var(--s-13); color: var(--fg-mid);
 }
-.tu-nav a svg { width: var(--s-20); height: var(--s-20); }
+.tu-nav a svg { width: var(--s-20); height: var(--s-20); flex: none; }
 .tu-nav a.is-on { color: var(--brand-500); }
 @media (max-width: 1039px) { .tu-app { padding-bottom: 68px; } }
 
@@ -1318,7 +1256,7 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-pgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-/* Mobile header: logo + search + cart + account + theme. Currency is desktop only. */
+/* هيدر الموبايل: لوجو + بحث + سلة + حساب + وضع. العملة للسطح المكتبي بس. */
 .tu-hd__row { gap: var(--s-2); height: var(--s-56); }
 
 .tu-brand { white-space: nowrap; }
@@ -1327,6 +1265,21 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-lang { display: none; }
 .tu-ic { width: var(--s-36); height: var(--s-36); }
 @media (min-width: 1040px) { .tu-lang { display: inline-flex; } }
+/* The cart is drawn by the browser: the rows arrive after the first paint, so
+   on a phone the summary sat under a section that was still growing and jumped
+   down by a fifth of the screen. Above the rows it cannot move whatever the
+   browser does below it. */
+@media (max-width: 1023px) {
+    .tu-cart__aside { order: -1; }
+}
+
+/* On a phone the language switch is one more 36px icon. With its label it was
+   65px wide, the header row wrapped into two lines, and the second line landed
+   on top of the hero. On a wide screen the code stays next to the globe. */
+@media (max-width: 1039px) {
+    .tu-locale__now { width: var(--s-36); height: var(--s-36); padding-inline: 0; justify-content: center; }
+    .tu-locale__now b { display: none; }
+}
 
 /* ---------------------------------------------------------------------------
    The two pairs the in-app measurement caught, fixed at the source.
@@ -1354,7 +1307,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-ban__cta:visited,
 .tu-ban__cta:hover,
 .tu-buy__cta {
-    color: #0A0F07 !important;
+    color: var(--on-brand) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1533,7 +1486,7 @@ html { -webkit-text-size-adjust: 100%; }
     /* The brand art is 1200x1600 (3:4), so the frame is 3:4 too: a matching
        ratio with object-fit: cover crops nothing. */
     aspect-ratio: 3 / 4;
-    background: #f5f5f5;
+    background: var(--panel);
     border-radius: 12px;
     overflow: hidden;
 }
@@ -1550,7 +1503,7 @@ img.tu-art__img {
 
 img.tu-art__img--contain {
     object-fit: contain;
-    background: #0b0f0d;
+    background: var(--panel);
 }
 
 /* The promo banner sits on a white card in the light theme, so its own copy
@@ -1558,27 +1511,56 @@ img.tu-art__img--contain {
    ink. Without this the banner read as white-on-white (1:1). */
 .tu-ban__cta,
 .tu-ban__cta:visited {
-    color: #ffffff;
+    color: var(--on-brand);
 }
 
 .tu-ban__sub {
-    color: #4c5751;
+    color: var(--fg-mid);
 }
 
 .tu-ban__sub bdi {
-    color: #0b0f0d;
+    color: var(--fg);
 }
 
 .tu-ban__micro {
     /* 11px grey on the light section needs more than the muted ink: #6b7772
        measured 4.16:1. */
-    color: #4c5751;
+    color: var(--fg-mid);
 }
 
 /* The platform letter that stands in when a logo is missing: 9.5px of grey
    needs to be darker than the muted ink to clear 4.5:1. */
 .tu-pmark {
-    color: #414b45;
+    color: var(--fg-mid);
+}
+
+/* The platform mark is a letter in a circle: no borrowed artwork, and the
+   slot keeps its size whether the name is PlayStation or Steam. */
+/* In the product's own media slot the mark is the artwork, so it carries the
+   size of one. */
+.tu-pmedia__mark .tu-pmark--t,
+.tu-pmedia__card .tu-pmark--t { width: 84px; height: 84px; font-size: 34px; }
+
+/* On a wide screen the copy sits on the accent panel, where a brand-coloured
+   button is the panel painted again, so it inverts. On a phone the copy is
+   below the panel on the page's own surface and keeps the brand button. */
+@media (min-width: 901px) {
+    .tu-hero .tu-ban__cta,
+    .tu-hero .tu-ban__cta:visited {
+        background: var(--on-brand) !important;
+        color: var(--brand-700) !important;
+    }
+}
+
+.tu-pmark--t {
+    display: inline-grid; place-items: center;
+    width: 1em; height: 1em; flex: none;
+    border-radius: 50%;
+    background: var(--chip);
+    border: var(--s-1) solid var(--border);
+    font-family: 'Inter', sans-serif;
+    font-size: var(--s-14); font-weight: 700; line-height: 1;
+    color: var(--fg);
 }
 
 /* Last word on the promo banner: a rule inside the storefront's own block was
@@ -1588,31 +1570,31 @@ img.tu-art__img--contain {
 .tu-ban a.tu-ban__cta:visited,
 .tu-ban__cta,
 .tu-btn--on-dark {
-    color: #fff !important;
+    color: var(--on-brand) !important;
 }
 
 /* Slider dots: white fill with the accent ring reads on both the picture and
    the card behind it, and the active dot is the accent itself. */
 .tu-ban__dot {
-    background: #fff;
-    border: 2px solid #14532d;
+    background: var(--card);
+    border: 2px solid var(--brand-500);
 }
 
 .tu-ban__dot--active {
-    background: #14532d;
-    border-color: #14532d;
+    background: var(--brand-500);
+    border-color: var(--brand-500);
 }
 
 /* The slider dots carry their own rules further up with a heavier selector;
    this is the last word so a dot is white with the accent ring either way. */
 .tu-ban .tu-ban__dot {
-    background: #fff !important;
-    border: 2px solid #14532d !important;
+    background: var(--card) !important;
+    border: 2px solid var(--brand-500) !important;
 }
 
 .tu-ban .tu-ban__dot--active {
-    background: #14532d !important;
-    border-color: #14532d !important;
+    background: var(--brand-500) !important;
+    border-color: var(--brand-500) !important;
 }
 
 /* A disabled primary button keeps the accent but must still be readable: the
@@ -1620,8 +1602,8 @@ img.tu-art__img--contain {
 .btn-primary:disabled,
 .btn-primary[disabled] {
     opacity: 1;
-    background: #4c5751;
-    color: #fff;
+    background: var(--fg-mid);
+    color: var(--on-brand);
 }
 
 /* The storefront's own element resets are heavier than a single class, and the
@@ -1631,19 +1613,19 @@ img.tu-art__img--contain {
    muted grey instead of 50% opacity. */
 .tu-app button.btn-primary,
 .tu-app a.btn-primary {
-    background-color: #0f3d22 !important;
-    color: #fff !important;
+    background-color: var(--brand-600) !important;
+    color: var(--on-brand) !important;
 }
 
 .tu-app a.btn-primary.is-disabled,
 .tu-app a.btn-primary.pointer-events-none {
-    background-color: #4c5751 !important;
-    color: #fff !important;
+    background-color: var(--fg-mid) !important;
+    color: var(--on-brand) !important;
     opacity: 1 !important;
 }
 
 .tu-app .tu-pmark {
-    color: #414b45 !important;
+    color: var(--fg-mid) !important;
 }
 
 /* The card frame follows the art: wide artwork fills a 4:3 frame, square
@@ -1654,7 +1636,7 @@ img.tu-art__img--contain {
 .tu-pcard__art,
 .tu-art__frame {
     aspect-ratio: 3 / 4;
-    background: #f5f5f5;
+    background: var(--panel);
 }
 
 .tu-card__art:has(img.tu-art__img--contain),
@@ -1668,7 +1650,7 @@ img.tu-art__img--contain {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background: #f5f5f5;
+    background: var(--panel);
 }
 
 /* The picture fills the card frame whatever the artwork's own shape: the frame
@@ -1681,7 +1663,7 @@ img.tu-art__img--contain {
     position: relative;
     display: block;
     overflow: hidden;
-    background: #f5f5f5;
+    background: var(--panel);
     aspect-ratio: 3 / 4;
 }
 
@@ -1802,8 +1784,8 @@ img.tu-art__img {
     z-index: 2;
     padding: 3px 9px;
     border-radius: 999px;
-    background: #ffffff;
-    color: #0b0f0d;
+    background: var(--card);
+    color: var(--fg);
     font-size: 12px;
     font-weight: 700;
     line-height: 1.5;
@@ -1814,19 +1796,19 @@ img.tu-art__img {
    the track page places one outside the storefront's own scope, where the
    scoped rules never reached it and it rendered white on white. */
 .btn-primary {
-    background-color: #0f3d22 !important;
-    color: #fff !important;
+    background-color: var(--brand-600) !important;
+    color: var(--on-brand) !important;
 }
 
 .btn-primary:hover {
-    background-color: #0b2e19 !important;
+    background-color: var(--brand-700) !important;
 }
 
 /* The discount badge on a card: the accent red with white type, spelled out so
    it cannot inherit a white-on-white pair from a theme block. */
 .tu-pcard__off {
-    background: #b42318 !important;
-    color: #fff !important;
+    background: var(--off-500) !important;
+    color: var(--on-brand) !important;
     /* The price pill owns the top-right corner. The discount takes the other
        one: two pills in the same corner hid the red behind the white. */
     inset-inline-start: auto;
@@ -1845,8 +1827,8 @@ img.tu-art__img {
 /* Discount badges on the deal cards: the accent red with white type. */
 .tu-deal .tu-badge,
 .tu-badge.tu-badge--off {
-    background: #b42318 !important;
-    color: #fff !important;
+    background: var(--off-500) !important;
+    color: var(--on-brand) !important;
 }
 
 /* The product page is two columns that start at the top: the picture on one
@@ -1903,7 +1885,7 @@ img.tu-art__img {
 
 .ad .input:focus,
 .ad select.input:focus {
-    border-color: #0f3d22;
+    border-color: var(--brand-600);
     box-shadow: 0 0 0 3px rgba(15, 61, 34, 0.12);
 }
 
@@ -1942,7 +1924,7 @@ img.tu-art__img {
     line-height: 20px;
     color: var(--ad-body);
     padding: 16px 20px;
-    border-top: 1px solid #f1f3f5;
+    border-top: 1px solid var(--border);
     vertical-align: middle;
 }
 
@@ -1992,7 +1974,7 @@ img.tu-art__img {
 .ad .ad-state__title {
     font-size: 14px;
     font-weight: 600;
-    color: #1e2939;
+    color: var(--fg);
 }
 
 .ad .ad-state__body {
@@ -2002,12 +1984,12 @@ img.tu-art__img {
 }
 
 .ad .ad-state--error .ad-state__icon {
-    background: #fef2f2;
-    color: #e7000b;
+    background: var(--off-050);
+    color: var(--off-500);
 }
 
 .ad .ad-skel {
-    background: linear-gradient(90deg, #f1f3f5 25%, #f9fafb 37%, #f1f3f5 63%);
+    background: linear-gradient(90deg, var(--border) 25%, var(--panel) 37%, var(--border) 63%);
     background-size: 400% 100%;
     animation: ad-shimmer 1.4s ease infinite;
     border-radius: 8px;
@@ -2063,13 +2045,36 @@ img.tu-art__img {
        fine; with the image blocked, delayed or failed it was white on
        #F6F7F9 — 1.07:1, so the page's own headline disappeared. The banner
        is dark before any image arrives. */
-    background: #2B2622;
+    background: var(--hero-bg);
 }
 
 .tu-hero__img {
     display: block;
     width: 100%; height: auto;
     aspect-ratio: 1440 / 600;
+}
+
+/* The banner's panel. It used to be a photograph of other shops' artwork; the
+   shop ships no borrowed art, so the accent draws it instead. The ratio is the
+   one the picture had, which keeps the copy where it sits and the page still. */
+.tu-hero { min-height: 380px; }
+.tu-hero__art {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    background:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, .055) 0 2px, transparent 2px 16px),
+        radial-gradient(58% 120% at 72% 18%, color-mix(in srgb, var(--brand-500) 62%, transparent) 0%, transparent 62%),
+        radial-gradient(40% 90% at 18% 92%, rgba(255, 255, 255, .07) 0%, transparent 70%),
+        linear-gradient(140deg, var(--brand-700) 0%, var(--brand-600) 48%, var(--brand-700) 100%);
+}
+.tu-hero__mark { width: 132px; height: 132px; opacity: .9; }
+
+/* A phone gets a band, not a wall: the copy sits under it on the page's own
+   surface, where its colours already read. */
+@media (max-width: 900px) {
+    .tu-hero { min-height: 0; }
+    .tu-hero__art { position: relative; inset: auto; height: 150px; }
+    .tu-hero__mark { width: 68px; height: 68px; }
 }
 
 /* The phone render is its own composition (390x520), not a crop, so it needs
@@ -2096,27 +2101,24 @@ img.tu-art__img {
 
 /* The render's right side is a dark studio wall: the copy sits on it in white,
    not in the page's ink colour, which was invisible there. */
-.tu-hero__copy .tu-ban__t { font-size: var(--s-30); line-height: var(--s-38); color: #fff; }
+.tu-hero__copy .tu-ban__t { font-size: var(--s-30); line-height: var(--s-38); color: var(--hero-fg); }
 .tu-hero__copy .tu-ban__sub { font-size: var(--s-13); line-height: var(--s-20); color: rgba(255, 255, 255, .82); }
 .tu-hero__copy .tu-ban__micro { font-size: var(--s-11); line-height: var(--s-16); color: rgba(255, 255, 255, .66); }
-.tu-hero__copy .tu-ban__kick { background: rgba(255, 255, 255, .16); color: #fff; }
+.tu-hero__copy .tu-ban__kick { background: rgba(255, 255, 255, .16); color: var(--hero-fg); }
 
 @media (max-width: 900px) {
     .tu-hero__copy {
         position: static;
         width: auto;
         padding: 18px 18px 22px;
-        /* The picture stops at the section's edge and the copy carries on over
-           the same studio backdrop, so it keeps the picture's own colour. It
-           used to inherit the page ink, which put dark text on a dark panel:
-           1.29:1 on a phone against 7.3:1 on a desktop. */
-        background: var(--hero-backdrop, #2b2622);
     }
 
-    .tu-hero__copy .tu-ban__t { color: #fff; }
-    .tu-hero__copy .tu-ban__sub { color: rgba(255, 255, 255, .9); }
-    .tu-hero__copy .tu-ban__micro { color: rgba(255, 255, 255, .74); }
-    .tu-hero__copy .tu-ban__kick { background: rgba(255, 255, 255, .16); color: #fff; }
+    /* On a phone the copy sits under the picture, on the page background, so it
+       goes back to the normal ink colours. */
+    .tu-hero__copy .tu-ban__t { color: var(--fg); }
+    .tu-hero__copy .tu-ban__sub { color: var(--fg-mid); }
+    .tu-hero__copy .tu-ban__micro { color: var(--fg-low); }
+    .tu-hero__copy .tu-ban__kick { background: var(--brand-050); color: var(--brand-700); }
 }
 
 /* The line under a card's title names where the card sits in the catalogue. */
@@ -2150,7 +2152,7 @@ img.tu-art__img {
     height: auto;
     border-radius: 16px;
     overflow: hidden;
-    background: #F6F7F9;
+    background: var(--art-bg);
     border: 1px solid var(--card-border);
 }
 
@@ -2169,7 +2171,7 @@ img.tu-art__img {
     padding: 4px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.92);
-    color: #0b0f0d;
+    color: var(--fg);
     font-size: 12px;
     font-weight: 700;
 }
@@ -2299,7 +2301,7 @@ img.tu-art__img {
 }
 
 /* ==========================================================================
-   The admin panel on a phone
+   لوحة التحكم على الموبايل
    ========================================================================== */
 .ad-menu-btn {
     width: var(--s-40); height: var(--s-40); flex: none;
@@ -2318,7 +2320,7 @@ img.tu-art__img {
     }
 }
 
-/* ---------- Cart toast ---------- */
+/* ---------- توست السلة ---------- */
 .tu-toasts {
     position: fixed; z-index: 80;
     inset-inline: 0; bottom: calc(var(--s-72) + env(safe-area-inset-bottom, 0px));
@@ -2328,7 +2330,7 @@ img.tu-art__img {
 .tu-toast {
     margin: 0; max-width: 92vw;
     padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
-    background: #141A22; color: #fff;
+    background: var(--toast-bg); color: var(--toast-fg);
     font-size: var(--s-13); font-weight: 600;
     box-shadow: 0 12px 32px -8px rgba(15, 23, 42, .5);
     animation: tu-toast-in .18s ease-out;
@@ -2339,7 +2341,7 @@ img.tu-art__img {
 
 
 /* ==========================================================================
-   Confirmation modal for destructive actions
+   مودال التأكيد — الإجراءات المدمّرة
    ========================================================================== */
 .tu-confirm {
     border: 0; padding: 0; background: transparent; max-width: min(28rem, 92vw);
@@ -2360,7 +2362,7 @@ img.tu-art__img {
 /* The drawer holds the page still: it used to keep scrolling under the finger. */
 body.is-drawer-open { overflow: hidden; }
 
-/* ---------------------------------------------------- Back to top */
+/* ---------------------------------------------------- ارجع لفوق */
 .tu-totop {
     position: fixed; z-index: 70;
     inset-inline-end: var(--sp-4);
@@ -2383,7 +2385,7 @@ body.is-drawer-open { overflow: hidden; }
 
 
 /* ==========================================================================
-   Touch and focus: 44px minimum, and a focus ring on everything clickable
+   لمس وفوكس: ٤٤px وحد أدنى، وحلقة فوكس على كل حاجة بتتنقر
    ========================================================================== */
 .tu-sec__more {
     display: inline-flex; align-items: center; gap: var(--s-4);
@@ -2411,7 +2413,7 @@ body.is-drawer-open { overflow: hidden; }
 }
 
 
-/* ------------------------------------------------------- FAQ */
+/* ------------------------------------------------------- الأسئلة الشائعة */
 .tu-faq {
     border: var(--s-1) solid var(--card-border); border-radius: var(--r-md);
     background: var(--card); overflow: hidden;
@@ -2432,7 +2434,7 @@ body.is-drawer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .tu-faq__chev { transition: none; } }
 
 /* ==========================================================================
-   Admin menu: cards, not rows
+   قائمة الإدارة: كروت لا سطور
    ========================================================================== */
 /* The sidebar is the grey surface; every menu item is a white card on it, so
    the shapes do the grouping before any colour does. */
@@ -2482,7 +2484,7 @@ body.is-drawer-open { overflow: hidden; }
 
 /* The brand card: square, reserved, and on the brand's own background so there
    is no white flash between the box and the picture. */
-.tu-pcard__brand { aspect-ratio: 1 / 1; object-fit: contain; background: #E0D9D0; }
+.tu-pcard__brand { aspect-ratio: 1 / 1; object-fit: contain; background: var(--art-bg); }
 
 
 /* ---------- late overrides: measured fixes from the design review ---------- */
@@ -2537,7 +2539,7 @@ button.is-busy::after {
     border-radius: 50%;
     border: 2px solid currentColor;
     border-top-color: transparent;
-    color: #fff;
+    color: var(--on-brand);
     animation: tu-spin .7s linear infinite;
 }
 .btn-ghost.is-busy::after { color: var(--brand-600); }
@@ -2561,8 +2563,8 @@ button.is-busy[disabled] { opacity: .9; }
 .tu-art--hero .tu-art__mark,
 .tu-art--hero .tu-art__mark svg { width: var(--s-72); height: var(--s-72); }
 
-/* The category strip is one line that scrolls. It wrapped, so "How it works"
-   fell onto a second row and "Google Play" broke in half. */
+/* The category strip is one line that scrolls. It wrapped, so «إيزي بشتغل»
+   fell onto a second row and «Google Play» broke in half. */
 .tu-hd__cats,
 .tu-catbar {
     overflow-x: auto;
@@ -2570,11 +2572,6 @@ button.is-busy[disabled] { opacity: .9; }
     flex-wrap: nowrap;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    /* A flex item is min-width: auto by default, so a scrolling strip still
-       grew to the width of its content and pushed the row past the screen.
-       Scrolling only happens once the strip is allowed to be narrower. */
-    min-width: 0;
-    max-width: 100%;
 }
 .tu-hd__cats::-webkit-scrollbar,
 .tu-catbar::-webkit-scrollbar { display: none; }
@@ -2582,8 +2579,8 @@ button.is-busy[disabled] { opacity: .9; }
 .tu-catbar > * { flex: 0 0 auto; white-space: nowrap; word-break: keep-all; }
 
 /* A label is text, not a field. The shared .label rule was picking up the
-   input border, so the player ID label rendered as an empty box above the box
-   it names. */
+   input border, so «ID اللاعب» rendered as an empty box above the box it
+   names. */
 label.label {
     border: 0;
     background: transparent;
@@ -2634,227 +2631,71 @@ label.label {
     .tu-pmedia { max-width: 480px; }
 }
 
-/* The language switch. It used to print all 22 names in the header row, which
-   made the page wider than the screen at every size. It shows the language you
-   are reading now, and the rest open under it in a scrollable list. */
-.tu-locale {
-    position: relative;
-    flex: none;
-    font-size: var(--s-12);
-    font-weight: 600;
-    color: var(--fg-mid);
+/* ==========================================================================
+   طبقة الثيم — الشكل اللي بيتغيّر من التوكنز بس
+   كل سطر هنا بيقرا متغيّر، ومفيش لون أو رقم مثبّت. لو ثيم مش معرّف المتغيّر
+   بيرجع للقيمة الافتراضية في .tu-app.
+   ========================================================================== */
+.tu-card, .tu-pcard, .tu-deal, .tu-tile, .tu-pmedia__card, .tu-ban__card,
+.card, .stat, .block, .card-raised {
+    border-radius: var(--card-radius);
 }
-.tu-locale__now {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-6);
-    height: var(--s-32);
-    padding: 0 var(--s-3);
-    border: var(--s-1) solid var(--border);
-    border-radius: var(--s-999);
-    cursor: pointer;
-    list-style: none;
-    white-space: nowrap;
+.tu-ban__cta, .tu-btn, .tu-buy__cta, .tu-tk__cta, .tu-pbuy,
+.btn, .btn-primary, .btn-ghost, .btn-danger {
+    border-radius: var(--btn-radius);
 }
-.tu-locale__now::-webkit-details-marker { display: none; }
-.tu-locale__now svg { width: var(--s-14); height: var(--s-14); flex: none; }
-.tu-locale__now b { font-weight: 600; color: var(--fg); }
-.tu-locale[open] .tu-locale__now { border-color: var(--border-strong); color: var(--fg); }
-.tu-locale__list {
-    position: absolute;
-    z-index: 50;
-    inset-block-start: calc(100% + var(--s-6));
-    inset-inline-end: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(120px, 1fr));
-    gap: var(--s-2);
-    width: max-content;
-    max-width: min(92vw, 420px);
-    max-height: 60vh;
-    overflow-y: auto;
-    padding: var(--sp-2);
-    background: var(--card);
-    border: var(--s-1) solid var(--border);
-    border-radius: var(--r-md);
-    box-shadow: var(--card-shadow);
+.tu-brand__mark { box-shadow: var(--glow); }
+.tu-buy__cta:hover, .tu-tk__cta:hover { box-shadow: var(--glow); }
+.tu-app :focus-visible,
+.tu-app :is(a, button, [role="button"], summary, input, select, textarea):focus-visible {
+    outline-color: var(--ring);
 }
-.tu-locale__opt {
-    padding: var(--s-6) var(--s-8);
-    line-height: var(--s-24);
-    border-radius: var(--s-6);
-    color: inherit;
-    text-decoration: none;
-    white-space: nowrap;
+/* المستوى التالت: أي حاجة بترتفع فوق الكارت (بادج، شريط سعر، بانر جوّه صفحة
+   المنتج) بتاخد سطح ٣ بدل ما تفضل على سطح الصفحة. */
+.tu-pcard__b, .tu-pdp__info, .tu-tk {
+    background: var(--surface-2);
+    border-radius: var(--card-radius);
 }
-.tu-locale__opt.is-on { background: var(--brand-500); color: var(--on-brand); }
-.tu-locale__opt:hover { color: var(--fg); background: var(--panel); }
-.tu-locale__opt.is-on:hover { color: var(--on-brand); background: var(--brand-600); }
-@media (max-width: 640px) {
-    .tu-locale { font-size: var(--s-11); }
-    .tu-locale__now { height: var(--s-28); }
-    .tu-locale__list { grid-template-columns: 1fr; }
-}
-
-/* English reads in the Latin face; the Arabic face keeps its own. */
-html[dir="ltr"] body,
-html[dir="ltr"] .tu-app {
-    font-family: 'Inter', 'Plex Arabic', system-ui, sans-serif;
-}
-html[dir="ltr"] .tu-ban__t,
-html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
-
-/* The cart's total card arrived after the table and pushed the footer down
-   (0.192 CLS on a phone). Its height is reserved before it paints. */
-.tu-cart__aside { min-height: 295px; }
-@media (max-width: 640px) { .tu-cart__aside { min-height: 320px; } }
-
-/* 10px at #8d97a7 on white is 2.95:1 — below AA and it was the admin's
-   smallest text. 12px and a darker grey. */
-
-/* ink-400 is the muted grey the panel uses for timestamps and secondary
-   lines: #8d97a7 on white is 2.95:1, and 12px text needs 4.5:1. #5b6472 is
-   the same hue at 5.9:1. Only the panel is darkened: the storefront's
-   ink-400 sits on tinted cards, not on white. */
-.ad .text-ink-400 { color: #5b6472; }
-.ad .text-\[10px\], .ad .text-\[11px\] {
-    font-size: 12px !important;
-    line-height: 16px !important;
-}
-
-/* The developer credit: a quiet line in the footer, blue enough to read as a
-   link. The blue is a theme token, because the footer is white in two themes
-   and near-black in the other two. */
-.tu-credit { display: inline-block; }
-.tu-credit__dev,
-.tu-credit a { color: var(--dev-link, #1D4ED8); text-decoration: none; }
-.tu-credit a:hover,
-.tu-credit a:focus-visible,
-.tu-credit__dev:hover,
-.tu-credit__dev:focus-visible { text-decoration: underline; }
 
 /* ==========================================================================
-   Surface and text pairs
-   Every theme defines the same names, so a component asks for a role rather than
-   a colour. The ink ramp flips direction in the dark themes: 50 is the closest
-   to the surface and 950 the strongest contrast, so utilities such as
-   text-ink-500 and bg-ink-50 stay correct in both. The ratios are computed
-   against the theme's own surfaces.
+   كلاسات التوكنز — بديل كلاسات الألوان الثابتة في صفحات المتجر
+   كل واحد بيقرا متغيّر من الثيم، فالصفحة بتتلوّن مع الثيم من غير ما تتعدّل.
    ========================================================================== */
-:root,
-[data-theme="classic"],
-[data-theme="light"],
-[data-theme="bright"],
-[data-theme="t1"],
-[data-theme="t2"],
-[data-theme="t3"],
-[data-theme="t4"] {
-    --ink-50: 246 247 249;
-    --ink-100: 236 238 242;
-    --ink-200: 221 225 232;
-    --ink-300: 195 201 212;
-    --ink-400: 98 107 121;
-    --ink-500: 91 100 114;
-    --ink-600: 70 79 92;
-    --ink-700: 51 59 71;
-    --ink-800: 34 41 50;
-    --ink-900: 20 26 34;
-    --ink-950: 11 15 21;
+.s-card { background: var(--card); }
+.s-panel { background: var(--panel); }
+.s-sunken { background: var(--surface-3); }
+.s-brand { background: var(--brand-500); }
+.s-brand-soft { background: var(--brand-050); }
+.s-ok-soft { background: var(--ok-050); }
+.s-off-soft { background: var(--off-050); }
+.s-warn-soft { background: var(--warn-050); }
 
-    /* level 0 is the page, 1 the card, 2 the panel inside it, 3 the chip */
-    --surface-0: var(--bg);
-    --surface-1: var(--card);
-    --surface-2: var(--panel);
-    --surface-3: var(--chip);
-    --on-surface-0: var(--fg);
-    --on-surface-1: var(--fg);
-    --on-surface-2: var(--fg);
-    --on-surface-3: var(--fg);
-    --on-surface-muted: var(--fg-mid);
-    --on-surface-faint: var(--fg-low);
+.s-fg { color: var(--fg); }
+.s-mid { color: var(--fg-mid); }
+.s-low { color: var(--fg-low); }
+.s-brand-fg { color: var(--brand-ink); }
+.s-ok { color: var(--ok-ink, var(--ok-500)); }
+.s-off { color: var(--off-ink, var(--off-500)); }
+.s-warn { color: var(--warn-ink, var(--warn-500)); }
+.s-on-brand { color: var(--on-brand); }
+
+.s-line { border-color: var(--card-border); }
+.s-line-strong { border-color: var(--border-strong); }
+.s-brand-line { border-color: var(--brand-500); }
+.s-ok-line { border-color: color-mix(in srgb, var(--ok-500) 40%, transparent); }
+.s-off-line { border-color: color-mix(in srgb, var(--off-500) 40%, transparent); }
+.s-warn-line { border-color: color-mix(in srgb, var(--warn-500) 40%, transparent); }
+
+.s-hover-panel:hover { background: var(--panel); }
+.s-brand-line-hover:hover { border-color: var(--brand-500); }
+.s-brand-fg-hover:hover { color: var(--brand-ink); }
+
+/* كارت اختيار (راديو/تشيك بوكس جوّه label): الحالة المختارة بلون الثيم. */
+.s-choice { border-color: var(--card-border); }
+.s-choice:has(> input:checked),
+.s-choice:has(input:checked) {
+    border-color: var(--brand-500);
+    background: var(--brand-050);
 }
-
-[data-theme="premium"],
-[data-theme="dark"],
-[data-theme="neon"],
-[data-theme="g"] {
-    --ink-50: 30 34 43;
-    --ink-100: 38 43 54;
-    --ink-200: 51 57 71;
-    --ink-300: 74 82 98;
-    --ink-400: 139 148 166;
-    --ink-500: 175 183 198;
-    --ink-600: 198 204 216;
-    --ink-700: 221 225 232;
-    --ink-800: 236 239 244;
-    --ink-900: 244 246 249;
-    --ink-950: 255 255 255;
-
-    --surface-0: var(--bg);
-    --surface-1: var(--card);
-    --surface-2: var(--panel);
-    --surface-3: var(--chip);
-    --on-surface-0: var(--fg);
-    --on-surface-1: var(--fg);
-    --on-surface-2: var(--fg);
-    --on-surface-3: var(--fg);
-    --on-surface-muted: var(--fg-mid);
-    --on-surface-faint: var(--fg-low);
-}
-
-/* The six platform tiles were a grid wider than the phone, so the page scrolled
-   sideways and the right edge of every row was cut. On a phone they scroll
-   inside their own row instead, and never widen the page. */
-@media (max-width: 719px) {
-    .tu-quick {
-        grid-auto-columns: minmax(var(--s-56), 1fr);
-        overflow-x: auto;
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
-}
-
-/* Five 44px buttons plus gaps did not fit beside the brand on a phone, so the
-   block pushed itself off the screen. The same controls at 32px do fit. */
-@media (max-width: 639px) {
-    .tu-hd__side .tu-ic { width: var(--s-32); height: var(--s-32); }
-    .tu-hd__side .tu-ic svg { width: var(--s-18); height: var(--s-18); }
-}
-
-/* On a phone the header had five 44px controls plus the brand, which is 73px
-   more than a 390 screen has. The theme switch and the language list move into
-   the menu drawer, where they are just as reachable and cost the header
-   nothing. Touch targets stay 44px; nothing is left hanging off the edge. */
-.tu-cats__extra { display: none; }
-
-@media (max-width: 1023px) {
-    .tu-hd__side > .tu-theme,
-    .tu-hd__side > .tu-locale { display: none; }
-
-    .tu-cats__extra {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--s-2);
-        margin-top: var(--s-8);
-        padding-top: var(--s-8);
-        border-top: var(--s-1) solid var(--border);
-    }
-
-    .tu-cats__theme {
-        display: flex;
-        align-items: center;
-        gap: var(--s-8);
-        min-height: var(--s-44);
-        padding-inline: var(--s-4);
-        color: var(--fg-mid);
-        font-size: var(--s-14);
-        font-weight: 600;
-    }
-    .tu-cats__theme svg { width: var(--s-20); height: var(--s-20); }
-    .tu-cats__extra .tu-locale { align-self: flex-start; }
-    .tu-cats__extra .tu-locale__list { inset-inline-start: 0; inset-inline-end: auto; }
-}
-
-/* While a card's picture is on its way, the box shows the panel colour of the
-   theme instead of an empty white hole, so the wait looks deliberate. */
-.tu-pcard__brand { background: var(--panel); }
+/* فواصل بين صفوف القائمة، بلون الثيم. */
+.s-divide > :not([hidden]) ~ :not([hidden]) { border-color: var(--card-border); }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Services\OrderService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,8 @@ class OrderController extends Controller
         $this->authorize('view', $order);
 
         return view('store.order', [
-            'order' => $order->load(['items.codes', 'payment']),
+            'order' => $order->load(['items.codes', 'payment', 'receipts.reviewer']),
+            'manualMethods' => PaymentMethod::query()->active()->get(),
         ]);
     }
 

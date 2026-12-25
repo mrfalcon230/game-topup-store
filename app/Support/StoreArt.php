@@ -9,7 +9,9 @@ use Illuminate\Support\Str;
  *
  * Two sets of files, both rendered for this shop:
  *
- * - `public/img/brands/<platform>.webp` — one picture per brand, 1200x1600
+ * - `public/img/brands/<platform>.webp` — optional: one picture per brand,
+ *   1200x1600, if you have the rights to ship it. The repository ships none,
+ *   and the drawn platform mark stands in when the file is absent.
  *   (3:4). Every price of that brand shows the same picture, because the thing
  *   being sold is the brand; the amount is HTML under the title, so a price
  *   change never needs a new image.
@@ -26,7 +28,7 @@ class StoreArt
      * The hero picture. A new render drops in as hero-02.webp (or any higher
      * number) and is picked up with no code change; hero-01 is the fallback.
      */
-    public static function hero(): string
+    public static function hero(): ?string
     {
         // The finished hero lives at /img/hero.webp. A later render can also
         // arrive as /img/art/hero-02.webp and is picked up without a code
@@ -43,7 +45,10 @@ class StoreArt
             }
         }
 
-        return '/img/art/hero-01.webp';
+        // Nothing on disk: no path at all. Returning a path to a file the
+        // repository does not ship is how a clean checkout gets a 404 on the
+        // hero of its own front page.
+        return is_file(public_path('img/art/hero-01.webp')) ? '/img/art/hero-01.webp' : null;
     }
 
     /**
@@ -55,6 +60,11 @@ class StoreArt
     public static function heroImage(): array
     {
         $url = self::hero();
+
+        if ($url === null) {
+            return ['url' => null, 'width' => 0, 'height' => 0];
+        }
+
         $size = @getimagesize(public_path(ltrim($url, '/')));
 
         return [

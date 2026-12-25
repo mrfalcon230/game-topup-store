@@ -7,9 +7,9 @@ minutes. To take real money, configure a gateway — from the admin panel or fro
 
 ## Option A — from the admin panel (no server access needed)
 
-1. Log in as an admin → **Payment gateways**.
-2. Paste the keys for your provider → **Save keys**.
-3. Press **Test connection**. The gateway stays invisible at checkout until this
+1. Log in as an admin → **بوابات الدفع** (Payment gateways).
+2. Paste the keys for your provider → **حفظ المفاتيح**.
+3. Press **اختبار الاتصال**. The gateway stays invisible at checkout until this
    passes.
 4. Point the provider's webhook at
    `https://your-domain/api/v1/webhooks/payments/{gateway}`.
@@ -104,7 +104,10 @@ keys are valid.
 # 1. the gateway appears at checkout
 php artisan tinker --execute="print_r(app(App\Payments\PaymentGatewayManager::class)->available());"
 
-# 2. the provider's sandbox: one real test payment, then check
+# 2. a signed test webhook settles the order
+php artisan test --filter=PaymentWebhookTest
+
+# 3. the provider's sandbox: one real test payment, then check
 php artisan tinker --execute="echo App\Models\Payment::latest()->first()->toJson();"
 ```
 

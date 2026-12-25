@@ -102,6 +102,10 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        // The shape of a transfer method, off by default: the owner edits it
+        // into their own account instead of meeting an empty screen.
+        $this->call(ManualPaymentSeeder::class);
+
         Setting::put('store_name', 'توب أب');
         Setting::put('support_email', '');
         Setting::put('low_stock_threshold', '5');

@@ -17,9 +17,9 @@
 
                     <div class="ms-auto flex flex-wrap items-center gap-2">
                         @if ($setting?->status === 'ok')
-                            <span class="badge bg-emerald-50 text-emerald-700">متصل</span>
+                            <span class="badge bg-emerald-50 text-emerald-700">متصل ✓</span>
                         @elseif ($setting?->status === 'failed')
-                            <span class="badge bg-rose-50 text-rose-700">فشل الاتصال</span>
+                            <span class="badge bg-rose-50 text-rose-700">{{ __('admin.social.failed') }}</span>
                         @elseif ($setting)
                             <span class="badge bg-amber-50 text-amber-700">متحفظش — محتاج اختبار</span>
                         @else
@@ -69,7 +69,7 @@
                             فعّل {{ $row['label'] }} على صفحة الدخول
                         </label>
 
-                        <button class="btn-primary">حفظ المفاتيح</button>
+                        <button class="btn-primary">{{ __('admin.social.save') }}</button>
                     </form>
 
                     <div class="space-y-3">
@@ -81,14 +81,14 @@
                                     type="button"
                                     class="btn-ghost shrink-0 px-3 text-xs"
                                     data-copy="{{ $row['redirect_uri'] }}"
-                                    data-copied="اتنسخ"
-                                >نسخ</button>
+                                    data-copied="اتنسخ ✓"
+                                >{{ __('pages.account.copy') }}</button>
                             </div>
                         </div>
 
                         <form method="POST" action="{{ route('admin.social.test', $row['key']) }}">
                             @csrf
-                            <button class="btn-ghost w-full" @disabled(! $setting)>اختبار الاتصال</button>
+                            <button class="btn-ghost w-full" @disabled(! $setting)>{{ __('admin.social.test') }}</button>
                         </form>
 
                         @if ($setting?->last_error)

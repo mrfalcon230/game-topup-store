@@ -8,7 +8,7 @@ Webhook HMAC-SHA256 with the shared secret from the Coinbase Commerce dashboard.
 
 1. Get the credentials above.
 2. Put them in `/admin/payments` (encrypted with `APP_KEY`) or in `.env`.
-3. Press **Test connection**. A gateway whose test has not passed is not offered at checkout.
+3. Press **اختبار الاتصال**. A gateway whose test has not passed is not offered at checkout.
 4. Pay for one cheap order yourself before you announce the shop.
 
 ## Webhook

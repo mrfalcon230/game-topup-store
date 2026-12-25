@@ -51,3 +51,11 @@ public/images/brand-cards/
 public/images/hero-*
 public/img/art/
 docs/design/shots/
+
+# Compiled Blade views are a build artifact
+/storage/framework/views
+
+# The suite and the specs stay out of the published tree
+/tests
+/phpunit.xml
+/specs

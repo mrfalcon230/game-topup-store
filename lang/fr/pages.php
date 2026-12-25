@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => 'Cartes de jeu et abonnements',
         'meta_description_default' => 'Cartes PlayStation, Xbox, Steam, Netflix et Spotify avec des codes officiels, livraison immédiate et paiement local en Égypte.',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => 'Remboursements',
         'back_to_top' => 'Remonter en haut',
     ],
-
     'static' => [
         'about' => [
             'title' => 'Qui nous sommes',
             'lead' => 'Topup est une boutique égyptienne de cartes de jeu et d\'abonnements numériques. Nous vendons un code, pas un compte, et nous le remettons sur la page de la commande dès le paiement.',
             'sections' => [
-                'what' => ['heading' => 'Ce que nous vendons', 'body' => 'Des cartes de recharge pour les plateformes de jeu et les abonnements : PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox et d\'autres services. Chaque produit affiche sa valeur en livres égyptiennes, et le prix payé correspond à cette valeur.'],
-                'delivery' => ['heading' => 'Quand le code est livré', 'body' => 'Le code est livré sur la page de la commande dès que le paiement est confirmé, et il apparaît aussi dans « Mon compte » quand vous voulez. Si le code ne fonctionne pas, nous remboursons l\'intégralité.'],
-                'payment' => ['heading' => 'Paiement', 'body' => 'InstaPay, Vodafone Cash, Fawry et Visa/Mastercard. Les prix sont convertis dans votre devise pendant la navigation, et vous payez dans la devise affichée sur la page de paiement.'],
+                'what' => [
+                    'heading' => 'Ce que nous vendons',
+                    'body' => 'Des cartes de recharge pour les plateformes de jeu et les abonnements : PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox et d\'autres services. Chaque produit affiche sa valeur en livres égyptiennes, et le prix payé correspond à cette valeur.',
+                ],
+                'delivery' => [
+                    'heading' => 'Quand le code est livré',
+                    'body' => 'Le code est livré sur la page de la commande dès que le paiement est confirmé, et il apparaît aussi dans « Mon compte » quand vous voulez. Si le code ne fonctionne pas, nous remboursons l\'intégralité.',
+                ],
+                'payment' => [
+                    'heading' => 'Paiement',
+                    'body' => 'InstaPay, Vodafone Cash, Fawry et Visa/Mastercard. Les prix sont convertis dans votre devise pendant la navigation, et vous payez dans la devise affichée sur la page de paiement.',
+                ],
             ],
         ],
         'refunds' => [
             'title' => 'Politique de remboursement',
             'lead' => 'Un code numérique ne se reprend pas une fois affiché, sauf s\'il ne fonctionne pas. Les cas où nous remboursons l\'intégralité sont listés ci-dessous.',
             'sections' => [
-                'when_full' => ['heading' => 'Quand nous remboursons tout', 'body' => 'Si le code reçu n\'est pas valide ou a déjà servi, ou si la valeur créditée ne correspond pas à celle achetée. C\'est une garantie complète, sans frais.'],
-                'when_decide' => ['heading' => 'Quand nous étudions le cas', 'body' => 'Le délai part de l\'ouverture du code. Si 14 jours passent après l\'achat sans que vous ayez essayé de l\'utiliser, nous étudions le cas puis nous décidons.'],
-                'how' => ['heading' => 'Comment demander un remboursement', 'body' => 'Écrivez-nous depuis la page de contact avec le numéro de commande et une description du problème. Nous répondons le jour ouvré même, et l\'argent revient sur le moyen de paiement utilisé.'],
-                'excluded' => ['heading' => 'Les cas sans remboursement', 'body' => 'Si le code a été utilisé ou converti en solde sur votre compte de la plateforme, ou si le problème vient de votre compte et non du code.'],
+                'when_full' => [
+                    'heading' => 'Quand nous remboursons tout',
+                    'body' => 'Si le code reçu n\'est pas valide ou a déjà servi, ou si la valeur créditée ne correspond pas à celle achetée. C\'est une garantie complète, sans frais.',
+                ],
+                'when_decide' => [
+                    'heading' => 'Quand nous étudions le cas',
+                    'body' => 'Le délai part de l\'ouverture du code. Si 14 jours passent après l\'achat sans que vous ayez essayé de l\'utiliser, nous étudions le cas puis nous décidons.',
+                ],
+                'how' => [
+                    'heading' => 'Comment demander un remboursement',
+                    'body' => 'Écrivez-nous depuis la page de contact avec le numéro de commande et une description du problème. Nous répondons le jour ouvré même, et l\'argent revient sur le moyen de paiement utilisé.',
+                ],
+                'excluded' => [
+                    'heading' => 'Les cas sans remboursement',
+                    'body' => 'Si le code a été utilisé ou converti en solde sur votre compte de la plateforme, ou si le problème vient de votre compte et non du code.',
+                ],
             ],
         ],
         'terms' => [
             'title' => 'Conditions d\'utilisation',
             'lead' => 'Utiliser la boutique vaut acceptation de ces conditions. Elles sont écrites simplement et nous ne les changeons pas sans prévenir.',
             'sections' => [
-                'account' => ['heading' => 'Votre compte', 'body' => 'Vous êtes responsable des informations de votre compte et de toute commande passée avec lui. Si vous pensez que quelqu\'un y est entré, changez votre mot de passe et écrivez-nous.'],
-                'order_payment' => ['heading' => 'Commande et paiement', 'body' => 'La commande est confirmée une fois payée. Le prix affiché sur la page de paiement est celui facturé, et il ne change plus ensuite.'],
-                'allowed_use' => ['heading' => 'Usage autorisé', 'body' => 'Les cartes sont pour un usage personnel ou pour offrir. La revente en volume, ou toute tentative d\'extraire des codes par un moyen automatisé, est interdite.'],
-                'liability' => ['heading' => 'Responsabilité', 'body' => 'Nous répondons de la livraison d\'un code valide. Nous ne répondons pas de la suspension de votre compte par une plateforme ni des changements dans ses propres conditions.'],
+                'account' => [
+                    'heading' => 'Votre compte',
+                    'body' => 'Vous êtes responsable des informations de votre compte et de toute commande passée avec lui. Si vous pensez que quelqu\'un y est entré, changez votre mot de passe et écrivez-nous.',
+                ],
+                'order_payment' => [
+                    'heading' => 'Commande et paiement',
+                    'body' => 'La commande est confirmée une fois payée. Le prix affiché sur la page de paiement est celui facturé, et il ne change plus ensuite.',
+                ],
+                'allowed_use' => [
+                    'heading' => 'Usage autorisé',
+                    'body' => 'Les cartes sont pour un usage personnel ou pour offrir. La revente en volume, ou toute tentative d\'extraire des codes par un moyen automatisé, est interdite.',
+                ],
+                'liability' => [
+                    'heading' => 'Responsabilité',
+                    'body' => 'Nous répondons de la livraison d\'un code valide. Nous ne répondons pas de la suspension de votre compte par une plateforme ni des changements dans ses propres conditions.',
+                ],
             ],
         ],
         'privacy' => [
             'title' => 'Politique de confidentialité',
             'lead' => 'Nous collectons le moins de données possible : seulement ce qu\'il faut pour traiter une commande et faire tourner votre compte.',
             'sections' => [
-                'collected' => ['heading' => 'Ce que nous collectons', 'body' => 'Votre nom, votre adresse e-mail et votre téléphone si vous le donnez, ainsi que le détail de vos commandes. Les données de paiement sont lues par la passerelle et nous ne les stockons pas.'],
-                'used_for' => ['heading' => 'Ce qu\'on en fait', 'body' => 'Traiter les commandes, envoyer le code, répondre aux demandes de remboursement et protéger la boutique contre la fraude.'],
-                'who_sees' => ['heading' => 'Qui les voit', 'body' => 'Notre équipe de support, et la passerelle de paiement dans la mesure nécessaire au paiement. Nous ne vendons pas vos données et ne les partageons avec personne d\'autre.'],
-                'rights' => ['heading' => 'Vos droits', 'body' => 'Vous pouvez demander une copie de vos données ou leur suppression depuis la page de contact, avec l\'adresse e-mail de votre compte.'],
+                'collected' => [
+                    'heading' => 'Ce que nous collectons',
+                    'body' => 'Votre nom, votre adresse e-mail et votre téléphone si vous le donnez, ainsi que le détail de vos commandes. Les données de paiement sont lues par la passerelle et nous ne les stockons pas.',
+                ],
+                'used_for' => [
+                    'heading' => 'Ce qu\'on en fait',
+                    'body' => 'Traiter les commandes, envoyer le code, répondre aux demandes de remboursement et protéger la boutique contre la fraude.',
+                ],
+                'who_sees' => [
+                    'heading' => 'Qui les voit',
+                    'body' => 'Notre équipe de support, et la passerelle de paiement dans la mesure nécessaire au paiement. Nous ne vendons pas vos données et ne les partageons avec personne d\'autre.',
+                ],
+                'rights' => [
+                    'heading' => 'Vos droits',
+                    'body' => 'Vous pouvez demander une copie de vos données ou leur suppression depuis la page de contact, avec l\'adresse e-mail de votre compte.',
+                ],
             ],
         ],
         'security' => [
             'title' => 'La sécurité de la boutique',
             'lead' => 'Nous vendons des codes et des portefeuilles numériques : vos données et votre argent sont au milieu. Cette page dit ce que nous protégeons, ce que nous attendons de vous et comment nous prévenir en cas de problème.',
             'sections' => [
-                'protect' => ['heading' => 'Ce que nous protégeons', 'body' => 'Votre mot de passe est stocké chiffré et n\'est jamais écrit dans un journal. Les données de paiement passent directement à la passerelle et nous ne gardons pas le numéro de votre carte. Chaque connexion au site passe par HTTPS, et les cookies ne circulent qu\'en HTTPS.'],
-                'expected' => ['heading' => 'Ce que nous attendons de vous', 'body' => 'Un mot de passe long et différent de ceux que vous utilisez ailleurs. Si vous pensez que quelqu\'un le connaît, changez-le depuis votre compte tout de suite. Nous ne demandons jamais votre mot de passe ni un code de vérification par message ou par téléphone.'],
-                'report' => ['heading' => 'Comment signaler une faille', 'body' => 'Écrivez à :security_email avec ce que vous avez trouvé et comment le reproduire. Nous vous répondons et nous corrigeons avant toute communication publique, et nous ne citons pas votre nom sans votre accord.'],
-                'forbidden' => ['heading' => 'Ce qui est interdit', 'body' => 'N\'essayez pas d\'entrer sur le compte de quelqu\'un d\'autre, ne supprimez pas de données et ne lancez pas de test de charge sur la boutique réelle. Si vous devez tester quelque chose, parlez-nous-en d\'abord et nous organisons cela.'],
-                'incident' => ['heading' => 'Si quelque chose casse', 'body' => 'Nous gardons des sauvegardes quotidiennes et nous pouvons remettre la boutique en état en quelques minutes. En cas de panne ou de problème avec votre commande, la page de contact est le chemin le plus rapide.'],
+                'protect' => [
+                    'heading' => 'Ce que nous protégeons',
+                    'body' => 'Votre mot de passe est stocké chiffré et n\'est jamais écrit dans un journal. Les données de paiement passent directement à la passerelle et nous ne gardons pas le numéro de votre carte. Chaque connexion au site passe par HTTPS, et les cookies ne circulent qu\'en HTTPS.',
+                ],
+                'expected' => [
+                    'heading' => 'Ce que nous attendons de vous',
+                    'body' => 'Un mot de passe long et différent de ceux que vous utilisez ailleurs. Si vous pensez que quelqu\'un le connaît, changez-le depuis votre compte tout de suite. Nous ne demandons jamais votre mot de passe ni un code de vérification par message ou par téléphone.',
+                ],
+                'report' => [
+                    'heading' => 'Comment signaler une faille',
+                    'body' => 'Écrivez à :security_email avec ce que vous avez trouvé et comment le reproduire. Nous vous répondons et nous corrigeons avant toute communication publique, et nous ne citons pas votre nom sans votre accord.',
+                ],
+                'forbidden' => [
+                    'heading' => 'Ce qui est interdit',
+                    'body' => 'N\'essayez pas d\'entrer sur le compte de quelqu\'un d\'autre, ne supprimez pas de données et ne lancez pas de test de charge sur la boutique réelle. Si vous devez tester quelque chose, parlez-nous-en d\'abord et nous organisons cela.',
+                ],
+                'incident' => [
+                    'heading' => 'Si quelque chose casse',
+                    'body' => 'Nous gardons des sauvegardes quotidiennes et nous pouvons remettre la boutique en état en quelques minutes. En cas de panne ou de problème avec votre commande, la page de contact est le chemin le plus rapide.',
+                ],
             ],
         ],
         'faq' => [
             'title' => 'Questions fréquentes',
             'lead' => 'Ce qu\'on nous demande le plus, avec la réponse courte.',
             'sections' => [
-                'delivery' => ['heading' => 'Quand arrive le code ?', 'body' => 'Sur la page de la commande dès que le paiement est confirmé, et il apparaît aussi dans « Mon compte ».'],
-                'not_working' => ['heading' => 'Le code ne fonctionne pas, que faire ?', 'body' => 'Envoyez-nous le numéro de commande et la description du problème depuis la page de contact, et nous l\'échangeons ou nous remboursons l\'intégralité.'],
-                'pay_card' => ['heading' => 'Puis-je payer par carte bancaire ?', 'body' => 'Oui, Visa et Mastercard, ainsi qu\'InstaPay, Vodafone Cash et Fawry.'],
-                'currency' => ['heading' => 'Les prix sont en livres ou en dollars ?', 'body' => 'Le prix de base est en livres égyptiennes. Si vous changez la devise en haut, les prix sont convertis au taux du jour, et vous payez dans la devise affichée sur la page de paiement.'],
-                'refund' => ['heading' => 'Puis-je rendre un code ?', 'body' => 'S\'il ne fonctionne pas, oui, et en totalité. S\'il a été utilisé ou converti en solde, il n\'y a pas de remboursement. Le détail est dans la politique de remboursement.'],
+                'delivery' => [
+                    'heading' => 'Quand arrive le code ?',
+                    'body' => 'Sur la page de la commande dès que le paiement est confirmé, et il apparaît aussi dans « Mon compte ».',
+                ],
+                'not_working' => [
+                    'heading' => 'Le code ne fonctionne pas, que faire ?',
+                    'body' => 'Envoyez-nous le numéro de commande et la description du problème depuis la page de contact, et nous l\'échangeons ou nous remboursons l\'intégralité.',
+                ],
+                'pay_card' => [
+                    'heading' => 'Puis-je payer par carte bancaire ?',
+                    'body' => 'Oui, Visa et Mastercard, ainsi qu\'InstaPay, Vodafone Cash et Fawry.',
+                ],
+                'currency' => [
+                    'heading' => 'Les prix sont en livres ou en dollars ?',
+                    'body' => 'Le prix de base est en livres égyptiennes. Si vous changez la devise en haut, les prix sont convertis au taux du jour, et vous payez dans la devise affichée sur la page de paiement.',
+                ],
+                'refund' => [
+                    'heading' => 'Puis-je rendre un code ?',
+                    'body' => 'S\'il ne fonctionne pas, oui, et en totalité. S\'il a été utilisé ou converti en solde, il n\'y a pas de remboursement. Le détail est dans la politique de remboursement.',
+                ],
             ],
         ],
         'list_separator' => ', ',
@@ -92,12 +165,10 @@ return [
             'contact' => 'Nous contacter',
         ],
     ],
-
     'payment' => [
         'available' => 'Vous pouvez payer dès maintenant avec :gateways. Les prix sont convertis dans votre devise pendant la navigation, et vous payez dans la devise affichée sur la page de paiement.',
         'gateways' => 'Le paiement se fait par les passerelles disponibles sur la page de paiement : :gateways.',
     ],
-
     'contact' => [
         'title' => 'Nous contacter',
         'lead' => 'Un problème avec un code ou une question avant d\'acheter ? Écrivez-nous ici. Le message arrive à l\'équipe de la boutique et nous répondons à l\'adresse indiquée le jour ouvré même.',
@@ -114,7 +185,6 @@ return [
         'more_title' => 'Besoin de plus de détails ?',
         'honeypot_label' => 'Site web',
     ],
-
     'auth' => [
         'login_title' => 'Connexion à votre compte',
         'login_heading' => 'Connexion',
@@ -142,7 +212,6 @@ return [
         'new_password' => 'Nouveau mot de passe',
         'reset_submit' => 'Enregistrer le mot de passe',
     ],
-
     'checkout' => [
         'title' => 'Passer la commande et payer',
         'heading' => 'Passer la commande',
@@ -162,8 +231,21 @@ return [
         'terms_note' => 'En cliquant sur Payer, vous acceptez les conditions d\'utilisation.',
         'order_summary' => 'Commande',
         'total' => 'Total',
+        'manual_title' => 'Paiement manuel',
+        'manual_lead' => 'Envoie le montant à :method, puis dépose une photo du reçu. On le vérifie et on confirme ta commande au plus vite.',
+        'manual_number' => 'Numéro de compte',
+        'manual_name' => 'Titulaire du compte',
+        'manual_instructions' => 'Instructions du virement',
+        'choose_method' => 'Choisis un moyen de paiement',
+        'receipt' => 'Photo du reçu',
+        'receipt_hint' => 'JPG, PNG ou PDF, 4 Mo au maximum.',
+        'receipt_required' => 'Dépose la photo du reçu avant d\'envoyer la commande.',
+        'transaction_ref' => 'Numéro d\'opération',
+        'transaction_ref_hint' => 'Le numéro qui apparaît dans le message du virement.',
+        'submit_receipt' => 'Envoyer la commande en vérification',
+        'receipt_sent' => 'On a bien reçu ton reçu, et la commande attend la vérification.',
+        'no_manual_methods' => 'Aucun moyen de paiement manuel n\'est disponible pour le moment.',
     ],
-
     'order' => [
         'track_title' => 'Suivre la commande',
         'reference_label' => 'Numéro de commande',
@@ -187,8 +269,14 @@ return [
         'quantity' => 'Quantité : :count',
         'total' => 'Total',
         'payment_line' => 'Paiement : :provider · :status',
+        'awaiting_review' => 'En attente du reçu',
+        'awaiting_review_note' => 'On a bien reçu ton reçu. On le vérifie et on confirme la commande ; tes codes apparaissent ici dès la confirmation.',
+        'rejected' => 'Reçu refusé',
+        'rejected_note' => 'On n\'a pas pu confirmer ce reçu. Regarde le motif et dépose-en un autre.',
+        'rejection_reason' => 'Motif du refus',
+        'upload_again' => 'Déposer un autre reçu',
+        'step_review' => 'Vérification',
     ],
-
     'track' => [
         'title' => 'Suivre la commande',
         'heading' => 'Suivez votre commande',
@@ -200,7 +288,6 @@ return [
         'total' => 'Total',
         'open_full' => 'Ouvrir la page de la commande',
     ],
-
     'home' => [
         'meta_category' => 'Cartes :name avec des codes officiels, livraison immédiate et paiement local en Égypte. Choisissez la catégorie qui vous convient sur Topup.',
         'meta_default' => 'Achetez des cartes PlayStation, Xbox, Steam, Google Play, Netflix et Spotify avec des codes officiels, livraison immédiate et paiement local en Égypte.',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => 'Panier',
         'nav_account' => 'Mon compte',
     ],
-
     'account' => [
         'title' => 'Mon compte',
         'greeting' => 'Bonjour, :name',
@@ -293,7 +379,6 @@ return [
         'all_movements' => 'Tous les mouvements du solde',
         'admin_panel' => 'Panneau',
     ],
-
     'cart_page' => [
         'title' => 'Panier — vos cartes avant le paiement',
         'empty_title' => 'Votre panier est vide',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => 'Numérique — immédiate',
         'total' => 'Total',
     ],
-
     'product_page' => [
         'breadcrumb_home' => 'Accueil',
         'back_to_products' => '→ Retour aux produits',
@@ -327,7 +411,6 @@ return [
         'review_pending' => 'en attente de validation',
         'customer' => 'Client',
     ],
-
     'wallet' => [
         'title' => 'Mon portefeuille',
         'lead' => 'Votre solde dans la boutique, que vous pouvez utiliser pour payer sur la page de paiement.',
@@ -342,7 +425,6 @@ return [
         'balance_after' => 'Solde après',
         'empty' => 'Pas encore de mouvement.',
     ],
-
     'partials' => [
         'or' => 'ou',
         'sign_in_with' => 'Se connecter avec :provider',
@@ -353,4 +435,30 @@ return [
         'region_TR' => 'Turquie',
         'card_label' => 'Carte de recharge · :region',
     ],
+    'home.all_offers' => 'Toutes les offres',
+    'home.apply_filters' => 'Appliquer',
+    'home.delivery_instant_short' => 'Livré juste après le paiement',
+    'home.empty_query' => 'Aucune carte ne s\'appelle « :query ». Essaie un autre mot ou regarde toutes les cartes.',
+    'home.empty_section' => 'Aucune carte disponible dans cette section pour l\'instant.',
+    'home.empty_title' => 'Aucun résultat',
+    'home.group_cards' => 'Cartes cadeaux',
+    'home.group_games' => 'Jeux',
+    'home.group_mobile' => 'Mobile',
+    'home.group_social' => 'Réseaux',
+    'home.group_subs' => 'Abonnements',
+    'home.group_wallets' => 'Portefeuilles numériques',
+    'home.minutes' => 'min',
+    'home.percent_off' => ':percent % de remise',
+    'home.seconds' => 's',
+    'home.shop_by_platform' => 'Acheter par plateforme',
+    'home.sort_cheapest' => 'Moins chères d\'abord',
+    'home.sort_priciest' => 'Plus chères d\'abord',
+    'home.today_offers' => 'Offres du jour',
+    'home.trust_delivery' => 'Livraison immédiate',
+    'home.trust_delivery_body' => 'Le code apparaît sur la page de la commande dès le paiement confirmé',
+    'home.trust_pay' => 'Paiement sécurisé',
+    'home.trust_pay_body' => 'Tes données sont protégées',
+    'home.trust_support' => 'Assistance WhatsApp',
+    'home.trust_support_body' => 'On répond toute la journée sur le même numéro',
+    'home.upto' => 'Jusqu\'à :cap EGP',
 ];

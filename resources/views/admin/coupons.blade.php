@@ -6,8 +6,8 @@
 
 @section('content')
     <div class="space-y-4">
-        <section class="card px-5 py-4">
-            <p class="text-sm font-bold">كوبون جديد</p>
+        <section class="card px-5 py-4 overflow-x-auto">
+            <p class="text-sm font-bold">{{ __('admin.coupons.new') }}</p>
             <form method="POST" action="{{ route('admin.coupons.store') }}" class="mt-3 grid gap-3 md:grid-cols-4">
                 @csrf
                 <label class="text-xs text-ink-500">الكود
@@ -15,21 +15,21 @@
                 </label>
                 <label class="text-xs text-ink-500">النوع
                     <select name="type" class="input mt-1 w-full">
-                        <option value="percent">نسبة %</option>
+                        <option value="percent">{{ __('admin.coupons.type_percent') }}</option>
                         <option value="fixed">مبلغ ثابت ({{ $base->symbol() }})</option>
                     </select>
                 </label>
-                <label class="text-xs text-ink-500">القيمة
+                <label class="text-xs text-ink-500">{{ __('admin.coupons.value') }}
                     <input name="value" class="input mt-1 w-full font-mono" placeholder="25" inputmode="decimal">
                 </label>
                 <label class="text-xs text-ink-500">النطاق
                     <select name="scope" class="input mt-1 w-full">
-                        <option value="all">كل المتجر</option>
-                        <option value="category">فئة</option>
-                        <option value="product">منتج</option>
+                        <option value="all">{{ __('admin.coupons.scope_all') }}</option>
+                        <option value="category">{{ __('admin.coupons.scope_category') }}</option>
+                        <option value="product">{{ __('admin.coupons.scope_product') }}</option>
                     </select>
                 </label>
-                <label class="text-xs text-ink-500">الفئة أو المنتج
+                <label class="text-xs text-ink-500">{{ __('admin.coupons.scope_target') }}
                     <select name="scope_id" class="input mt-1 w-full">
                         <option value="">— لو النطاق كل المتجر —</option>
                         <optgroup label="فئات">
@@ -47,24 +47,24 @@
                 <label class="text-xs text-ink-500">أقل قيمة للسلة ({{ $base->symbol() }})
                     <input name="min_subtotal" class="input mt-1 w-full font-mono" placeholder="0" inputmode="decimal">
                 </label>
-                <label class="text-xs text-ink-500">أقصى عدد استخدامات
+                <label class="text-xs text-ink-500">{{ __('admin.coupons.usage_limit') }}
                     <input name="usage_limit" class="input mt-1 w-full font-mono" placeholder="مفتوح">
                 </label>
-                <label class="text-xs text-ink-500">حد لكل عميل
+                <label class="text-xs text-ink-500">{{ __('admin.coupons.per_customer') }}
                     <input name="per_customer_limit" value="1" class="input mt-1 w-full font-mono">
                 </label>
-                <label class="text-xs text-ink-500">يبدأ
+                <label class="text-xs text-ink-500">{{ __('admin.coupons.starts') }}
                     <input type="datetime-local" name="starts_at" class="input mt-1 w-full">
                 </label>
-                <label class="text-xs text-ink-500">ينتهي
+                <label class="text-xs text-ink-500">{{ __('admin.coupons.ends') }}
                     <input type="datetime-local" name="ends_at" class="input mt-1 w-full">
                 </label>
                 <label class="flex items-center gap-2 text-xs md:col-span-2">
                     <input type="checkbox" name="is_active" value="1" checked class="h-4 w-4 accent-brand-600">
-                    مفعّل من أول لحظة
+                    {{ __('admin.coupons.active_now') }}
                 </label>
                 <div class="md:col-span-2 md:text-end">
-                    <button class="btn-primary">أضف الكوبون</button>
+                    <button class="btn-primary">{{ __('admin.coupons.add') }}</button>
                 </div>
             </form>
         </section>
@@ -74,12 +74,12 @@
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
                         <th class="px-4 py-3 text-start font-medium">الكود</th>
-                        <th class="px-4 py-3 text-start font-medium">الخصم</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('validation.attributes.discount') }}</th>
                         <th class="px-4 py-3 text-start font-medium">النطاق</th>
-                        <th class="px-4 py-3 text-start font-medium">الحد الأدنى</th>
-                        <th class="px-4 py-3 text-start font-medium">الاستخدام</th>
-                        <th class="px-4 py-3 text-start font-medium">الصلاحية</th>
-                        <th class="px-4 py-3 text-start font-medium">الحالة</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.coupons.col_min') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('shop.product.usage') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.users.col_role') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.reviews.col_status') }}</th>
                         <th class="px-4 py-3"></th>
                     </tr>
                 </thead>
@@ -119,7 +119,7 @@
                                 @if ($code->is_active)
                                     <span class="badge bg-emerald-50 text-emerald-700">شغال</span>
                                 @else
-                                    <span class="badge bg-ink-100 text-ink-500">موقوف</span>
+                                    <span class="badge bg-ink-100 text-ink-500">{{ __('admin.products.stopped') }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-end">

@@ -66,14 +66,30 @@ class Ui
         'wifi' => '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
     ];
 
-    /** 12 becomes the Arabic-Indic form for a number inside an Arabic sentence. */
+    /** 12 → «١٢»: a number that sits inside an Arabic sentence. */
+    /**
+     * Digits in the script the page is written in. An English page showing
+     * «١٣٪» reads as a fault, not as a number, so the Arabic-Indic digits are
+     * for the languages that use them and Latin digits for everything else.
+     */
     public static function num(int|string $value): string
     {
+        $digits = (string) $value;
+
+        if (! self::usesArabicDigits()) {
+            return $digits;
+        }
+
         return str_replace(
             ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
             ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'],
-            (string) $value,
+            $digits,
         );
+    }
+
+    public static function usesArabicDigits(): bool
+    {
+        return in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
     }
 
     public static function icon(string $name, int $size = 20, string $class = 'ico'): string

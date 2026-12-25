@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $code }} — توب أب</title>
+    <title>{{ $code }} — {{ __('shop.brand') }}</title>
     <style>
         :root { color-scheme: light; }
         * { box-sizing: border-box; }
@@ -34,7 +34,7 @@
         <p class="code">{{ $code }}</p>
 
         @if ($code === 404)
-            <h1>الصفحة غير موجودة</h1>
+            <h1>{{ __('errors.not_found_title') }}</h1>
             <p class="lead">الرابط الذي فتحته غير موجود أو تغيّر. ابدأ من الصفحة الرئيسية أو ابحث عن البطاقة التي تريدها.</p>
         @elseif ($code === 403)
             <h1>لا يُسمح لك بالدخول هنا</h1>
@@ -45,12 +45,12 @@
         @endif
 
         <div class="row">
-            <a class="primary" href="{{ url('/') }}">الرئيسية</a>
-            <a class="ghost" href="{{ url('/cart') }}">السلة</a>
-            <a class="ghost" href="/contact">تواصل معنا</a>
+            <a class="primary" href="{{ url('/') }}">{{ __('pages.product_page.breadcrumb_home') }}</a>
+            <a class="ghost" href="{{ url('/cart') }}">{{ __('shop.nav.cart') }}</a>
+            <a class="ghost" href="/contact">{{ __('shop.footer.contact') }}</a>
         </div>
 
-        <p class="foot">توب أب — بطاقات ألعاب واشتراكات رقمية</p>
+        <p class="foot">{{ __('errors.foot') }}</p>
     </main>
 </body>
 </html>

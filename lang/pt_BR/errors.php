@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Tem certeza?',
     'confirm_cancel' => 'Cancelar',
     'confirm_ok' => 'Sim, continuar',
+    'forbidden_action_lead' => 'Seu papel no painel não permite esta ação. Se precisar dela, peça a quem cuida dos papéis.',
+    'forbidden_action_title' => 'Você não tem permissão para isso',
 ];

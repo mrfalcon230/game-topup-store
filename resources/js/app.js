@@ -75,43 +75,6 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    const catsToggle = event.target.closest('[data-cats-toggle]');
-
-    if (catsToggle) {
-        const header = catsToggle.closest('.tu-hd');
-        const open = header?.classList.toggle('is-menu-open');
-
-        catsToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-
-        return;
-    }
-
-    // A link inside the open drawer goes somewhere: the drawer closes on the
-    // way, so the next page does not open with it still covering the screen.
-    if (event.target.closest('.tu-hd.is-menu-open .tu-cats a')) {
-        const header = event.target.closest('.tu-hd');
-        header?.classList.remove('is-menu-open');
-        header?.querySelector('[data-cats-toggle]')?.setAttribute('aria-expanded', 'false');
-    }
-
-    const themeToggle = event.target.closest('[data-theme-toggle]');
-
-    if (themeToggle) {
-        const root = document.documentElement;
-        // Light and dark inside the family the shop was set to: a bright shop
-        // turns neon, not premium.
-        const next = root.dataset.theme === root.dataset.themeDark ? root.dataset.themeLight : root.dataset.themeDark;
-
-        root.dataset.theme = next;
-        try {
-            localStorage.setItem('tu.mode', next === root.dataset.themeDark ? 'dark' : 'light');
-        } catch (e) {
-            // Storage disabled: the choice lasts for this page only.
-        }
-
-        return;
-    }
-
     const adminToggle = event.target.closest('[data-admin-menu-toggle]');
 
     if (adminToggle) {
@@ -140,7 +103,44 @@ document.addEventListener('click', (event) => {
         menuLink.closest('.ad-shell').classList.remove('is-menu-open');
     }
 
+    const toggle = event.target.closest('[data-theme-toggle]');
+
+    if (toggle) {
+        const root = document.documentElement;
+        // The switch moves between the pair the shop was set to, not across all
+        // four themes: a bright shop turns neon, a classic shop turns premium.
+        const light = root.dataset.themeLight || 'classic';
+        const dark = root.dataset.themeDark || 'premium';
+        const next = root.dataset.theme === dark ? light : dark;
+
+        root.dataset.theme = next;
+        paintChrome();
+
+        try {
+            localStorage.setItem('tu.theme', next);
+        } catch {
+            // A browser with storage disabled keeps the theme for this page only.
+        }
+    }
 });
+
+/* ------------------------------------------------------------ theme chrome */
+/* شريط المتصفح على الموبايل بياخد لون أرضية الثيم الحالي بدل لون ثابت. */
+function paintChrome() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+
+    if (!meta) {
+        return;
+    }
+
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+
+    if (bg) {
+        meta.setAttribute('content', bg);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', paintChrome);
 
 /* ---------------------------------------------------------------- drawer */
 

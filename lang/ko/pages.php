@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => '게임 카드와 구독',
         'meta_description_default' => 'PlayStation, Xbox, Steam, Netflix, Spotify 카드를 정식 코드로, 즉시 발송과 이집트 현지 결제로.',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => '환불',
         'back_to_top' => '맨 위로',
     ],
-
     'static' => [
         'about' => [
             'title' => '소개',
             'lead' => 'Topup은 게임 카드와 디지털 구독을 파는 이집트 스토어예요. 파는 건 계정이 아니라 코드이고, 결제가 끝나면 주문 페이지에서 바로 드려요.',
             'sections' => [
-                'what' => ['heading' => '무엇을 파나요', 'body' => '게임 플랫폼과 구독의 충전 카드예요. PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox 등이 있어요. 모든 상품 가격은 이집트 파운드로 적혀 있고, 딱 그만큼만 내면 돼요.'],
-                'delivery' => ['heading' => '코드는 언제 오나요', 'body' => '결제가 확인되면 코드가 주문 페이지에 바로 나오고 「내 계정」에도 남아요. 코드가 안 되면 전액 환불해 드려요.'],
-                'payment' => ['heading' => '결제', 'body' => 'InstaPay, Vodafone Cash, Fawry, Visa/Mastercard를 쓸 수 있어요. 가격은 보는 동안 고객님 통화로 바뀌고, 결제 페이지에 나온 통화로 내면 돼요.'],
+                'what' => [
+                    'heading' => '무엇을 파나요',
+                    'body' => '게임 플랫폼과 구독의 충전 카드예요. PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox 등이 있어요. 모든 상품 가격은 이집트 파운드로 적혀 있고, 딱 그만큼만 내면 돼요.',
+                ],
+                'delivery' => [
+                    'heading' => '코드는 언제 오나요',
+                    'body' => '결제가 확인되면 코드가 주문 페이지에 바로 나오고 「내 계정」에도 남아요. 코드가 안 되면 전액 환불해 드려요.',
+                ],
+                'payment' => [
+                    'heading' => '결제',
+                    'body' => 'InstaPay, Vodafone Cash, Fawry, Visa/Mastercard를 쓸 수 있어요. 가격은 보는 동안 고객님 통화로 바뀌고, 결제 페이지에 나온 통화로 내면 돼요.',
+                ],
             ],
         ],
         'refunds' => [
             'title' => '환불 규칙',
             'lead' => '디지털 코드는 보여 드린 뒤에는 돌려받을 수 없어요. 코드가 안 될 때만 예외예요. 전액 환불하는 경우는 아래와 같아요.',
             'sections' => [
-                'when_full' => ['heading' => '전액 환불하는 때', 'body' => '받은 코드가 쓸 수 없거나 이미 쓰인 경우, 또는 들어간 금액이 산 금액과 다른 경우예요. 수수료 없는 전액 보장이에요.'],
-                'when_decide' => ['heading' => '먼저 확인하는 때', 'body' => '기간은 코드를 연 순간부터 세요. 산 지 14일이 지났고 아직 써 보지 않았다면, 먼저 확인한 뒤 정해요.'],
-                'how' => ['heading' => '환불을 요청하는 방법', 'body' => '문의 페이지에서 주문 번호와 무슨 일이 있었는지 적어 보내 주세요. 같은 영업일에 답하고, 돈은 같은 결제 수단으로 돌려드려요.'],
-                'excluded' => ['heading' => '환불하지 않는 때', 'body' => '코드를 썼거나 플랫폼 계정에 잔액으로 들어간 경우, 또는 문제가 코드가 아니라 고객님 계정에 있는 경우예요.'],
+                'when_full' => [
+                    'heading' => '전액 환불하는 때',
+                    'body' => '받은 코드가 쓸 수 없거나 이미 쓰인 경우, 또는 들어간 금액이 산 금액과 다른 경우예요. 수수료 없는 전액 보장이에요.',
+                ],
+                'when_decide' => [
+                    'heading' => '먼저 확인하는 때',
+                    'body' => '기간은 코드를 연 순간부터 세요. 산 지 14일이 지났고 아직 써 보지 않았다면, 먼저 확인한 뒤 정해요.',
+                ],
+                'how' => [
+                    'heading' => '환불을 요청하는 방법',
+                    'body' => '문의 페이지에서 주문 번호와 무슨 일이 있었는지 적어 보내 주세요. 같은 영업일에 답하고, 돈은 같은 결제 수단으로 돌려드려요.',
+                ],
+                'excluded' => [
+                    'heading' => '환불하지 않는 때',
+                    'body' => '코드를 썼거나 플랫폼 계정에 잔액으로 들어간 경우, 또는 문제가 코드가 아니라 고객님 계정에 있는 경우예요.',
+                ],
             ],
         ],
         'terms' => [
             'title' => '이용 약관',
             'lead' => '스토어를 쓰는 건 이 약관에 동의하는 거예요. 쉬운 말로 적었고, 알리지 않고 바꾸지 않아요.',
             'sections' => [
-                'account' => ['heading' => '고객님 계정', 'body' => '계정 정보와 그 계정으로 한 모든 주문은 고객님 책임이에요. 누가 들어온 것 같으면 비밀번호를 바꾸고 알려 주세요.'],
-                'order_payment' => ['heading' => '주문과 결제', 'body' => '주문은 결제 후에 확정돼요. 결제 페이지에 나온 가격이 실제로 빠져나가고, 그 뒤로는 바뀌지 않아요.'],
-                'allowed_use' => ['heading' => '해도 되는 일', 'body' => '카드는 직접 쓰거나 선물하는 거예요. 대량으로 되팔거나 자동 수단으로 코드를 빼내는 건 안 돼요.'],
-                'liability' => ['heading' => '책임', 'body' => '쓸 수 있는 코드를 드리는 건 저희 책임이에요. 플랫폼이 고객님 계정을 정지시키거나 약관을 바꾸는 건 저희 책임이 아니에요.'],
+                'account' => [
+                    'heading' => '고객님 계정',
+                    'body' => '계정 정보와 그 계정으로 한 모든 주문은 고객님 책임이에요. 누가 들어온 것 같으면 비밀번호를 바꾸고 알려 주세요.',
+                ],
+                'order_payment' => [
+                    'heading' => '주문과 결제',
+                    'body' => '주문은 결제 후에 확정돼요. 결제 페이지에 나온 가격이 실제로 빠져나가고, 그 뒤로는 바뀌지 않아요.',
+                ],
+                'allowed_use' => [
+                    'heading' => '해도 되는 일',
+                    'body' => '카드는 직접 쓰거나 선물하는 거예요. 대량으로 되팔거나 자동 수단으로 코드를 빼내는 건 안 돼요.',
+                ],
+                'liability' => [
+                    'heading' => '책임',
+                    'body' => '쓸 수 있는 코드를 드리는 건 저희 책임이에요. 플랫폼이 고객님 계정을 정지시키거나 약관을 바꾸는 건 저희 책임이 아니에요.',
+                ],
             ],
         ],
         'privacy' => [
             'title' => '개인정보',
             'lead' => '필요한 만큼만 모아요. 주문을 마치고 계정이 돌아가는 데 필요한 것뿐이에요.',
             'sections' => [
-                'collected' => ['heading' => '무엇을 모으나요', 'body' => '이름, 이메일 주소, 주시면 전화번호, 그리고 주문 내용이에요. 결제 정보는 결제 게이트웨이가 읽고 저희는 저장하지 않아요.'],
-                'used_for' => ['heading' => '무엇에 쓰나요', 'body' => '주문을 마치고, 코드를 보내고, 환불 요청에 답하고, 스토어를 사기로부터 지키는 데 써요.'],
-                'who_sees' => ['heading' => '누가 보나요', 'body' => '지원 팀과 결제 게이트웨이가 결제에 필요한 만큼만 봐요. 정보를 팔지도, 다른 곳에 넘기지도 않아요.'],
-                'rights' => ['heading' => '고객님의 권리', 'body' => '문의 페이지에서 계정 이메일과 함께 정보 사본이나 삭제를 요청할 수 있어요.'],
+                'collected' => [
+                    'heading' => '무엇을 모으나요',
+                    'body' => '이름, 이메일 주소, 주시면 전화번호, 그리고 주문 내용이에요. 결제 정보는 결제 게이트웨이가 읽고 저희는 저장하지 않아요.',
+                ],
+                'used_for' => [
+                    'heading' => '무엇에 쓰나요',
+                    'body' => '주문을 마치고, 코드를 보내고, 환불 요청에 답하고, 스토어를 사기로부터 지키는 데 써요.',
+                ],
+                'who_sees' => [
+                    'heading' => '누가 보나요',
+                    'body' => '지원 팀과 결제 게이트웨이가 결제에 필요한 만큼만 봐요. 정보를 팔지도, 다른 곳에 넘기지도 않아요.',
+                ],
+                'rights' => [
+                    'heading' => '고객님의 권리',
+                    'body' => '문의 페이지에서 계정 이메일과 함께 정보 사본이나 삭제를 요청할 수 있어요.',
+                ],
             ],
         ],
         'security' => [
             'title' => '스토어 보안',
             'lead' => '코드와 디지털 지갑을 팔기 때문에 고객님 정보와 돈이 그 사이에 있어요. 이 페이지는 무엇을 지키고, 무엇을 부탁드리고, 문제가 생기면 어떻게 알려 주시면 되는지 적었어요.',
             'sections' => [
-                'protect' => ['heading' => '무엇을 지키나요', 'body' => '비밀번호는 해시로 저장하고 로그에 남기지 않아요. 결제 정보는 게이트웨이로 바로 가고 카드 번호는 저장하지 않아요. 사이트 연결은 모두 HTTPS이고 쿠키도 HTTPS로만 오가요.'],
-                'expected' => ['heading' => '부탁드리는 것', 'body' => '길고 다른 곳과 다른 비밀번호를 써 주세요. 누가 아는 것 같으면 계정에서 바로 바꿔 주세요. 비밀번호나 인증 코드를 메시지나 전화로 묻는 일은 절대 없어요.'],
-                'report' => ['heading' => '취약점을 알리는 방법', 'body' => '찾은 것과 다시 해 보는 방법을 :security_email로 보내 주세요. 답하고, 공개하기 전에 고쳐요. 허락 없이 이름을 밝히지도 않아요.'],
-                'forbidden' => ['heading' => '하면 안 되는 일', 'body' => '남의 계정에 들어가려 하거나, 데이터를 지우거나, 실제 스토어에 부하 테스트를 하는 건 안 돼요. 시험해 볼 게 있으면 먼저 말해 주세요. 같이 정할게요.'],
-                'incident' => ['heading' => '뭔가 고장 났을 때', 'body' => '매일 백업하고 몇 분 안에 스토어를 되돌릴 수 있어요. 장애나 주문 문제가 있으면 문의 페이지가 가장 빠른 길이에요.'],
+                'protect' => [
+                    'heading' => '무엇을 지키나요',
+                    'body' => '비밀번호는 해시로 저장하고 로그에 남기지 않아요. 결제 정보는 게이트웨이로 바로 가고 카드 번호는 저장하지 않아요. 사이트 연결은 모두 HTTPS이고 쿠키도 HTTPS로만 오가요.',
+                ],
+                'expected' => [
+                    'heading' => '부탁드리는 것',
+                    'body' => '길고 다른 곳과 다른 비밀번호를 써 주세요. 누가 아는 것 같으면 계정에서 바로 바꿔 주세요. 비밀번호나 인증 코드를 메시지나 전화로 묻는 일은 절대 없어요.',
+                ],
+                'report' => [
+                    'heading' => '취약점을 알리는 방법',
+                    'body' => '찾은 것과 다시 해 보는 방법을 :security_email로 보내 주세요. 답하고, 공개하기 전에 고쳐요. 허락 없이 이름을 밝히지도 않아요.',
+                ],
+                'forbidden' => [
+                    'heading' => '하면 안 되는 일',
+                    'body' => '남의 계정에 들어가려 하거나, 데이터를 지우거나, 실제 스토어에 부하 테스트를 하는 건 안 돼요. 시험해 볼 게 있으면 먼저 말해 주세요. 같이 정할게요.',
+                ],
+                'incident' => [
+                    'heading' => '뭔가 고장 났을 때',
+                    'body' => '매일 백업하고 몇 분 안에 스토어를 되돌릴 수 있어요. 장애나 주문 문제가 있으면 문의 페이지가 가장 빠른 길이에요.',
+                ],
             ],
         ],
         'faq' => [
             'title' => '자주 묻는 질문',
             'lead' => '가장 많이 받는 질문과 짧은 답이에요.',
             'sections' => [
-                'delivery' => ['heading' => '코드는 언제 오나요?', 'body' => '결제가 확인되면 바로 주문 페이지에, 그리고 「내 계정」에도 남아요.'],
-                'not_working' => ['heading' => '코드가 안 되면 어떻게 하나요?', 'body' => '문의 페이지에서 주문 번호와 무슨 일이 있는지 보내 주세요. 바꿔 드리거나 전액 환불해 드려요.'],
-                'pay_card' => ['heading' => '카드로 낼 수 있나요?', 'body' => '네, Visa와 Mastercard, 그리고 InstaPay, Vodafone Cash, Fawry도 돼요.'],
-                'currency' => ['heading' => '가격이 파운드인가요, 달러인가요?', 'body' => '기본 가격은 이집트 파운드예요. 위에서 통화를 바꾸면 그날 환율로 바뀌고, 결제 페이지에 나온 통화로 내면 돼요.'],
-                'refund' => ['heading' => '코드를 돌려줄 수 있나요?', 'body' => '안 되면 돌려드려요. 전액이에요. 이미 썼거나 잔액이 됐으면 환불되지 않아요. 자세한 건 환불 규칙에 있어요.'],
+                'delivery' => [
+                    'heading' => '코드는 언제 오나요?',
+                    'body' => '결제가 확인되면 바로 주문 페이지에, 그리고 「내 계정」에도 남아요.',
+                ],
+                'not_working' => [
+                    'heading' => '코드가 안 되면 어떻게 하나요?',
+                    'body' => '문의 페이지에서 주문 번호와 무슨 일이 있는지 보내 주세요. 바꿔 드리거나 전액 환불해 드려요.',
+                ],
+                'pay_card' => [
+                    'heading' => '카드로 낼 수 있나요?',
+                    'body' => '네, Visa와 Mastercard, 그리고 InstaPay, Vodafone Cash, Fawry도 돼요.',
+                ],
+                'currency' => [
+                    'heading' => '가격이 파운드인가요, 달러인가요?',
+                    'body' => '기본 가격은 이집트 파운드예요. 위에서 통화를 바꾸면 그날 환율로 바뀌고, 결제 페이지에 나온 통화로 내면 돼요.',
+                ],
+                'refund' => [
+                    'heading' => '코드를 돌려줄 수 있나요?',
+                    'body' => '안 되면 돌려드려요. 전액이에요. 이미 썼거나 잔액이 됐으면 환불되지 않아요. 자세한 건 환불 규칙에 있어요.',
+                ],
             ],
         ],
         'list_separator' => ', ',
@@ -92,12 +165,10 @@ return [
             'contact' => '문의하기',
         ],
     ],
-
     'payment' => [
         'available' => '지금은 :gateways로 낼 수 있어요. 가격은 보는 동안 고객님 통화로 바뀌고, 결제 페이지에 나온 통화로 내면 돼요.',
         'gateways' => '결제는 결제 페이지에 나온 게이트웨이로 해요: :gateways.',
     ],
-
     'contact' => [
         'title' => '문의하기',
         'lead' => '코드에 문제가 있거나 사기 전에 궁금한 게 있나요? 여기에 적어 주세요. 스토어 팀에 전달되고, 적어 주신 주소로 같은 영업일에 답해 드려요.',
@@ -114,7 +185,6 @@ return [
         'more_title' => '자세한 게 더 필요하신가요?',
         'honeypot_label' => '사이트',
     ],
-
     'auth' => [
         'login_title' => '계정에 로그인',
         'login_heading' => '로그인',
@@ -142,7 +212,6 @@ return [
         'new_password' => '새 비밀번호',
         'reset_submit' => '비밀번호 저장',
     ],
-
     'checkout' => [
         'title' => '주문을 마치고 결제',
         'heading' => '주문 마치기',
@@ -162,8 +231,21 @@ return [
         'terms_note' => '「결제하기」를 누르면 이용 약관에 동의하는 거예요.',
         'order_summary' => '주문',
         'total' => '합계',
+        'manual_title' => '수동 결제',
+        'manual_lead' => '금액을 :method로 보낸 뒤 영수증 사진을 올려 주세요. 확인한 뒤 최대한 빨리 주문을 확정합니다.',
+        'manual_number' => '계좌 번호',
+        'manual_name' => '예금주',
+        'manual_instructions' => '이체 안내',
+        'choose_method' => '결제 수단 선택',
+        'receipt' => '영수증 사진',
+        'receipt_hint' => 'JPG, PNG 또는 PDF, 최대 4 MB.',
+        'receipt_required' => '주문을 보내기 전에 영수증 사진을 올려 주세요.',
+        'transaction_ref' => '거래 번호',
+        'transaction_ref_hint' => '이체 문자에 찍히는 번호입니다.',
+        'submit_receipt' => '검토를 위해 주문 보내기',
+        'receipt_sent' => '영수증을 받았고 주문은 검토를 기다리고 있습니다.',
+        'no_manual_methods' => '지금은 사용할 수 있는 수동 결제 수단이 없습니다.',
     ],
-
     'order' => [
         'track_title' => '주문 조회',
         'reference_label' => '주문 번호',
@@ -187,8 +269,14 @@ return [
         'quantity' => '수량: :count',
         'total' => '합계',
         'payment_line' => '결제: :provider · :status',
+        'awaiting_review' => '영수증 대기',
+        'awaiting_review_note' => '영수증을 받았습니다. 확인하고 주문을 확정하며, 확정되는 즉시 코드가 여기에 나옵니다.',
+        'rejected' => '영수증이 거절되었습니다',
+        'rejected_note' => '이 영수증은 확정할 수 없었습니다. 사유를 보고 다른 영수증을 올려 주세요.',
+        'rejection_reason' => '거절 사유',
+        'upload_again' => '다른 영수증 올리기',
+        'step_review' => '검토',
     ],
-
     'track' => [
         'title' => '주문 조회',
         'heading' => '내 주문 보기',
@@ -200,7 +288,6 @@ return [
         'total' => '합계',
         'open_full' => '주문 페이지 열기',
     ],
-
     'home' => [
         'meta_category' => ':name 카드를 정식 코드로, 즉시 발송과 이집트 현지 결제로. Topup에서 맞는 항목을 골라 보세요.',
         'meta_default' => 'PlayStation, Xbox, Steam, Google Play, Netflix, Spotify 카드를 정식 코드로 사세요. 즉시 발송, 이집트 현지 결제.',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => '장바구니',
         'nav_account' => '내 계정',
     ],
-
     'account' => [
         'title' => '내 계정',
         'greeting' => '안녕하세요, :name님',
@@ -293,7 +379,6 @@ return [
         'all_movements' => '잔액 변동 전부',
         'admin_panel' => '관리',
     ],
-
     'cart_page' => [
         'title' => '장바구니 — 결제 전 카드',
         'empty_title' => '장바구니가 비어 있어요',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => '디지털 — 즉시',
         'total' => '합계',
     ],
-
     'product_page' => [
         'breadcrumb_home' => '첫 화면',
         'back_to_products' => '→ 상품으로 돌아가기',
@@ -327,7 +411,6 @@ return [
         'review_pending' => '확인 대기',
         'customer' => '구매자',
     ],
-
     'wallet' => [
         'title' => '내 지갑',
         'lead' => '스토어 안의 잔액이고, 계산할 때 쓸 수 있어요.',
@@ -342,7 +425,6 @@ return [
         'balance_after' => '변동 후 잔액',
         'empty' => '아직 변동이 없어요.',
     ],
-
     'partials' => [
         'or' => '또는',
         'sign_in_with' => ':provider로 로그인',
@@ -353,4 +435,30 @@ return [
         'region_TR' => '튀르키예',
         'card_label' => '충전 카드 · :region',
     ],
+    'home.all_offers' => '모든 혜택',
+    'home.apply_filters' => '적용',
+    'home.delivery_instant_short' => '결제 후 바로 전달',
+    'home.empty_query' => '«:query»라는 카드가 없습니다. 다른 단어로 찾아보거나 모든 카드를 보세요.',
+    'home.empty_section' => '이 구역에는 지금 카드가 없습니다.',
+    'home.empty_title' => '결과 없음',
+    'home.group_cards' => '기프트카드',
+    'home.group_games' => '게임',
+    'home.group_mobile' => '모바일',
+    'home.group_social' => '소셜',
+    'home.group_subs' => '구독',
+    'home.group_wallets' => '디지털 지갑',
+    'home.minutes' => '분',
+    'home.percent_off' => ':percent% 할인',
+    'home.seconds' => '초',
+    'home.shop_by_platform' => '플랫폼별로 고르기',
+    'home.sort_cheapest' => '저렴한 순',
+    'home.sort_priciest' => '비싼 순',
+    'home.today_offers' => '오늘의 혜택',
+    'home.trust_delivery' => '즉시 전달',
+    'home.trust_delivery_body' => '결제가 확정되면 코드가 주문 페이지에 바로 나옵니다',
+    'home.trust_pay' => '안전한 결제',
+    'home.trust_pay_body' => '정보가 안전하게 보호됩니다',
+    'home.trust_support' => 'WhatsApp 지원',
+    'home.trust_support_body' => '같은 번호로 하루 종일 답해 드립니다',
+    'home.upto' => '최대 :cap EGP',
 ];

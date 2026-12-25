@@ -6,8 +6,7 @@ namespace App\Installer;
  * What the server has to provide before the installer will touch anything.
  *
  * Every failing row carries the command or the panel screen that fixes it: a
- * person on shared hosting has no SSH, so a bare "something went wrong" would
- * leave them stuck.
+ * person on shared hosting has no SSH, so "حدث خطأ" would leave them stuck.
  */
 final class Requirements
 {

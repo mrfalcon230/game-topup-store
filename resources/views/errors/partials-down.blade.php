@@ -60,14 +60,14 @@
 
         @if ($eta !== null)
             <p class="eta">
-                نعود حوالي
+                {{ __('errors.maintenance_eta') }}
                 <b>{{ $eta->translatedFormat('l، j F') }} — {{ $eta->format('g:i A') }}</b>
             </p>
         @endif
 
         <p class="foot">
             محتاج حاجة مستعجلة؟
-            <a href="mailto:{{ config('app.support_email', config('app.security_contact')) }}">كلّمنا</a>
+            <a href="mailto:{{ config('app.support_email', config('app.security_contact')) }}">{{ __('errors.maintenance_contact') }}</a>
             وهنرد عليك أول ما نرجع.
         </p>
     </main>

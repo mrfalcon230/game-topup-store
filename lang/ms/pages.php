@@ -4,7 +4,6 @@
 // Translate the value and keep the key. An empty value shows the Arabic
 // sentence, so a half-finished file still reads as a shop.
 return [
-
     'layout' => [
         'og_title_default' => 'Kad permainan dan langganan',
         'meta_description_default' => 'Kad PlayStation, Xbox, Steam, Netflix dan Spotify dengan kod rasmi, penghantaran segera dan bayaran tempatan di Mesir.',
@@ -19,67 +18,141 @@ return [
         'refunds_short' => 'Pemulangan',
         'back_to_top' => 'Ke atas',
     ],
-
     'static' => [
         'about' => [
             'title' => 'Tentang kami',
             'lead' => 'Topup ialah kedai Mesir untuk kad permainan dan langganan digital. Kami menjual kod, bukan akaun, dan menyerahkannya di halaman pesanan sebaik anda bayar.',
             'sections' => [
-                'what' => ['heading' => 'Apa yang kami jual', 'body' => 'Kad tambah nilai untuk platform permainan dan langganan: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox dan perkhidmatan lain. Setiap produk menyatakan harga dalam paun Mesir, dan anda membayar tepat jumlah itu.'],
-                'delivery' => ['heading' => 'Bila kod sampai', 'body' => 'Kod diserahkan di halaman pesanan sebaik bayaran disahkan, dan kekal dalam «Akaun saya». Jika kod tidak berfungsi, kami pulangkan seluruh wang.'],
-                'payment' => ['heading' => 'Bayaran', 'body' => 'InstaPay, Vodafone Cash, Fawry dan Visa/Mastercard. Harga ditukar ke mata wang anda semasa anda melihat, dan anda bayar dalam mata wang yang tertera di halaman bayaran.'],
+                'what' => [
+                    'heading' => 'Apa yang kami jual',
+                    'body' => 'Kad tambah nilai untuk platform permainan dan langganan: PlayStation, Xbox, Steam, Google Play, Apple, Nintendo, Roblox dan perkhidmatan lain. Setiap produk menyatakan harga dalam paun Mesir, dan anda membayar tepat jumlah itu.',
+                ],
+                'delivery' => [
+                    'heading' => 'Bila kod sampai',
+                    'body' => 'Kod diserahkan di halaman pesanan sebaik bayaran disahkan, dan kekal dalam «Akaun saya». Jika kod tidak berfungsi, kami pulangkan seluruh wang.',
+                ],
+                'payment' => [
+                    'heading' => 'Bayaran',
+                    'body' => 'InstaPay, Vodafone Cash, Fawry dan Visa/Mastercard. Harga ditukar ke mata wang anda semasa anda melihat, dan anda bayar dalam mata wang yang tertera di halaman bayaran.',
+                ],
             ],
         ],
         'refunds' => [
             'title' => 'Terma pemulangan',
             'lead' => 'Kod digital tidak boleh dipulangkan selepas ditunjukkan, kecuali kod itu tidak berfungsi. Bila kami pulangkan semuanya ada di bawah.',
             'sections' => [
-                'when_full' => ['heading' => 'Bila kami pulangkan semua', 'body' => 'Jika kod yang diterima tidak sah atau sudah pernah digunakan, atau jumlah yang dimasukkan berbeza daripada yang dibeli. Jaminan penuh, tanpa caj.'],
-                'when_decide' => ['heading' => 'Bila kami semak dahulu', 'body' => 'Tempoh bermula bila anda membuka kod. Jika sudah 14 hari sejak pembelian dan anda belum cuba menggunakannya, kami semak dahulu, kemudian putuskan.'],
-                'how' => ['heading' => 'Cara meminta pemulangan', 'body' => 'Tulis melalui halaman hubungan dengan nombor pesanan dan apa yang tidak kena. Kami jawab pada hari bekerja yang sama dan wang kembali melalui kaedah bayaran yang sama.'],
-                'excluded' => ['heading' => 'Yang tidak boleh dipulangkan', 'body' => 'Jika kod sudah digunakan atau masuk sebagai baki ke akaun platform anda, atau jika masalahnya pada akaun anda dan bukan pada kod.'],
+                'when_full' => [
+                    'heading' => 'Bila kami pulangkan semua',
+                    'body' => 'Jika kod yang diterima tidak sah atau sudah pernah digunakan, atau jumlah yang dimasukkan berbeza daripada yang dibeli. Jaminan penuh, tanpa caj.',
+                ],
+                'when_decide' => [
+                    'heading' => 'Bila kami semak dahulu',
+                    'body' => 'Tempoh bermula bila anda membuka kod. Jika sudah 14 hari sejak pembelian dan anda belum cuba menggunakannya, kami semak dahulu, kemudian putuskan.',
+                ],
+                'how' => [
+                    'heading' => 'Cara meminta pemulangan',
+                    'body' => 'Tulis melalui halaman hubungan dengan nombor pesanan dan apa yang tidak kena. Kami jawab pada hari bekerja yang sama dan wang kembali melalui kaedah bayaran yang sama.',
+                ],
+                'excluded' => [
+                    'heading' => 'Yang tidak boleh dipulangkan',
+                    'body' => 'Jika kod sudah digunakan atau masuk sebagai baki ke akaun platform anda, atau jika masalahnya pada akaun anda dan bukan pada kod.',
+                ],
             ],
         ],
         'terms' => [
             'title' => 'Terma penggunaan',
             'lead' => 'Menggunakan kedai ini bermakna menerima terma ini. Ditulis dengan bahasa mudah, dan kami tidak mengubahnya tanpa khabar.',
             'sections' => [
-                'account' => ['heading' => 'Akaun anda', 'body' => 'Anda bertanggungjawab atas data akaun anda dan setiap pesanan yang dibuat dengannya. Jika rasa ada orang masuk ke akaun anda, tukar kata laluan dan hubungi kami.'],
-                'order_payment' => ['heading' => 'Pesanan dan bayaran', 'body' => 'Pesanan disahkan selepas bayaran. Harga di halaman bayaran ialah yang dicaj, dan tidak berubah lagi.'],
-                'allowed_use' => ['heading' => 'Kegunaan yang dibenarkan', 'body' => 'Kad untuk kegunaan sendiri atau hadiah. Menjual semula secara pukal, atau cuba mengeluarkan kod dengan alat automatik, tidak dibenarkan.'],
-                'liability' => ['heading' => 'Tanggungjawab', 'body' => 'Kami bertanggungjawab menyerahkan kod yang berfungsi. Kami tidak bertanggungjawab jika platform menggantung akaun anda atau mengubah termanya.'],
+                'account' => [
+                    'heading' => 'Akaun anda',
+                    'body' => 'Anda bertanggungjawab atas data akaun anda dan setiap pesanan yang dibuat dengannya. Jika rasa ada orang masuk ke akaun anda, tukar kata laluan dan hubungi kami.',
+                ],
+                'order_payment' => [
+                    'heading' => 'Pesanan dan bayaran',
+                    'body' => 'Pesanan disahkan selepas bayaran. Harga di halaman bayaran ialah yang dicaj, dan tidak berubah lagi.',
+                ],
+                'allowed_use' => [
+                    'heading' => 'Kegunaan yang dibenarkan',
+                    'body' => 'Kad untuk kegunaan sendiri atau hadiah. Menjual semula secara pukal, atau cuba mengeluarkan kod dengan alat automatik, tidak dibenarkan.',
+                ],
+                'liability' => [
+                    'heading' => 'Tanggungjawab',
+                    'body' => 'Kami bertanggungjawab menyerahkan kod yang berfungsi. Kami tidak bertanggungjawab jika platform menggantung akaun anda atau mengubah termanya.',
+                ],
             ],
         ],
         'privacy' => [
             'title' => 'Privasi',
             'lead' => 'Kami mengumpul data sesedikit mungkin: hanya yang perlu untuk menyelesaikan pesanan dan memastikan akaun anda berjalan.',
             'sections' => [
-                'collected' => ['heading' => 'Apa yang kami kumpul', 'body' => 'Nama, alamat e-mel dan nombor telefon jika anda berikan, serta butiran pesanan. Data bayaran dibaca gerbang bayaran dan kami tidak menyimpannya.'],
-                'used_for' => ['heading' => 'Untuk apa', 'body' => 'Menyelesaikan pesanan, menghantar kod, menjawab permintaan pemulangan dan menjaga kedai daripada penipuan.'],
-                'who_sees' => ['heading' => 'Siapa yang melihat', 'body' => 'Pasukan sokongan kami dan gerbang bayaran setakat yang perlu untuk bayaran. Kami tidak menjual data anda dan tidak berkongsinya dengan pihak lain.'],
-                'rights' => ['heading' => 'Hak anda', 'body' => 'Anda boleh meminta salinan data anda atau pemadamannya melalui halaman hubungan, dengan e-mel akaun anda.'],
+                'collected' => [
+                    'heading' => 'Apa yang kami kumpul',
+                    'body' => 'Nama, alamat e-mel dan nombor telefon jika anda berikan, serta butiran pesanan. Data bayaran dibaca gerbang bayaran dan kami tidak menyimpannya.',
+                ],
+                'used_for' => [
+                    'heading' => 'Untuk apa',
+                    'body' => 'Menyelesaikan pesanan, menghantar kod, menjawab permintaan pemulangan dan menjaga kedai daripada penipuan.',
+                ],
+                'who_sees' => [
+                    'heading' => 'Siapa yang melihat',
+                    'body' => 'Pasukan sokongan kami dan gerbang bayaran setakat yang perlu untuk bayaran. Kami tidak menjual data anda dan tidak berkongsinya dengan pihak lain.',
+                ],
+                'rights' => [
+                    'heading' => 'Hak anda',
+                    'body' => 'Anda boleh meminta salinan data anda atau pemadamannya melalui halaman hubungan, dengan e-mel akaun anda.',
+                ],
             ],
         ],
         'security' => [
             'title' => 'Keselamatan kedai',
             'lead' => 'Kami menjual kod dan dompet digital, jadi data dan wang anda berada di tengahnya. Halaman ini menerangkan apa yang kami lindungi, apa yang kami harapkan daripada anda, dan cara memberi khabar jika ada yang tidak kena.',
             'sections' => [
-                'protect' => ['heading' => 'Apa yang kami lindungi', 'body' => 'Kata laluan anda disimpan dalam bentuk cincangan dan tidak pernah masuk log. Data bayaran terus ke gerbang dan nombor kad anda tidak kami simpan. Semua sambungan ke laman melalui HTTPS, dan kuki hanya bergerak melalui HTTPS.'],
-                'expected' => ['heading' => 'Apa yang kami harapkan daripada anda', 'body' => 'Kata laluan panjang dan berbeza daripada yang anda guna di tempat lain. Jika rasa ada yang tahu, tukar segera dari akaun anda. Kami tidak pernah meminta kata laluan atau kod pengesahan melalui mesej atau telefon.'],
-                'report' => ['heading' => 'Cara melaporkan kelemahan', 'body' => 'Tulis ke :security_email apa yang anda jumpa dan cara mengulanginya. Kami jawab dan baiki sebelum sebarang pengumuman, dan tidak menyebut nama anda tanpa izin.'],
-                'forbidden' => ['heading' => 'Yang tidak dibenarkan', 'body' => 'Jangan cuba masuk ke akaun orang lain, memadam data, atau menguji beban pada kedai sebenar. Jika perlu menguji sesuatu, beritahu dahulu dan kami aturkan.'],
-                'incident' => ['heading' => 'Jika ada yang rosak', 'body' => 'Kami membuat salinan sandaran setiap hari dan boleh memulihkan kedai dalam beberapa minit. Semasa gangguan atau ada masalah dengan pesanan anda, halaman hubungan ialah jalan terpantas.'],
+                'protect' => [
+                    'heading' => 'Apa yang kami lindungi',
+                    'body' => 'Kata laluan anda disimpan dalam bentuk cincangan dan tidak pernah masuk log. Data bayaran terus ke gerbang dan nombor kad anda tidak kami simpan. Semua sambungan ke laman melalui HTTPS, dan kuki hanya bergerak melalui HTTPS.',
+                ],
+                'expected' => [
+                    'heading' => 'Apa yang kami harapkan daripada anda',
+                    'body' => 'Kata laluan panjang dan berbeza daripada yang anda guna di tempat lain. Jika rasa ada yang tahu, tukar segera dari akaun anda. Kami tidak pernah meminta kata laluan atau kod pengesahan melalui mesej atau telefon.',
+                ],
+                'report' => [
+                    'heading' => 'Cara melaporkan kelemahan',
+                    'body' => 'Tulis ke :security_email apa yang anda jumpa dan cara mengulanginya. Kami jawab dan baiki sebelum sebarang pengumuman, dan tidak menyebut nama anda tanpa izin.',
+                ],
+                'forbidden' => [
+                    'heading' => 'Yang tidak dibenarkan',
+                    'body' => 'Jangan cuba masuk ke akaun orang lain, memadam data, atau menguji beban pada kedai sebenar. Jika perlu menguji sesuatu, beritahu dahulu dan kami aturkan.',
+                ],
+                'incident' => [
+                    'heading' => 'Jika ada yang rosak',
+                    'body' => 'Kami membuat salinan sandaran setiap hari dan boleh memulihkan kedai dalam beberapa minit. Semasa gangguan atau ada masalah dengan pesanan anda, halaman hubungan ialah jalan terpantas.',
+                ],
             ],
         ],
         'faq' => [
             'title' => 'Soalan lazim',
             'lead' => 'Yang paling kerap ditanya, dengan jawapan ringkas.',
             'sections' => [
-                'delivery' => ['heading' => 'Bila kod sampai?', 'body' => 'Di halaman pesanan sebaik bayaran disahkan, dan turut tersimpan dalam «Akaun saya».'],
-                'not_working' => ['heading' => 'Kod tidak berfungsi, apa perlu dibuat?', 'body' => 'Hantar nombor pesanan dan apa yang berlaku melalui halaman hubungan, kami ganti kod itu atau pulangkan seluruh wang.'],
-                'pay_card' => ['heading' => 'Boleh bayar dengan kad?', 'body' => 'Boleh, Visa dan Mastercard, juga InstaPay, Vodafone Cash dan Fawry.'],
-                'currency' => ['heading' => 'Harga dalam paun atau dolar?', 'body' => 'Harga asas dalam paun Mesir. Jika anda tukar mata wang di atas, harga ditukar dengan kadar hari itu, dan anda bayar dalam mata wang yang tertera di halaman bayaran.'],
-                'refund' => ['heading' => 'Kod boleh dipulangkan?', 'body' => 'Jika tidak berfungsi, boleh, dan penuh. Jika sudah digunakan atau masuk sebagai baki, tiada pemulangan. Butirannya dalam terma pemulangan.'],
+                'delivery' => [
+                    'heading' => 'Bila kod sampai?',
+                    'body' => 'Di halaman pesanan sebaik bayaran disahkan, dan turut tersimpan dalam «Akaun saya».',
+                ],
+                'not_working' => [
+                    'heading' => 'Kod tidak berfungsi, apa perlu dibuat?',
+                    'body' => 'Hantar nombor pesanan dan apa yang berlaku melalui halaman hubungan, kami ganti kod itu atau pulangkan seluruh wang.',
+                ],
+                'pay_card' => [
+                    'heading' => 'Boleh bayar dengan kad?',
+                    'body' => 'Boleh, Visa dan Mastercard, juga InstaPay, Vodafone Cash dan Fawry.',
+                ],
+                'currency' => [
+                    'heading' => 'Harga dalam paun atau dolar?',
+                    'body' => 'Harga asas dalam paun Mesir. Jika anda tukar mata wang di atas, harga ditukar dengan kadar hari itu, dan anda bayar dalam mata wang yang tertera di halaman bayaran.',
+                ],
+                'refund' => [
+                    'heading' => 'Kod boleh dipulangkan?',
+                    'body' => 'Jika tidak berfungsi, boleh, dan penuh. Jika sudah digunakan atau masuk sebagai baki, tiada pemulangan. Butirannya dalam terma pemulangan.',
+                ],
             ],
         ],
         'list_separator' => ', ',
@@ -92,12 +165,10 @@ return [
             'contact' => 'Hubungi kami',
         ],
     ],
-
     'payment' => [
         'available' => 'Sekarang anda boleh bayar melalui :gateways. Harga ditukar ke mata wang anda semasa anda melihat, dan anda bayar dalam mata wang yang tertera di halaman bayaran.',
         'gateways' => 'Bayaran melalui gerbang yang tersedia di halaman bayaran: :gateways.',
     ],
-
     'contact' => [
         'title' => 'Hubungi kami',
         'lead' => 'Ada masalah dengan kod atau soalan sebelum membeli? Tulis di sini. Mesej masuk ke pasukan kedai dan kami jawab ke alamat yang anda tulis pada hari bekerja yang sama.',
@@ -114,7 +185,6 @@ return [
         'more_title' => 'Perlu butiran lanjut?',
         'honeypot_label' => 'Laman',
     ],
-
     'auth' => [
         'login_title' => 'Masuk ke akaun anda',
         'login_heading' => 'Masuk',
@@ -142,7 +212,6 @@ return [
         'new_password' => 'Kata laluan baru',
         'reset_submit' => 'Simpan kata laluan',
     ],
-
     'checkout' => [
         'title' => 'Selesaikan pesanan dan bayar',
         'heading' => 'Selesaikan pesanan',
@@ -162,8 +231,21 @@ return [
         'terms_note' => 'Dengan menekan Bayar, anda menerima terma penggunaan.',
         'order_summary' => 'Pesanan',
         'total' => 'Jumlah',
+        'manual_title' => 'Bayaran manual',
+        'manual_lead' => 'Hantar jumlah ke :method, kemudian muat naik foto resit. Kami semak dan sahkan pesanan anda secepat mungkin.',
+        'manual_number' => 'Nombor akaun',
+        'manual_name' => 'Nama pemilik akaun',
+        'manual_instructions' => 'Arahan pindahan',
+        'choose_method' => 'Pilih kaedah bayaran',
+        'receipt' => 'Foto resit',
+        'receipt_hint' => 'JPG, PNG atau PDF, paling besar 4 MB.',
+        'receipt_required' => 'Muat naik foto resit sebelum menghantar pesanan.',
+        'transaction_ref' => 'Nombor transaksi',
+        'transaction_ref_hint' => 'Nombor yang muncul dalam mesej pindahan.',
+        'submit_receipt' => 'Hantar pesanan untuk disemak',
+        'receipt_sent' => 'Resit anda sudah kami terima, dan pesanan menunggu semakan.',
+        'no_manual_methods' => 'Tiada kaedah bayaran manual tersedia sekarang.',
     ],
-
     'order' => [
         'track_title' => 'Jejak pesanan',
         'reference_label' => 'Nombor pesanan',
@@ -187,8 +269,14 @@ return [
         'quantity' => 'Kuantiti: :count',
         'total' => 'Jumlah',
         'payment_line' => 'Bayaran: :provider · :status',
+        'awaiting_review' => 'Menunggu resit',
+        'awaiting_review_note' => 'Resit anda sudah kami terima. Kami semak dan sahkan pesanan; kod anda muncul di sini sebaik disahkan.',
+        'rejected' => 'Resit ditolak',
+        'rejected_note' => 'Kami tidak dapat mengesahkan resit ini. Lihat sebabnya dan muat naik resit lain.',
+        'rejection_reason' => 'Sebab penolakan',
+        'upload_again' => 'Muat naik resit lain',
+        'step_review' => 'Semakan',
     ],
-
     'track' => [
         'title' => 'Jejak pesanan',
         'heading' => 'Jejak pesanan anda',
@@ -200,7 +288,6 @@ return [
         'total' => 'Jumlah',
         'open_full' => 'Buka halaman pesanan',
     ],
-
     'home' => [
         'meta_category' => 'Kad :name dengan kod rasmi, penghantaran segera dan bayaran tempatan di Mesir. Pilih bahagian yang sesuai untuk anda di Topup.',
         'meta_default' => 'Beli kad PlayStation, Xbox, Steam, Google Play, Netflix dan Spotify dengan kod rasmi, penghantaran segera dan bayaran tempatan di Mesir.',
@@ -255,7 +342,6 @@ return [
         'nav_cart' => 'Bakul',
         'nav_account' => 'Akaun saya',
     ],
-
     'account' => [
         'title' => 'Akaun saya',
         'greeting' => 'Helo, :name',
@@ -293,7 +379,6 @@ return [
         'all_movements' => 'Semua pergerakan baki',
         'admin_panel' => 'Panel',
     ],
-
     'cart_page' => [
         'title' => 'Bakul — kad anda sebelum bayar',
         'empty_title' => 'Bakul masih kosong',
@@ -303,7 +388,6 @@ return [
         'digital_instant' => 'Digital — segera',
         'total' => 'Jumlah',
     ],
-
     'product_page' => [
         'breadcrumb_home' => 'Laman utama',
         'back_to_products' => '→ Kembali ke produk',
@@ -327,7 +411,6 @@ return [
         'review_pending' => 'menunggu semakan',
         'customer' => 'Pembeli',
     ],
-
     'wallet' => [
         'title' => 'Dompet saya',
         'lead' => 'Baki anda di kedai, boleh digunakan untuk membayar di kaunter.',
@@ -342,7 +425,6 @@ return [
         'balance_after' => 'Baki selepas',
         'empty' => 'Belum ada pergerakan.',
     ],
-
     'partials' => [
         'or' => 'atau',
         'sign_in_with' => 'Masuk dengan :provider',
@@ -353,4 +435,30 @@ return [
         'region_TR' => 'Turki',
         'card_label' => 'Kad tambah nilai · :region',
     ],
+    'home.all_offers' => 'Semua tawaran',
+    'home.apply_filters' => 'Guna',
+    'home.delivery_instant_short' => 'Dihantar sejurus selepas bayaran',
+    'home.empty_query' => 'Tiada kad bernama «:query». Cuba perkataan lain atau lihat semua kad.',
+    'home.empty_section' => 'Tiada kad dalam bahagian ini sekarang.',
+    'home.empty_title' => 'Tiada hasil',
+    'home.group_cards' => 'Kad hadiah',
+    'home.group_games' => 'Permainan',
+    'home.group_mobile' => 'Mudah alih',
+    'home.group_social' => 'Media sosial',
+    'home.group_subs' => 'Langganan',
+    'home.group_wallets' => 'Dompet digital',
+    'home.minutes' => 'min',
+    'home.percent_off' => 'diskaun :percent%',
+    'home.seconds' => 'saat',
+    'home.shop_by_platform' => 'Beli ikut platform',
+    'home.sort_cheapest' => 'Paling murah dahulu',
+    'home.sort_priciest' => 'Paling mahal dahulu',
+    'home.today_offers' => 'Tawaran hari ini',
+    'home.trust_delivery' => 'Penghantaran segera',
+    'home.trust_delivery_body' => 'Kod muncul di halaman pesanan sebaik bayaran disahkan',
+    'home.trust_pay' => 'Bayaran selamat',
+    'home.trust_pay_body' => 'Data anda dilindungi',
+    'home.trust_support' => 'Sokongan WhatsApp',
+    'home.trust_support_body' => 'Kami jawab sepanjang hari di nombor yang sama',
+    'home.upto' => 'Sehingga :cap EGP',
 ];

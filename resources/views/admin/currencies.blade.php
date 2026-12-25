@@ -6,9 +6,9 @@
 
 @section('content')
     <div class="space-y-4">
-        <section class="card flex flex-wrap items-center gap-3 px-5 py-4">
+        <section class="card flex flex-wrap items-center gap-3 px-5 py-4 overflow-x-auto">
             <div>
-                <p class="text-sm font-bold">أسعار الصرف</p>
+                <p class="text-sm font-bold">{{ __('admin.settings.rates_link') }}</p>
                 <p class="text-xs text-ink-500">
                     @if ($lastUpdated)
                         آخر تحديث {{ \Illuminate\Support\Carbon::parse($lastUpdated)->diffForHumans() }}
@@ -20,7 +20,7 @@
 
             <form method="POST" action="{{ route('admin.currencies.refresh') }}" class="ms-auto">
                 @csrf
-                <button class="btn-ghost">تحديث الأسعار الآن</button>
+                <button class="btn-ghost">{{ __('admin.currencies.refresh') }}</button>
             </form>
         </section>
 
@@ -28,10 +28,10 @@
             <table class="w-full text-sm">
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
-                        <th class="px-4 py-3 text-start font-medium">العملة</th>
-                        <th class="px-4 py-3 text-start font-medium">الرمز</th>
-                        <th class="px-4 py-3 text-start font-medium">المنازل</th>
-                        <th class="px-4 py-3 text-start font-medium">سعر الصرف (لكل وحدة أساس)</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('validation.attributes.currency') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.currencies.col_symbol') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.currencies.col_places') }}</th>
+                        <th class="px-4 py-3 text-start font-medium">{{ __('admin.currencies.col_rate') }}</th>
                         <th class="px-4 py-3 text-start font-medium">الحالة</th>
                         <th class="px-4 py-3"></th>
                     </tr>
@@ -51,31 +51,31 @@
                                     @method('PUT')
                                     <input class="input w-32 font-mono text-xs" name="rate" value="{{ $row->rate }}" @readonly($row->is_base)>
                                     <select class="input w-24 text-xs" name="margin_type" @disabled($row->is_base)>
-                                        <option value="none" @selected($row->margin_type === 'none')>بدون هامش</option>
-                                        <option value="percent" @selected($row->margin_type === 'percent')>هامش %</option>
-                                        <option value="fixed" @selected($row->margin_type === 'fixed')>هامش مبلغ</option>
+                                        <option value="none" @selected($row->margin_type === 'none')>{{ __('admin.currencies.margin_none') }}</option>
+                                        <option value="percent" @selected($row->margin_type === 'percent')>{{ __('admin.currencies.margin_percent') }}</option>
+                                        <option value="fixed" @selected($row->margin_type === 'fixed')>{{ __('admin.currencies.margin_fixed') }}</option>
                                     </select>
                                     <input class="input w-20 font-mono text-xs" name="margin_value" value="{{ (float) $row->margin_value }}" @readonly($row->is_base)>
                                     <label class="flex items-center gap-1.5 text-xs">
                                         <input type="checkbox" name="enabled" value="1" class="h-4 w-4 accent-brand-600" @checked($row->enabled)>
-                                        مفعّلة
+                                        {{ __('admin.payments.enabled') }}
                                     </label>
                                     @unless ($row->is_base)
                                         <label class="flex items-center gap-1.5 text-xs text-ink-500">
                                             <input type="checkbox" name="is_base" value="1" class="h-4 w-4 accent-brand-600">
-                                            أساسية
+                                            {{ __('admin.currencies.base') }}
                                         </label>
                                     @endunless
-                                    <button class="btn-ghost px-3 text-xs">حفظ</button>
+                                    <button class="btn-ghost px-3 text-xs">{{ __('admin.users.save') }}</button>
                                 </form>
                             </td>
                             <td class="px-4 py-3">
                                 @if ($row->is_base)
-                                    <span class="badge bg-brand-50 text-brand-700">العملة الأساسية</span>
+                                    <span class="badge bg-brand-50 text-brand-700">{{ __('admin.currencies.is_base') }}</span>
                                 @elseif ($row->enabled)
-                                    <span class="badge bg-emerald-50 text-emerald-700">ظاهرة للعميل</span>
+                                    <span class="badge bg-emerald-50 text-emerald-700">{{ __('admin.currencies.visible') }}</span>
                                 @else
-                                    <span class="badge bg-ink-100 text-ink-500">مقفولة</span>
+                                    <span class="badge bg-ink-100 text-ink-500">{{ __('admin.currencies.locked') }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-xs text-ink-500">

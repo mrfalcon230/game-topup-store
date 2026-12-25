@@ -1,13 +1,12 @@
 /* ==========================================================================
-   classic: light and plain. A quiet white with a deep green accent; this is the
-   theme the store was built on. Tokens only, with no rule about a component.
+   classic : فاتح / كلاسيك
+   أبيض هادي، أكسنت أخضر غامق. ده الثيم اللي المتجر اتبنى عليه.
+   ملف توكنز بس: مفيش فيه أي سطر بيخص شكل مكوّن.
    ========================================================================== */
-[data-theme="classic"],
-[data-theme="light"] {
-    /* surfaces: three levels */
+html[data-theme="classic"],
+html[data-theme="light"] {
+    /* surfaces : ٣ مستويات */
     --bg: #FAFAFA;
-    /* Measured on the footer's own background: 6.7:1 on white, 7.2:1 on the dark. */
-    --dev-link: #1D4ED8;
     --section: #FFFFFF;
     --card: #FFFFFF;
     --panel: #F1F3F2;
@@ -18,7 +17,7 @@
 
     /* lines */
     --border: rgba(9, 14, 12, .10);
-    --border-strong: rgba(9, 14, 12, .22);
+    --border-strong: #7F8985;
     --card-border: rgba(9, 14, 12, .09);
     --card-shadow: 0 8px 20px -16px rgba(9, 14, 12, .35);
 

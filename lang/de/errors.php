@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Bist du sicher?',
     'confirm_cancel' => 'Abbrechen',
     'confirm_ok' => 'Ja, weiter',
+    'forbidden_action_lead' => 'Deine Rolle im Panel erlaubt diese Aktion nicht. Wenn du sie brauchst, frag die Person, die die Rollen verwaltet.',
+    'forbidden_action_title' => 'Dafür fehlt dir das Recht',
 ];

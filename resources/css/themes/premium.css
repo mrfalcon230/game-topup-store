@@ -1,13 +1,11 @@
 /* ==========================================================================
-   premium: dark and expensive. Measured from Eneba and Driffle: a near-black
-   background, four surface levels, a sharp accent, soft 12px corners. Body text
-   is high-contrast white and the muted text still clears AA.
+   premium : غامق / بريميوم
+   مقيس من Eneba وDriffle: خلفية شبه سودا، ٤ مستويات سطح، أكسنت فاقع،
+   كورنرات ناعمة ١٢px. النص الأساسي أبيض بتباين عالي والـmuted بيفضل AA.
    ========================================================================== */
-[data-theme="premium"],
-[data-theme="dark"] {
+html[data-theme="premium"],
+html[data-theme="dark"] {
     --bg: #0B0C0F;
-    /* Measured on the footer's own background: 6.7:1 on white, 7.2:1 on the dark. */
-    --dev-link: #60A5FA;
     --section: #12141A;
     --card: #171A21;
     --panel: #1E222B;
@@ -17,7 +15,7 @@
     --header: #0B0C0F;
 
     --border: rgba(255, 255, 255, .10);
-    --border-strong: rgba(255, 255, 255, .22);
+    --border-strong: #5A6070;
     --card-border: rgba(255, 255, 255, .08);
     --card-shadow: 0 12px 32px -20px rgba(0, 0, 0, .95);
 
@@ -30,11 +28,15 @@
     --brand-700: #5433D6;
     --brand-050: #1B1636;
     --brand-ink: #B9A7FF;
-    --on-brand: #0A0B10;
+    --on-brand: #000000;
     --deal-500: #FFCB45;
     --deal-600: #E8B32B;
     --ok-500: #3DDC97;
     --off-500: #FF6B6B;
+    /* خلفيات الحالات ونصها في الوضع الغامق */
+    --off-ink: #FF8F8F; --ok-ink: #57E3A8; --warn-ink: #FFC968;
+    --off-050: #2C1316; --ok-050: #0E2A1E; --warn-050: #2E2410;
+
     --glow: 0 0 22px rgba(124, 92, 255, .45);
 
     --body-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;

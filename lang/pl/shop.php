@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Karty do gier i subskrypcje',
-
     'nav' => [
         'all_cards' => 'Wszystkie karty',
         'menu' => 'Menu',
@@ -21,7 +20,6 @@ return [
         'theme' => 'Motyw',
         'currency' => 'Waluta',
     ],
-
     'footer' => [
         'shop' => 'Sklep',
         'account' => 'Moje konto',
@@ -38,8 +36,8 @@ return [
         'track' => 'Śledź zamówienie',
         'rights' => 'Wszelkie prawa zastrzeżone',
         'blurb' => 'Karty do gier i subskrypcje cyfrowe: kod przychodzi w kilka sekund.',
+        'developer_aria' => 'Opracował Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Doładuj każde konto w kilka sekund',
@@ -47,13 +45,11 @@ return [
         'cta' => 'Zobacz karty',
         'micro' => 'Natychmiastowa dostawa · Płatność lokalna · Gwarancja zwrotu',
     ],
-
     'trust' => [
         'instant' => 'Natychmiastowa dostawa',
         'local_payment' => 'Płatność lokalna',
         'refund' => 'Gwarancja zwrotu',
     ],
-
     'product' => [
         'price' => 'Cena',
         'includes_fees' => 'Wszystkie opłaty wliczone.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'Użycie',
         'one_time' => 'Jednorazowo',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Doładowanie bezpośrednie',
@@ -86,7 +81,6 @@ return [
         'badge' => 'Doładowanie po ID',
         'account_line' => 'Dodane do konta',
     ],
-
     'code' => [
         'title' => 'Karta :name',
         'format' => 'Kod cyfrowy',
@@ -96,7 +90,6 @@ return [
         'badge' => 'Karta z kodem',
         'account_line' => 'Kod gotowy',
     ],
-
     'cart' => [
         'title' => 'Koszyk',
         'subtitle' => 'Sprawdź zamówienie przed zapłatą.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'Przejdź do płatności',
         'keep_shopping' => 'Kupuj dalej',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count minut temu',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count dni temu',
         'just_now' => 'przed chwilą',
     ],
+    'nav.aria' => 'Nawigacja',
+    'nav.home' => 'Strona główna',
+    'nav.orders' => 'Moje zamówienia',
+    'nav.store' => 'Sklep',
 ];

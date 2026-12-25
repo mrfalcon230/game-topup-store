@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'ゲームカードとサブスク',
-
     'nav' => [
         'all_cards' => 'すべてのカード',
         'menu' => 'メニュー',
@@ -21,7 +20,6 @@ return [
         'theme' => 'テーマ',
         'currency' => '通貨',
     ],
-
     'footer' => [
         'shop' => 'ストア',
         'account' => 'マイアカウント',
@@ -38,8 +36,8 @@ return [
         'track' => '注文を追う',
         'rights' => 'All rights reserved',
         'blurb' => 'ゲームカードとデジタルサブスク。コードは数秒で届きます。',
+        'developer_aria' => '開発：Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'どのアカウントも数秒でチャージ',
@@ -47,13 +45,11 @@ return [
         'cta' => 'カードを見る',
         'micro' => '即時配信 · 現地決済 · 返金保証',
     ],
-
     'trust' => [
         'instant' => '即時配信',
         'local_payment' => '現地決済',
         'refund' => '返金保証',
     ],
-
     'product' => [
         'price' => '価格',
         'includes_fees' => '手数料込みです。',
@@ -76,7 +72,6 @@ return [
         'usage' => '使い方',
         'one_time' => '1回のみ',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => '直接チャージ',
@@ -86,7 +81,6 @@ return [
         'badge' => 'IDチャージ',
         'account_line' => 'アカウントに反映',
     ],
-
     'code' => [
         'title' => ':name カード',
         'format' => 'デジタルコード',
@@ -96,7 +90,6 @@ return [
         'badge' => 'コード付きカード',
         'account_line' => 'コード準備完了',
     ],
-
     'cart' => [
         'title' => 'カート',
         'subtitle' => '支払う前に注文を確認してください。',
@@ -112,7 +105,6 @@ return [
         'checkout' => '支払いへ',
         'keep_shopping' => '買い物を続ける',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count分前',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count日前',
         'just_now' => 'たった今',
     ],
+    'nav.aria' => 'ナビゲーション',
+    'nav.home' => 'ホーム',
+    'nav.orders' => '注文履歴',
+    'nav.store' => 'ストア',
 ];

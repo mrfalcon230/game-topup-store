@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => '游戏卡与订阅',
-
     'nav' => [
         'all_cards' => '全部卡',
         'menu' => '菜单',
@@ -21,7 +20,6 @@ return [
         'theme' => '主题',
         'currency' => '货币',
     ],
-
     'footer' => [
         'shop' => '商店',
         'account' => '我的账户',
@@ -38,8 +36,8 @@ return [
         'track' => '查询订单',
         'rights' => '版权所有',
         'blurb' => '游戏卡与数字订阅：几秒内收到卡密。',
+        'developer_aria' => '由 Mahmoud Gamal 开发',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => '几秒内给任何账户充值',
@@ -47,13 +45,11 @@ return [
         'cta' => '看看有哪些卡',
         'micro' => '即时发货 · 本地支付 · 退款保障',
     ],
-
     'trust' => [
         'instant' => '即时发货',
         'local_payment' => '本地支付',
         'refund' => '退款保障',
     ],
-
     'product' => [
         'price' => '价格',
         'includes_fees' => '已含全部费用。',
@@ -76,7 +72,6 @@ return [
         'usage' => '使用',
         'one_time' => '一次性',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => '直接充值',
@@ -86,7 +81,6 @@ return [
         'badge' => '按 ID 充值',
         'account_line' => '已充入账户',
     ],
-
     'code' => [
         'title' => ':name 卡',
         'format' => '数字卡密',
@@ -96,7 +90,6 @@ return [
         'badge' => '带卡密的卡',
         'account_line' => '卡密已就绪',
     ],
-
     'cart' => [
         'title' => '购物车',
         'subtitle' => '付款前先看一下订单。',
@@ -112,7 +105,6 @@ return [
         'checkout' => '去结算',
         'keep_shopping' => '继续逛',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count 分钟前',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count 天前',
         'just_now' => '刚刚',
     ],
+    'nav.aria' => '导航',
+    'nav.home' => '首页',
+    'nav.orders' => '我的订单',
+    'nav.store' => '店铺',
 ];

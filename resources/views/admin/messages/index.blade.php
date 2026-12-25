@@ -24,7 +24,7 @@
                         </div>
                         <div class="flex items-center gap-2 text-xs">
                             @if ($message->status === \App\Models\ContactMessage::STATUS_NEW)
-                                <span class="badge bg-amber-50 text-amber-800">جديدة</span>
+                                <span class="badge bg-amber-50 text-amber-800">{{ __('admin.messages.new') }}</span>
                             @else
                                 <span class="badge bg-emerald-50 text-emerald-800">اترد عليها</span>
                             @endif

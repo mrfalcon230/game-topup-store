@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use App\Services\CatalogCache;
 use App\Services\CurrencyService;
 use Closure;
@@ -83,8 +84,16 @@ class CacheStorefrontPage
 
     private function key(Request $request): string
     {
+        // Everything that changes the HTML without changing the URL belongs in
+        // the key. The language lives in the session, so without it the first
+        // visitor's language was served to everyone who followed.
         return implode(':', [
             'storefront-page',
+            app()->getLocale(),
+            // The shop's theme is a setting, not a URL, so a page cached under
+            // the old one would keep painting the old colours after the owner
+            // changed it.
+            (string) ($request->query('theme') ?? Setting::get('theme', config('themes.default', 'classic'))),
             $this->catalog->version(),
             $this->currencies->current()->value,
             sha1($request->fullUrl()),

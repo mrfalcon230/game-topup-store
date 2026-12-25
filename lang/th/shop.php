@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'บัตรเกมและสมาชิกรายเดือน',
-
     'nav' => [
         'all_cards' => 'บัตรทั้งหมด',
         'menu' => 'เมนู',
@@ -21,7 +20,6 @@ return [
         'theme' => 'ธีม',
         'currency' => 'สกุลเงิน',
     ],
-
     'footer' => [
         'shop' => 'ร้านค้า',
         'account' => 'บัญชีของฉัน',
@@ -38,8 +36,8 @@ return [
         'track' => 'ติดตามคำสั่งซื้อ',
         'rights' => 'สงวนลิขสิทธิ์',
         'blurb' => 'บัตรเกมและสมาชิกดิจิทัล: รหัสมาถึงในไม่กี่วินาที',
+        'developer_aria' => 'พัฒนาโดย Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'เติมเงินทุกบัญชีได้ในไม่กี่วินาที',
@@ -47,13 +45,11 @@ return [
         'cta' => 'ดูบัตรทั้งหมด',
         'micro' => 'ส่งทันที · จ่ายเงินในประเทศ · รับประกันคืนเงิน',
     ],
-
     'trust' => [
         'instant' => 'ส่งทันที',
         'local_payment' => 'จ่ายเงินในประเทศ',
         'refund' => 'รับประกันคืนเงิน',
     ],
-
     'product' => [
         'price' => 'ราคา',
         'includes_fees' => 'รวมค่าธรรมเนียมทั้งหมดแล้ว',
@@ -76,7 +72,6 @@ return [
         'usage' => 'การใช้งาน',
         'one_time' => 'ครั้งเดียว',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'เติมเงินโดยตรง',
@@ -86,7 +81,6 @@ return [
         'badge' => 'เติมผ่าน ID',
         'account_line' => 'เข้าในบัญชีแล้ว',
     ],
-
     'code' => [
         'title' => 'บัตร :name',
         'format' => 'รหัสดิจิทัล',
@@ -96,7 +90,6 @@ return [
         'badge' => 'บัตรพร้อมรหัส',
         'account_line' => 'รหัสพร้อมแล้ว',
     ],
-
     'cart' => [
         'title' => 'ตะกร้า',
         'subtitle' => 'ตรวจคำสั่งซื้อก่อนชำระเงิน',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'ไปชำระเงิน',
         'keep_shopping' => 'เลือกซื้อต่อ',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count นาทีที่แล้ว',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count วันที่แล้ว',
         'just_now' => 'เมื่อครู่',
     ],
+    'nav.aria' => 'การนำทาง',
+    'nav.home' => 'หน้าแรก',
+    'nav.orders' => 'คำสั่งซื้อของฉัน',
+    'nav.store' => 'ร้านค้า',
 ];

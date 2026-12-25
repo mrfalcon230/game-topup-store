@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Thẻ game và gói đăng ký',
-
     'nav' => [
         'all_cards' => 'Tất cả thẻ',
         'menu' => 'Menu',
@@ -21,7 +20,6 @@ return [
         'theme' => 'Giao diện',
         'currency' => 'Tiền tệ',
     ],
-
     'footer' => [
         'shop' => 'Cửa hàng',
         'account' => 'Tài khoản của tôi',
@@ -38,8 +36,8 @@ return [
         'track' => 'Theo dõi đơn',
         'rights' => 'Bảo lưu mọi quyền',
         'blurb' => 'Thẻ game và gói đăng ký số: mã đến trong vài giây.',
+        'developer_aria' => 'Phát triển bởi Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Nạp bất kỳ tài khoản nào trong vài giây',
@@ -47,13 +45,11 @@ return [
         'cta' => 'Xem các thẻ',
         'micro' => 'Giao ngay · Thanh toán nội địa · Bảo đảm hoàn tiền',
     ],
-
     'trust' => [
         'instant' => 'Giao ngay',
         'local_payment' => 'Thanh toán nội địa',
         'refund' => 'Bảo đảm hoàn tiền',
     ],
-
     'product' => [
         'price' => 'Giá',
         'includes_fees' => 'Đã gồm mọi phí.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'Cách dùng',
         'one_time' => 'Một lần',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Nạp trực tiếp',
@@ -86,7 +81,6 @@ return [
         'badge' => 'Nạp theo ID',
         'account_line' => 'Đã vào tài khoản',
     ],
-
     'code' => [
         'title' => 'Thẻ :name',
         'format' => 'Mã số',
@@ -96,7 +90,6 @@ return [
         'badge' => 'Thẻ có mã',
         'account_line' => 'Mã đã sẵn sàng',
     ],
-
     'cart' => [
         'title' => 'Giỏ hàng',
         'subtitle' => 'Xem lại đơn trước khi thanh toán.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'Thanh toán',
         'keep_shopping' => 'Mua tiếp',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count phút trước',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count ngày trước',
         'just_now' => 'vừa xong',
     ],
+    'nav.aria' => 'Điều hướng',
+    'nav.home' => 'Trang chủ',
+    'nav.orders' => 'Đơn của tôi',
+    'nav.store' => 'Cửa hàng',
 ];

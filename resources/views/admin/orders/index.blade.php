@@ -5,7 +5,7 @@
 @section('subheading', 'كل الطلبات وحالتها')
 
 @section('content')
-    <section class="block">
+    <section class="block overflow-x-auto">
         <div class="block__head">
             <div>
                 <h2 class="block__title">كل الأوردرات</h2>
@@ -33,11 +33,11 @@
         <table class="w-full text-sm">
             <thead class="bg-ink-50 text-caption text-ink-500">
                 <tr>
-                    <th class="px-5 py-3 text-start font-medium">الطلب</th>
+                    <th class="px-5 py-3 text-start font-medium">{{ __('pages.checkout.order_summary') }}</th>
                     <th class="px-3 py-3 text-start font-medium">العميل</th>
                     <th class="px-3 py-3 text-start font-medium">الحالة</th>
-                    <th class="px-3 py-3 text-start font-medium">الإجمالي</th>
-                    <th class="px-5 py-3 text-start font-medium">التاريخ</th>
+                    <th class="px-3 py-3 text-start font-medium">{{ __('shop.cart.total') }}</th>
+                    <th class="px-5 py-3 text-start font-medium">{{ __('admin.orders.col_date') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -68,7 +68,7 @@
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p class="text-xs text-ink-500">
-            عرض {{ $orders->firstItem() ?? 0 }}–{{ $orders->lastItem() ?? 0 }} من {{ $orders->total() }} أوردر
+            {{ __('admin.roles.actions.view') }} {{ $orders->firstItem() ?? 0 }}–{{ $orders->lastItem() ?? 0 }} من {{ $orders->total() }} أوردر
         </p>
         {{ $orders->links() }}
     </div>

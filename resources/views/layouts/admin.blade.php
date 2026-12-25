@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'لوحة التحكم') — توب أب</title>
+    <title>@yield('title', __('admin.nav.dashboard')) — توب أب</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="ad min-h-screen overflow-x-hidden bg-ink-50">
@@ -24,30 +24,35 @@
             <nav class="ad-nav mt-6" aria-label="أقسام الإدارة">
                 @php
                     $groups = [
-                        'المتجر' => [
-                            ['admin.dashboard', 'لوحة التحكم', 'M3 12l9-8 9 8M5 10v10h14V10'],
-                            ['admin.products.index', 'المنتجات', 'M4 7h16v13H4zM4 7l2-3h12l2 3'],
-                            ['admin.categories.index', 'الفئات', 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h16v6H4z'],
-                            ['admin.codes.index', 'مخزون الأكواد', 'M4 6h16v4H4zM4 14h16v4H4z'],
+                        __('admin.nav.group_store') => [
+                            ['admin.dashboard', __('admin.nav.dashboard'), 'M3 12l9-8 9 8M5 10v10h14V10'],
+                            ['admin.products.index', __('admin.nav.products'), 'M4 7h16v13H4zM4 7l2-3h12l2 3'],
+                            ['admin.categories.index', __('admin.nav.categories'), 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h16v6H4z'],
+                            ['admin.codes.index', __('admin.nav.codes'), 'M4 6h16v4H4zM4 14h16v4H4z'],
                         ],
-                        'العمليات' => [
-                            ['admin.orders.index', 'الأوردرات', 'M6 3h12v18l-6-4-6 4z'],
-                            ['admin.messages.index', 'رسايل العملاء', 'M4 5h16v14H4zM4 7l8 6 8-6'],
-                            ['admin.payments.index', 'بوابات الدفع', 'M2 7h20v10H2zM2 11h20M6 15h2'],
-                            ['admin.wallets.index', 'المحافظ', 'M3 7h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h10l2 3M16 13h2'],
-                            ['admin.coupons.index', 'الكوبونات', 'M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM9 6v12'],
-                            ['admin.reviews.index', 'التقييمات', 'M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 9.1 9z'],
+                        __('admin.nav.group_ops') => [
+                            ['admin.orders.index', __('admin.nav.orders'), 'M6 3h12v18l-6-4-6 4z'],
+                            ['admin.messages.index', __('admin.nav.messages'), 'M4 5h16v14H4zM4 7l8 6 8-6'],
+                            ['admin.payments.index', __('admin.nav.payments'), 'M2 7h20v10H2zM2 11h20M6 15h2'],
+                            ['admin.manual-payments.index', __('admin.nav.manual_payments'), 'M4 6h16v12H4zM4 10h16M8 15h3'],
+                            ['admin.receipts.index', __('admin.nav.receipts'), 'M6 3h12v18l-6-4-6 4zM9 8h6M9 12h6'],
+                            ['admin.wallets.index', __('admin.nav.wallets'), 'M3 7h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h10l2 3M16 13h2'],
+                            ['admin.coupons.index', __('admin.nav.coupons'), 'M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM9 6v12'],
+                            ['admin.reviews.index', __('admin.nav.reviews'), 'M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 9.1 9z'],
                         ],
-                        'النظام' => [
-                            ['admin.users.index', 'المستخدمين', 'M16 21v-2a4 4 0 0 0-8 0v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'],
-                            ['admin.currencies.index', 'العملات', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'],
-                            ['admin.social.index', 'الدخول الاجتماعي', 'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 21v-1a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v1'],
-                            ['admin.activity.index', 'سجل العمليات', 'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
-                            ['admin.addons.index', 'الإضافات', 'M10 3v4M14 3v4M6 7h12l-1 6a5 5 0 0 1-10 0zM12 18v3'],
-                            ['admin.notifications.edit', 'الإشعارات', 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0'],
-                            ['admin.settings.edit', 'الإعدادات', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a7.9 7.9 0 0 0 0-6l2-1-2-3.4-2 1a8 8 0 0 0-5.2-3l-.2-2h-4l-.2 2a8 8 0 0 0-5.2 3l-2-1L0 8l2 1a7.9 7.9 0 0 0 0 6l-2 1 2 3.4 2-1a8 8 0 0 0 5.2 3l.2 2h4l.2-2a8 8 0 0 0 5.2-3l2 1 2-3.4z'],
+                        __('admin.nav.group_system') => [
+                            ['admin.users.index', __('admin.nav.users'), 'M16 21v-2a4 4 0 0 0-8 0v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'],
+                            ['admin.currencies.index', __('admin.nav.currencies'), 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'],
+                            ['admin.social.index', __('admin.nav.social'), 'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 21v-1a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v1'],
+                            ['admin.activity.index', __('admin.nav.activity'), 'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
+                            ['admin.notifications.edit', __('admin.nav.notifications'), 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0'],
+                            ['admin.settings.edit', __('admin.nav.settings'), 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a7.9 7.9 0 0 0 0-6l2-1-2-3.4-2 1a8 8 0 0 0-5.2-3l-.2-2h-4l-.2 2a8 8 0 0 0-5.2 3l-2-1L0 8l2 1a7.9 7.9 0 0 0 0 6l-2 1 2 3.4 2-1a8 8 0 0 0 5.2 3l.2 2h4l.2-2a8 8 0 0 0 5.2-3l2 1 2-3.4z'],
                         ],
                     ];
+                    // An addon adds its own link here; the screen itself is
+                    // registered by the addons provider, not typed into the
+                    // layout, so a shop with no addons still gets it.
+                    $groups = app(\App\Addons\AddonManager::class)->apply('admin.menu', $groups, ['user' => auth()->user()]);
                 @endphp
 
                 @foreach ($groups as $title => $links)
@@ -72,7 +77,7 @@
                 <a href="{{ route('store.index') }}" class="block rounded-xl px-3 py-2 text-ink-700 hover:bg-ink-50">المتجر</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="w-full rounded-xl px-3 py-2 text-start text-ink-700 hover:bg-ink-50">خروج</button>
+                    <button class="w-full rounded-xl px-3 py-2 text-start text-ink-700 hover:bg-ink-50">{{ __('shop.nav.logout') }}</button>
                 </form>
             </div>
         </aside>
@@ -87,7 +92,7 @@
                 <div>
                     {{-- The screen's one h1: every admin page names itself here,
                          so a reader (and a screen reader) always lands on it. --}}
-                    <h1 class="text-xl font-bold">@yield('heading', 'لوحة التحكم')</h1>
+                    <h1 class="text-xl font-bold">@yield('heading', __('admin.nav.dashboard'))</h1>
                     <p class="text-xs text-ink-500">@yield('subheading', '')</p>
                 </div>
                 <div class="ms-auto flex items-center gap-3">

@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Anda pasti?',
     'confirm_cancel' => 'Batal',
     'confirm_ok' => 'Ya, teruskan',
+    'forbidden_action_lead' => 'Peranan anda dalam panel tidak membenarkan tindakan ini. Jika anda memerlukannya, minta daripada yang menguruskan peranan.',
+    'forbidden_action_title' => 'Anda tiada kebenaran untuk ini',
 ];

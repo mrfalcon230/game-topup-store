@@ -3,7 +3,10 @@
     "slug": "example-badge",
     "version": "1.0.0",
     "author": "Topup",
-    "description": "Puts a small badge on a product card when the product is on offer, and the stylesheet it needs.",
+    "description": {
+        "en": "Puts a small badge on a product card when the product is on offer, and the stylesheet it needs.",
+        "ar": "بيحط شارة صغيرة على كارت المنتج لما يكون عليه خصم، ومعاها الستايل اللي الشارة محتاجاه."
+    },
     "requires": "1.0.0",
     "provides": ["storefront.head", "product.price", "theme.tokens"],
     "permissions": [],

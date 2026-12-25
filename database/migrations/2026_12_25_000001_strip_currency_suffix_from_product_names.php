@@ -16,8 +16,7 @@ use Illuminate\Support\Facades\DB;
  * Both still render the currency twice on a card, next to the price line.
  * This pass is deliberately broader in what it selects and still narrow in what
  * it changes: the suffix is only removed when it is the last thing in the name,
- * so a name that continues after the suffix, or a longer word that merely starts
- * with the same letters, is left untouched.
+ * so "كارت PlayStation 500 ج.م هدية" and "Google Play 500 ج.مات" are untouched.
  *
  * order_items.product_name is not touched on purpose. That column is the
  * receipt: it records the name the customer bought under, and rewriting

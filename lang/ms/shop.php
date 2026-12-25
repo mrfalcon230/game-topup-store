@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Kad permainan dan langganan',
-
     'nav' => [
         'all_cards' => 'Semua kad',
         'menu' => 'Menu',
@@ -21,7 +20,6 @@ return [
         'theme' => 'Tema',
         'currency' => 'Mata wang',
     ],
-
     'footer' => [
         'shop' => 'Kedai',
         'account' => 'Akaun saya',
@@ -38,8 +36,8 @@ return [
         'track' => 'Jejak pesanan',
         'rights' => 'Hak cipta terpelihara',
         'blurb' => 'Kad permainan dan langganan digital: kod sampai dalam beberapa detik.',
+        'developer_aria' => 'Dibangunkan oleh Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Tambah nilai mana-mana akaun dalam beberapa detik',
@@ -47,13 +45,11 @@ return [
         'cta' => 'Lihat kad',
         'micro' => 'Penghantaran segera · Bayaran tempatan · Jaminan wang dikembalikan',
     ],
-
     'trust' => [
         'instant' => 'Penghantaran segera',
         'local_payment' => 'Bayaran tempatan',
         'refund' => 'Jaminan wang dikembalikan',
     ],
-
     'product' => [
         'price' => 'Harga',
         'includes_fees' => 'Semua caj termasuk.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'Kegunaan',
         'one_time' => 'Sekali guna',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Tambah nilai terus',
@@ -86,7 +81,6 @@ return [
         'badge' => 'Tambah nilai melalui ID',
         'account_line' => 'Masuk ke akaun',
     ],
-
     'code' => [
         'title' => 'Kad :name',
         'format' => 'Kod digital',
@@ -96,7 +90,6 @@ return [
         'badge' => 'Kad dengan kod',
         'account_line' => 'Kod sedia',
     ],
-
     'cart' => [
         'title' => 'Bakul',
         'subtitle' => 'Semak pesanan sebelum bayar.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'Teruskan ke bayaran',
         'keep_shopping' => 'Terus membeli',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count minit lalu',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count hari lalu',
         'just_now' => 'baru sahaja',
     ],
+    'nav.aria' => 'Navigasi',
+    'nav.home' => 'Laman utama',
+    'nav.orders' => 'Pesanan saya',
+    'nav.store' => 'Kedai',
 ];

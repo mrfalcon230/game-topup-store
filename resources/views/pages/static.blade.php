@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="mx-auto max-w-3xl">
-        <h1 class="text-2xl font-bold text-ink-900">{{ $page['title'] }}</h1>
-        <p class="mt-3 text-base leading-8 text-ink-700">{{ $page['lead'] }}</p>
+        <h1 class="text-2xl font-bold s-fg">{{ $page['title'] }}</h1>
+        <p class="mt-3 text-base leading-8 s-fg">{{ $page['lead'] }}</p>
 
         <div class="mt-8 space-y-6">
             @if ($slug === 'faq')
@@ -24,8 +24,8 @@
             @else
                 @foreach ($page['sections'] as $section)
                     <section class="card p-5">
-                        <h2 class="text-base font-bold text-ink-900">{{ $section['heading'] }}</h2>
-                        <p class="mt-2 text-sm leading-7 text-ink-700">{{ $section['body'] }}</p>
+                        <h2 class="text-base font-bold s-fg">{{ $section['heading'] }}</h2>
+                        <p class="mt-2 text-sm leading-7 s-fg">{{ $section['body'] }}</p>
                     </section>
                 @endforeach
             @endif

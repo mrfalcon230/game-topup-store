@@ -19,7 +19,7 @@
                         @if (! $row['implemented'])
                             <span class="badge bg-ink-100 text-ink-500">درايفر لسه مش منفّذ</span>
                         @elseif ($setting?->status === 'ok')
-                            <span class="badge bg-emerald-50 text-emerald-700">متصل</span>
+                            <span class="badge bg-emerald-50 text-emerald-700">متصل ✓</span>
                         @elseif ($setting?->status === 'failed')
                             <span class="badge bg-rose-50 text-rose-700">فشل الاتصال</span>
                         @elseif ($setting)

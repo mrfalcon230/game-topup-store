@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Oyun kartları ve abonelikler',
-
     'nav' => [
         'all_cards' => 'Tüm kartlar',
         'menu' => 'Menü',
@@ -21,7 +20,6 @@ return [
         'theme' => 'Tema',
         'currency' => 'Para birimi',
     ],
-
     'footer' => [
         'shop' => 'Mağaza',
         'account' => 'Hesabım',
@@ -38,8 +36,8 @@ return [
         'track' => 'Sipariş takibi',
         'rights' => 'Tüm hakları saklıdır',
         'blurb' => 'Oyun kartları ve dijital abonelikler: kod saniyeler içinde gelir.',
+        'developer_aria' => 'Mahmoud Gamal tarafından geliştirildi',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Her hesabı saniyeler içinde yükle',
@@ -47,13 +45,11 @@ return [
         'cta' => 'Kartlara bak',
         'micro' => 'Anında teslim · Yerel ödeme · İade garantisi',
     ],
-
     'trust' => [
         'instant' => 'Anında teslim',
         'local_payment' => 'Yerel ödeme',
         'refund' => 'İade garantisi',
     ],
-
     'product' => [
         'price' => 'Fiyat',
         'includes_fees' => 'Tüm masraflar dahil.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'Kullanım',
         'one_time' => 'Tek seferlik',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Doğrudan yükleme',
@@ -86,7 +81,6 @@ return [
         'badge' => 'ID ile yükleme',
         'account_line' => 'Hesaba eklendi',
     ],
-
     'code' => [
         'title' => ':name kartı',
         'format' => 'Dijital kod',
@@ -96,7 +90,6 @@ return [
         'badge' => 'Kodlu kart',
         'account_line' => 'Kod hazır',
     ],
-
     'cart' => [
         'title' => 'Sepet',
         'subtitle' => 'Ödemeden önce siparişi kontrol et.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'Ödemeye geç',
         'keep_shopping' => 'Alışverişe devam et',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count dakika önce',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count gün önce',
         'just_now' => 'az önce',
     ],
+    'nav.aria' => 'Gezinme',
+    'nav.home' => 'Ana sayfa',
+    'nav.orders' => 'Siparişlerim',
+    'nav.store' => 'Mağaza',
 ];

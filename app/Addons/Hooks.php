@@ -38,8 +38,6 @@ final class Hooks
 
     public const THEME_TOKENS = 'theme.tokens';
 
-    public const NOTIFICATION_CHANNELS = 'notification.channels';
-
     public const PRODUCT_TABS = 'product.tabs';
 
     /** Runs before the store's own listeners, for a point that wants the first word. */
@@ -70,10 +68,10 @@ final class Hooks
                 'when' => 'while a product card or a product page works out the price it prints',
             ],
             self::CHECKOUT_BEFORE => [
-                'value' => 'array{items:array, subtotal_minor:int, currency:string, discount_minor:int}',
+                'value' => 'array<int, array{product_id:int, quantity:int, player_id?:string}>',
                 'context' => ['request', 'user'],
-                'returns' => 'the same array, changed',
-                'when' => 'after the cart is priced and before an order row is written',
+                'returns' => 'the same list, changed',
+                'when' => 'after the cart is validated and before the order row is written',
             ],
             self::CHECKOUT_AFTER => [
                 'value' => 'App\\Models\\Order',
@@ -128,12 +126,6 @@ final class Hooks
                 'context' => ['theme'],
                 'returns' => 'the CSS with rules appended',
                 'when' => 'after the theme file is linked and before </head>',
-            ],
-            self::NOTIFICATION_CHANNELS => [
-                'value' => 'array<string, class-string> of key => channel class',
-                'context' => ['order', 'event'],
-                'returns' => 'the list, with channels added',
-                'when' => 'while the notifier works out where a message can go',
             ],
             self::PRODUCT_TABS => [
                 'value' => 'array<int, array{id:string, label:string, html:string}>',

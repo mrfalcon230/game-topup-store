@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'مطمئنی؟',
     'confirm_cancel' => 'انصراف',
     'confirm_ok' => 'بله، ادامه بده',
+    'forbidden_action_lead' => 'نقش تو در پنل این کار را مجاز نمی‌داند. اگر لازمش داری، از کسی که نقش‌ها را مدیریت می‌کند بخواه.',
+    'forbidden_action_title' => 'این دسترسی را نداری',
 ];

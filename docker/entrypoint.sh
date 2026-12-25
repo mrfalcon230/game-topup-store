@@ -39,6 +39,22 @@ if [ -z "${APP_KEY:-}" ] && ! grep -q '^APP_KEY=base64' .env; then
     php artisan key:generate --force
 fi
 
+# docker-compose.yml ships a fixed APP_KEY so `docker compose up` gives a
+# working shop with no setup step. That value is published, so it encrypts
+# nothing: anyone can forge a session cookie with it. A container that is about
+# to run in production with it is a deployment that would look healthy and be
+# open, so it stops here, before migrations, rather than at the first request.
+DEMO_APP_KEY='base64:Sj1/7h3HFDaw2hGbBhtdXUlWjC0y1fY3vmtdz+iTWyk='
+effective_key="${APP_KEY:-$(grep -E '^APP_KEY=' .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\"')}"
+
+if [ "$effective_key" = "$DEMO_APP_KEY" ]; then
+    if [ "${APP_ENV:-production}" = "production" ]; then
+        echo "refusing to boot: this is the published demo APP_KEY from docker-compose.yml. Generate your own with 'php artisan key:generate' and set it for every replica." >&2
+        exit 1
+    fi
+    echo "warning: using the published demo APP_KEY. Fine for a look around; run 'php artisan key:generate' before you take money." >&2
+fi
+
 # Render knows its own public URL and exports it; without it every link on the
 # page would point at 127.0.0.1 and the CSS would be blocked as mixed content.
 if [ -z "${APP_URL:-}" ] && [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
@@ -85,6 +101,10 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
         echo "seeding an empty store"
         php artisan db:seed --force
     fi
+
+    # Addons shipped in addons/ are registered switched off. Without this the
+    # admin screen opens empty and the owner thinks nothing was installed.
+    php artisan addons:discover || true
 fi
 
 php artisan storage:link >/dev/null 2>&1 || true

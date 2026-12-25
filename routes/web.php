@@ -45,7 +45,7 @@ Route::get('/track', [Web\TrackController::class, 'show'])->name('track.show');
 Route::post('/track', [Web\TrackController::class, 'lookup'])->middleware('throttle:auth')->name('track.lookup');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
-// Arabic / English. A GET so it can also be a plain link when the script has not
+// عربي / English. A GET so it can also be a plain link when the script has not
 // run, and a POST from the header switch.
 Route::get('/language/{locale}', [Web\LocaleController::class, 'update'])->name('locale.update');
 
@@ -62,7 +62,7 @@ Route::middleware('guest')->group(function (): void {
         ->middleware('throttle:register')
         ->name('register.store');
 
-    // "Forgot password". Six an hour per address: the form sends mail, and mail
+    // «نسيت الباسورد». Six an hour per address: the form sends mail, and mail
     // to a stranger is the cheapest way to get a domain blacklisted.
     Route::get('/forgot-password', [Web\PasswordResetController::class, 'showRequest'])->name('password.request');
     Route::post('/forgot-password', [Web\PasswordResetController::class, 'sendLink'])
@@ -102,12 +102,15 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/checkout', [Web\CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout', [Web\CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     Route::get('/orders/{order:reference}', [Web\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order:reference}/receipt', [Web\ManualPaymentController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('orders.receipt');
     Route::post('/orders/{order:reference}/cancel', [Web\OrderController::class, 'cancel'])
         ->middleware('throttle:6,60')
         ->name('orders.cancel');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
 
-    // "My orders" in the mobile bottom bar needs its own address: the order list
+    // «طلباتي» in the mobile bottom bar needs its own address: the order list
     // lives inside the account page, and a link to a page with an anchor is
     // not the same thing as a page.
     Route::get('/account/orders', fn () => redirect()->to(route('account.show').'#orders'))
@@ -191,14 +194,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('notifications/webhook', [Admin\NotificationSettingController::class, 'registerWebhook'])->name('notifications.webhook');
     Route::delete('notifications/webhook', [Admin\NotificationSettingController::class, 'deleteWebhook'])->name('notifications.webhook.delete');
 
-    Route::get('addons', [Admin\AddonController::class, 'index'])->name('addons.index');
-    Route::post('addons', [Admin\AddonController::class, 'store'])->name('addons.store');
-    Route::post('addons/{slug}/toggle', [Admin\AddonController::class, 'toggle'])->name('addons.toggle');
-    Route::delete('addons/{slug}', [Admin\AddonController::class, 'destroy'])->name('addons.destroy');
 
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::get('settings/theme/{theme}', [Admin\SettingController::class, 'preview'])->name('settings.theme-preview');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+
+    Route::get('addons', [Admin\AddonController::class, 'index'])->name('addons.index');
+    Route::post('addons', [Admin\AddonController::class, 'store'])->name('addons.store');
+    Route::post('addons/{slug}/enable', [Admin\AddonController::class, 'enable'])->name('addons.enable');
+    Route::post('addons/{slug}/disable', [Admin\AddonController::class, 'disable'])->name('addons.disable');
+    Route::delete('addons/{slug}', [Admin\AddonController::class, 'destroy'])->name('addons.destroy');
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
@@ -211,6 +216,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('orders/{order}/confirm', [Admin\OrderController::class, 'confirm'])->name('orders.confirm');
     Route::post('orders/{order}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('orders/{order}/refund', [Admin\OrderController::class, 'refund'])->name('orders.refund');
+
+    Route::get('manual-payments', [Admin\ManualPaymentController::class, 'index'])->name('manual-payments.index');
+    Route::get('manual-payments/create', [Admin\ManualPaymentController::class, 'create'])->name('manual-payments.create');
+    Route::post('manual-payments', [Admin\ManualPaymentController::class, 'store'])->name('manual-payments.store');
+    Route::get('manual-payments/{method}/edit', [Admin\ManualPaymentController::class, 'edit'])->name('manual-payments.edit');
+    Route::put('manual-payments/{method}', [Admin\ManualPaymentController::class, 'update'])->name('manual-payments.update');
+    Route::delete('manual-payments/{method}', [Admin\ManualPaymentController::class, 'destroy'])->name('manual-payments.destroy');
+
+    Route::get('receipts', [Admin\ReceiptController::class, 'index'])->name('receipts.index');
+    Route::post('receipts/{receipt}/approve', [Admin\ReceiptController::class, 'approve'])->name('receipts.approve');
+    Route::post('receipts/{receipt}/reject', [Admin\ReceiptController::class, 'reject'])->name('receipts.reject');
 });
 
 /*

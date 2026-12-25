@@ -21,9 +21,9 @@ credit in the advisory if you want it.
 account. In production it is refused three times over: the app does not boot
 with it as the active gateway, `isConfigured()` answers false, and
 `parseWebhook()` rejects every event. It never signs with a value published in
-this repository. Replay it yourself: sign a webhook by hand with the value from
-`.env.example` and post it at a pending order — the app answers 404 and the order
-stays pending.
+this repository. `tests/Feature/PaymentGatewaySecurityTest.php` replays the
+attack — a hand-signed webhook using the value from `.env.example` — and expects
+a 404 with the order still pending.
 
 ## Dependencies
 

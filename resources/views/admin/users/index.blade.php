@@ -10,7 +10,7 @@
         <button class="btn-ghost">بحث</button>
     </form>
 
-    <section class="card overflow-hidden">
+    <section class="card overflow-hidden overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-ink-50 text-xs text-ink-500">
                 <tr>
@@ -18,7 +18,7 @@
                     <th class="px-3 py-3 text-start font-medium">الإيميل</th>
                     <th class="px-3 py-3 text-start font-medium">الأوردرات</th>
                     <th class="px-3 py-3 text-start font-medium">الصلاحية</th>
-                    <th class="px-5 py-3 text-start font-medium">تغيير</th>
+                    <th class="px-5 py-3 text-start font-medium">{{ __('admin.users.col_change') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -37,8 +37,8 @@
                                 @csrf
                                 @method('PATCH')
                                 <select name="role" class="input !w-28 !py-1.5 text-xs">
-                                    <option value="customer" @selected(! $user->isAdmin())>عميل</option>
-                                    <option value="admin" @selected($user->isAdmin())>إدارة</option>
+                                    <option value="customer" @selected(! $user->isAdmin())>{{ __('pages.product_page.customer') }}</option>
+                                    <option value="admin" @selected($user->isAdmin())>{{ __('admin.users.admin') }}</option>
                                 </select>
                                 <button class="text-xs text-brand-600 hover:underline">حفظ</button>
                             </form>

@@ -14,58 +14,58 @@ the reason in their config entry.
 Column A: what the provider requires legally.
 Column B: can an Egyptian individual **without a commercial registry** open it?
 
-Legend: yes / no / conditional or unverified · `doc` = taken from the
+Legend: ✅ yes · ❌ no · ⚠️ conditional or unverified · `doc` = taken from the
 provider's public documentation at build time · `unverified` = not confirmed.
 
 ### Egypt
 
 | Gateway | Driver | A — legal requirements | B — opens without a commercial registry? |
 | --- | --- | --- | --- |
-| Paymob | **implemented** `doc` | Commercial registry, tax card, owner national ID, bank account, KYC | conditional some wallet-only products onboard individuals; card acceptance needs the registry `unverified` |
-| Fawry | skeleton (inert) | Signed merchant agreement, commercial registry, tax card, bank account | no |
-| Kashier | **implemented** `doc` | Commercial registry, tax card, bank account, KYC | conditional `unverified` |
-| Paygeta | not implemented | Merchant account + KYC | conditional `unverified` — no public API docs at all |
-| Geidea | not implemented | Commercial registry, bank account | no |
-| Accept (Bank of Alexandria) | not implemented | Bank merchant account, registry, tax card | no |
-| Network International | not implemented | Enterprise merchant account | no |
-| PayTabs Egypt | not implemented | Registry, bank account, KYC | no |
-| Amazon Payment Services | not implemented | Registry, bank account, Amazon approval | no |
-| valU / Sympl (BNPL) | not implemented | Contract-based BNPL agreement | no |
+| Paymob | **implemented** `doc` | Commercial registry, tax card, owner national ID, bank account, KYC | ⚠️ some wallet-only products onboard individuals; card acceptance needs the registry `unverified` |
+| Fawry | skeleton (inert) | Signed merchant agreement, commercial registry, tax card, bank account | ❌ |
+| Kashier | **implemented** `doc` | Commercial registry, tax card, bank account, KYC | ⚠️ `unverified` |
+| Paygeta | not implemented | Merchant account + KYC | ⚠️ `unverified` — no public API docs at all |
+| Geidea | not implemented | Commercial registry, bank account | ❌ |
+| Accept (Bank of Alexandria) | not implemented | Bank merchant account, registry, tax card | ❌ |
+| Network International | not implemented | Enterprise merchant account | ❌ |
+| PayTabs Egypt | not implemented | Registry, bank account, KYC | ❌ |
+| Amazon Payment Services | not implemented | Registry, bank account, Amazon approval | ❌ |
+| valU / Sympl (BNPL) | not implemented | Contract-based BNPL agreement | ❌ |
 | InstaPay | not implemented | Not a merchant API — a rail used *inside* Paymob/Fawry/Kashier/Paygeta | — |
 
 ### Gulf
 
 | Gateway | Driver | A — legal requirements | B — opens for an Egyptian individual? |
 | --- | --- | --- | --- |
-| Tap | skeleton (inert) | Gulf entity (CR), bank account, KYC | no needs a Gulf company |
-| Moyasar | not implemented | Saudi CR | no |
-| HyperPay | not implemented | Gulf CR | no |
-| Telr | not implemented | UAE CR | no |
-| MyFatoorah | not implemented | Kuwaiti CR | no |
-| PayTabs (Gulf) | not implemented | Gulf CR | no |
+| Tap | skeleton (inert) | Gulf entity (CR), bank account, KYC | ❌ needs a Gulf company |
+| Moyasar | not implemented | Saudi CR | ❌ |
+| HyperPay | not implemented | Gulf CR | ❌ |
+| Telr | not implemented | UAE CR | ❌ |
+| MyFatoorah | not implemented | Kuwaiti CR | ❌ |
+| PayTabs (Gulf) | not implemented | Gulf CR | ❌ |
 
 ### Global
 
 | Gateway | Driver | A — legal requirements | B — opens for an Egyptian individual? |
 | --- | --- | --- | --- |
-| Stripe | **implemented** `doc` | A business in a Stripe-supported country | no Egypt is not supported; yes via a UAE entity |
-| PayPal | not implemented | PayPal business account | no receiving into an Egyptian account is restricted |
-| Adyen | not implemented | Enterprise contract | no |
-| Checkout.com | not implemented | Enterprise contract | no Egypt not covered |
-| Braintree | not implemented | Supported-country entity | no |
-| Paddle (merchant of record) | not implemented | Individual sellers accepted, tax details required | conditional **yes for individuals** — Paddle is the merchant of record; payouts need a bank/Payoneer `unverified` |
-| Lemon Squeezy (merchant of record) | not implemented | Individual sellers accepted | conditional **yes for individuals** `unverified` |
-| Gumroad | not implemented | Individual sellers | conditional yes, but it is a marketplace, not a payment API for a custom storefront |
+| Stripe | **implemented** `doc` | A business in a Stripe-supported country | ❌ Egypt is not supported; ✅ via a UAE entity |
+| PayPal | not implemented | PayPal business account | ❌ receiving into an Egyptian account is restricted |
+| Adyen | not implemented | Enterprise contract | ❌ |
+| Checkout.com | not implemented | Enterprise contract | ❌ Egypt not covered |
+| Braintree | not implemented | Supported-country entity | ❌ |
+| Paddle (merchant of record) | not implemented | Individual sellers accepted, tax details required | ⚠️ **yes for individuals** — Paddle is the merchant of record; payouts need a bank/Payoneer `unverified` |
+| Lemon Squeezy (merchant of record) | not implemented | Individual sellers accepted | ⚠️ **yes for individuals** `unverified` |
+| Gumroad | not implemented | Individual sellers | ⚠️ yes, but it is a marketplace, not a payment API for a custom storefront |
 
 ### Crypto
 
 | Gateway | Driver | A — legal requirements | B — opens for an Egyptian individual? |
 | --- | --- | --- | --- |
-| Binance Pay | **implemented** `doc` | Binance account + KYC | conditional **yes in many jurisdictions**, subject to Binance's country rules `unverified` |
-| Coinbase Commerce | **implemented** `doc` | Coinbase account | conditional **yes** for individuals `unverified` |
-| NOWPayments | **implemented** `doc` | Email + payout wallet, non-custodial | yes **yes** — no KYC for merchants, by design |
-| BTCPay Server | **implemented** `doc` | Self-hosted server + wallet | yes **yes** — no third party, no KYC |
-| Cryptomus | not implemented | Account + KYC | conditional `unverified` |
+| Binance Pay | **implemented** `doc` | Binance account + KYC | ⚠️ **yes in many jurisdictions**, subject to Binance's country rules `unverified` |
+| Coinbase Commerce | **implemented** `doc` | Coinbase account | ⚠️ **yes** for individuals `unverified` |
+| NOWPayments | **implemented** `doc` | Email + payout wallet, non-custodial | ✅ **yes** — no KYC for merchants, by design |
+| BTCPay Server | **implemented** `doc` | Self-hosted server + wallet | ✅ **yes** — no third party, no KYC |
+| Cryptomus | not implemented | Account + KYC | ⚠️ `unverified` |
 
 **The short answer for right now:** with no commercial registry, the realistic
 routes are the crypto rails (NOWPayments and BTCPay need no KYC at all) and the
@@ -76,14 +76,14 @@ and pay you out. Card acquiring in Egypt requires the registry.
 
 | Driver | Checkout | Webhook verification | Tested |
 | --- | --- | --- | --- |
-| `fakegateway` | local redirect | HMAC-SHA256 over the raw body (`X-Signature`) | yes |
-| `paymob` | auth token → order → payment key → iframe | HMAC-SHA512 over Paymob's documented key order | yes unit test builds the expected string independently |
-| `kashier` | hosted page with an order hash | HMAC-SHA256 over sorted `signatureKeys`, `x-kashier-signature` | yes matches Kashier's published test vector `606a8a…4bec` |
-| `stripe` | Checkout Session | `Stripe-Signature: t=…,v1=…`, HMAC-SHA256 of `{t}.{body}`, 5-minute tolerance | yes including stale-timestamp rejection |
-| `nowpayments` | invoice | HMAC-SHA512 over the payload with sorted keys, `x-nowpayments-sig` | yes |
-| `coinbase` | charge | HMAC-SHA256 of the raw body, `X-CC-Webhook-Signature` | yes |
-| `btcpay` | invoice | `BTCPay-Sig: sha256=…` over the raw body | yes |
-| `binancepay` | order | HMAC-SHA512 of `timestamp\nnonce\nbody\n` | yes |
+| `fakegateway` | local redirect | HMAC-SHA256 over the raw body (`X-Signature`) | ✅ |
+| `paymob` | auth token → order → payment key → iframe | HMAC-SHA512 over Paymob's documented key order | ✅ unit test builds the expected string independently |
+| `kashier` | hosted page with an order hash | HMAC-SHA256 over sorted `signatureKeys`, `x-kashier-signature` | ✅ matches Kashier's published test vector `606a8a…4bec` |
+| `stripe` | Checkout Session | `Stripe-Signature: t=…,v1=…`, HMAC-SHA256 of `{t}.{body}`, 5-minute tolerance | ✅ including stale-timestamp rejection |
+| `nowpayments` | invoice | HMAC-SHA512 over the payload with sorted keys, `x-nowpayments-sig` | ✅ |
+| `coinbase` | charge | HMAC-SHA256 of the raw body, `X-CC-Webhook-Signature` | ✅ |
+| `btcpay` | invoice | `BTCPay-Sig: sha256=…` over the raw body | ✅ |
+| `binancepay` | order | HMAC-SHA512 of `timestamp\nnonce\nbody\n` | ✅ |
 | `tap`, `fawry` | — | **refuse to run** until their signature scheme is confirmed | — |
 
 None of the real drivers has been run against a provider sandbox: that needs

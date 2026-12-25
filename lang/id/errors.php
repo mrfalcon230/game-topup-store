@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Kamu yakin?',
     'confirm_cancel' => 'Batal',
     'confirm_ok' => 'Ya, lanjut',
+    'forbidden_action_lead' => 'Peranmu di panel tidak mengizinkan tindakan ini. Kalau kamu membutuhkannya, mintalah ke yang mengelola peran.',
+    'forbidden_action_title' => 'Kamu tidak punya izin untuk ini',
 ];

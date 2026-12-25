@@ -218,6 +218,15 @@ function renderBadge() {
     document.querySelectorAll('[data-cart-count]').forEach((node) => {
         node.textContent = String(cart.count);
         node.hidden = cart.count === 0;
+
+        // The number is the button's visible text, so the accessible name has
+        // to contain it; a name of «السلة» alone fails the audit and reads
+        // wrong to a screen reader anyway.
+        const link = node.closest('a[data-cart-label]');
+
+        if (link) {
+            link.setAttribute('aria-label', `${link.dataset.cartLabel}: ${cart.count}`);
+        }
     });
 }
 

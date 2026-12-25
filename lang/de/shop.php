@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Spielkarten und Abos',
-
     'nav' => [
         'all_cards' => 'Alle Karten',
         'menu' => 'Menü',
@@ -21,7 +20,6 @@ return [
         'theme' => 'Design',
         'currency' => 'Währung',
     ],
-
     'footer' => [
         'shop' => 'Shop',
         'account' => 'Mein Konto',
@@ -38,8 +36,8 @@ return [
         'track' => 'Bestellung verfolgen',
         'rights' => 'Alle Rechte vorbehalten',
         'blurb' => 'Spielkarten und digitale Abos, der Code ist in Sekunden da.',
+        'developer_aria' => 'Entwickelt von Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Jedes Konto in Sekunden aufladen',
@@ -47,13 +45,11 @@ return [
         'cta' => 'Karten ansehen',
         'micro' => 'Sofortige Lieferung · Lokale Zahlung · Geld-zurück-Garantie',
     ],
-
     'trust' => [
         'instant' => 'Sofortige Lieferung',
         'local_payment' => 'Lokale Zahlung',
         'refund' => 'Geld-zurück-Garantie',
     ],
-
     'product' => [
         'price' => 'Preis',
         'includes_fees' => 'Alle Gebühren enthalten.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'Nutzung',
         'one_time' => 'Einmalig',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Direkte Aufladung',
@@ -86,7 +81,6 @@ return [
         'badge' => 'Aufladung per ID',
         'account_line' => 'Dem Konto gutgeschrieben',
     ],
-
     'code' => [
         'title' => 'Karte :name',
         'format' => 'Digitaler Code',
@@ -96,7 +90,6 @@ return [
         'badge' => 'Code-Karte',
         'account_line' => 'Code bereit',
     ],
-
     'cart' => [
         'title' => 'Warenkorb',
         'subtitle' => 'Prüfe deine Bestellung, bevor du zahlst.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'Zur Kasse',
         'keep_shopping' => 'Weiter einkaufen',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => 'vor :count Minuten',
@@ -120,4 +112,8 @@ return [
         'days_ago' => 'vor :count Tagen',
         'just_now' => 'gerade eben',
     ],
+    'nav.aria' => 'Navigation',
+    'nav.home' => 'Start',
+    'nav.orders' => 'Meine Bestellungen',
+    'nav.store' => 'Shop',
 ];

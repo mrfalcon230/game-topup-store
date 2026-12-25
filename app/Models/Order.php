@@ -106,6 +106,19 @@ class Order extends Model
         return $this->hasOne(Payment::class);
     }
 
+    /** @return HasMany<PaymentReceipt, $this> */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(PaymentReceipt::class)->latest('id');
+    }
+
+    public function latestReceipt(): ?PaymentReceipt
+    {
+        return $this->relationLoaded('receipts')
+            ? $this->receipts->first()
+            : $this->receipts()->first();
+    }
+
     public function discountCode(): BelongsTo
     {
         return $this->belongsTo(DiscountCode::class);
@@ -119,6 +132,11 @@ class Order extends Model
     public function isPending(): bool
     {
         return $this->status === OrderStatus::Pending;
+    }
+
+    public function isAwaitingReview(): bool
+    {
+        return $this->status === OrderStatus::AwaitingReview;
     }
 
     public function isPaid(): bool

@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => '게임 카드와 구독',
-
     'nav' => [
         'all_cards' => '모든 카드',
         'menu' => '메뉴',
@@ -21,7 +20,6 @@ return [
         'theme' => '테마',
         'currency' => '통화',
     ],
-
     'footer' => [
         'shop' => '스토어',
         'account' => '내 계정',
@@ -38,8 +36,8 @@ return [
         'track' => '주문 조회',
         'rights' => '모든 권리 보유',
         'blurb' => '게임 카드와 디지털 구독. 코드는 몇 초 만에 도착해요.',
+        'developer_aria' => '만든 사람: Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => '어떤 계정이든 몇 초 만에 충전',
@@ -47,13 +45,11 @@ return [
         'cta' => '카드 보기',
         'micro' => '즉시 발송 · 현지 결제 · 환불 보장',
     ],
-
     'trust' => [
         'instant' => '즉시 발송',
         'local_payment' => '현지 결제',
         'refund' => '환불 보장',
     ],
-
     'product' => [
         'price' => '가격',
         'includes_fees' => '수수료가 모두 포함돼 있어요.',
@@ -76,7 +72,6 @@ return [
         'usage' => '사용',
         'one_time' => '1회용',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => '바로 충전',
@@ -86,7 +81,6 @@ return [
         'badge' => 'ID 충전',
         'account_line' => '계정에 반영됨',
     ],
-
     'code' => [
         'title' => ':name 카드',
         'format' => '디지털 코드',
@@ -96,7 +90,6 @@ return [
         'badge' => '코드 카드',
         'account_line' => '코드 준비됨',
     ],
-
     'cart' => [
         'title' => '장바구니',
         'subtitle' => '결제 전에 주문을 확인해 주세요.',
@@ -112,7 +105,6 @@ return [
         'checkout' => '결제하기',
         'keep_shopping' => '계속 쇼핑하기',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count분 전',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count일 전',
         'just_now' => '방금',
     ],
+    'nav.aria' => '탐색',
+    'nav.home' => '홈',
+    'nav.orders' => '내 주문',
+    'nav.store' => '스토어',
 ];

@@ -29,4 +29,6 @@ return [
     'confirm_title' => 'Bạn chắc chưa?',
     'confirm_cancel' => 'Huỷ',
     'confirm_ok' => 'Vâng, tiếp tục',
+    'forbidden_action_lead' => 'Vai trò của bạn trong bảng quản trị không cho phép thao tác này. Nếu cần, hãy hỏi người quản lý vai trò.',
+    'forbidden_action_title' => 'Bạn không có quyền cho việc này',
 ];

@@ -6,7 +6,6 @@
 return [
     'brand' => 'Topup',
     'tagline' => 'Kartu game dan langganan',
-
     'nav' => [
         'all_cards' => 'Semua kartu',
         'menu' => 'Menu',
@@ -21,7 +20,6 @@ return [
         'theme' => 'Tema',
         'currency' => 'Mata uang',
     ],
-
     'footer' => [
         'shop' => 'Toko',
         'account' => 'Akun saya',
@@ -38,8 +36,8 @@ return [
         'track' => 'Lacak pesanan',
         'rights' => 'Hak cipta dilindungi',
         'blurb' => 'Kartu game dan langganan digital: kode datang dalam hitungan detik.',
+        'developer_aria' => 'Dikembangkan oleh Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Isi ulang akun apa pun dalam hitungan detik',
@@ -47,13 +45,11 @@ return [
         'cta' => 'Lihat kartunya',
         'micro' => 'Kirim langsung · Pembayaran lokal · Jaminan uang kembali',
     ],
-
     'trust' => [
         'instant' => 'Kirim langsung',
         'local_payment' => 'Pembayaran lokal',
         'refund' => 'Jaminan uang kembali',
     ],
-
     'product' => [
         'price' => 'Harga',
         'includes_fees' => 'Semua biaya sudah termasuk.',
@@ -76,7 +72,6 @@ return [
         'usage' => 'Pemakaian',
         'one_time' => 'Sekali pakai',
     ],
-
     'topup' => [
         'title' => ':name',
         'format' => 'Isi ulang langsung',
@@ -86,7 +81,6 @@ return [
         'badge' => 'Isi ulang lewat ID',
         'account_line' => 'Masuk ke akun',
     ],
-
     'code' => [
         'title' => 'Kartu :name',
         'format' => 'Kode digital',
@@ -96,7 +90,6 @@ return [
         'badge' => 'Kartu dengan kode',
         'account_line' => 'Kode siap',
     ],
-
     'cart' => [
         'title' => 'Keranjang',
         'subtitle' => 'Periksa pesanan sebelum bayar.',
@@ -112,7 +105,6 @@ return [
         'checkout' => 'Lanjut ke pembayaran',
         'keep_shopping' => 'Lanjut belanja',
     ],
-
     'common' => [
         'currency_egp' => 'EGP',
         'minutes_ago' => ':count menit lalu',
@@ -120,4 +112,8 @@ return [
         'days_ago' => ':count hari lalu',
         'just_now' => 'baru saja',
     ],
+    'nav.aria' => 'Navigasi',
+    'nav.home' => 'Beranda',
+    'nav.orders' => 'Pesanan saya',
+    'nav.store' => 'Toko',
 ];

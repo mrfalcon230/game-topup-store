@@ -10,5 +10,5 @@
     <span class="ad-state__icon" aria-hidden="true">!</span>
     <p class="ad-state__title">{{ $title }}</p>
     <p class="ad-state__body">{{ $body }}</p>
-    <button type="button" data-reload class="btn-ghost mt-2 text-xs">حدّث الصفحة</button>
+    <button type="button" data-reload class="btn-ghost mt-2 text-xs">{{ __('admin.partials.reload') }}</button>
 </div>

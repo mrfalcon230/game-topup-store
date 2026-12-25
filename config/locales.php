@@ -26,13 +26,10 @@ return [
     ],
 
     // Named by the map, not yet chargeable: the seeder for these comes next.
-    'pending_currencies' => [
-        'LBP', 'IQD', 'SYP', 'YER', 'SDG', 'LYD', 'TND', 'DZD', 'MAD',
-        'GBP', 'CAD', 'AUD', 'NZD', 'ZAR', 'NGN', 'KES', 'GHS', 'SGD', 'MYR', 'PHP',
-        'INR', 'PKR', 'BDT', 'HKD', 'CHF', 'MXN', 'ARS', 'CLP', 'COP', 'PEN',
-        'BRL', 'TRY', 'RUB', 'UAH', 'PLN', 'SEK', 'NOK', 'DKK', 'CZK', 'HUF',
-        'RON', 'IDR', 'THB', 'VND', 'JPY', 'KRW', 'CNY', 'TWD', 'ILS', 'IRR',
-    ],
+    // Every currency the country map points at now ships in App\Enums\Currency,
+    // so nothing is waiting to be built. A code added here must not also exist
+    // there: LocaleMapTest fails on a plan that has already been delivered.
+    'pending_currencies' => [],
 
     'countries' => [
         'EG' => ['ar', 'EGP'],

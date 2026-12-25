@@ -44,7 +44,7 @@ away from being reachable.
 | `slug` | yes | Lower-case letters, digits and single dashes: `^[a-z0-9]+(-[a-z0-9]+)*$`. Becomes the folder name. |
 | `version` | yes | `1.0.0` style. |
 | `author` | no | Shown in the panel. |
-| `description` | no | One line, shown in the panel. |
+| `description` | no | One line, or a map of language code to line: `{"en": "...", "ar": "..."}`. The panel shows the reader's language and falls back to English. |
 | `requires` | yes | The oldest store version this addon runs on. Compared against `config('addons.store_version')`. |
 | `provides` | no | The hooks the addon uses. Every name must be a real hook, so a typo fails at install time instead of quietly never running. |
 | `permissions` | no | Any of `network`, `filesystem`, `database`, `mail`, `queue`, `cache`. Informational. |
@@ -56,7 +56,10 @@ away from being reachable.
     "slug": "example-badge",
     "version": "1.0.0",
     "author": "Topup",
-    "description": "Puts a badge on a discounted product card.",
+    "description": {
+        "en": "Puts a badge on a discounted product card.",
+        "ar": "بيحط شارة على كارت المنتج اللي عليه خصم."
+    },
     "requires": "1.0.0",
     "provides": ["storefront.head", "product.price"],
     "permissions": [],
@@ -115,7 +118,7 @@ opinion" and leaves the value as the previous listener left it.
 | Hook | Fires | Value | Context |
 | --- | --- | --- | --- |
 | `product.price` | while a product card or product page works out its price | `array{minor, currency, compare_at_minor, badge}` | `product` |
-| `checkout.before` | after the cart is priced, before the order row is written | `array{items, subtotal_minor, currency, discount_minor}` | `request`, `user` |
+| `checkout.before` | after the cart is validated, before the order row is written | list of item lines (`product_id`, `quantity`, `player_id`) | `request`, `user` |
 | `checkout.after` | right after the order is stored | `App\Models\Order` | `request` |
 | `order.paid` | when a payment is confirmed, before fulfilment | `App\Models\Order` | `payment` |
 | `order.fulfilled` | when the order is marked delivered | `App\Models\Order` | `codes` |
@@ -125,7 +128,6 @@ opinion" and leaves the value as the previous listener left it.
 | `payment.gateways` | while the checkout collects the methods it can offer | `key => label` | `order` |
 | `supplier.drivers` | while the supplier sync resolves a driver | `key => class` | none |
 | `theme.tokens` | after the theme file is linked, before `</head>` | CSS text | `theme` |
-| `notification.channels` | while the notifier works out where a message can go | `key => class` | `order`, `event` |
 | `product.tabs` | while a product page builds its tab strip | list of `{id, label, html}` | `product` |
 
 ### Order

@@ -1,25 +1,38 @@
 <?php
 
-/** Same keys as lang/ar/shop.php. A missing key shows the Arabic one. */
 return [
     'brand' => 'Topup',
-    'tagline' => 'Game cards and subscriptions',
-
-    'nav' => [
-        'all_cards' => 'All cards',
-        'menu' => 'Menu',
-        'how_it_works' => 'How it works',
-        'search' => 'Search a card, a game or a platform',
-        'search_label' => 'Search',
-        'cart' => 'Cart',
-        'account' => 'Account',
-        'login' => 'Sign in',
-        'logout' => 'Sign out',
-        'language' => 'Language',
-        'theme' => 'Theme',
-        'currency' => 'Currency',
+    'cart' => [
+        'title' => 'Cart',
+        'subtitle' => 'Review your order before you pay.',
+        'empty' => 'Your cart is empty.',
+        'product' => 'Product',
+        'player_id_col' => 'Player ID',
+        'quantity' => 'Quantity',
+        'total' => 'Total',
+        'remove' => 'Remove',
+        'summary' => 'Order summary',
+        'items' => 'Items',
+        'shipping' => 'Delivery',
+        'checkout' => 'Checkout',
+        'keep_shopping' => 'Keep shopping',
     ],
-
+    'code' => [
+        'title' => ':name gift card',
+        'format' => 'Digital code',
+        'delivery' => 'Instant',
+        'usage' => 'One time',
+        'note' => 'The code appears on your order page as soon as the payment is confirmed.',
+        'badge' => 'Gift card',
+        'account_line' => 'Code ready',
+    ],
+    'common' => [
+        'currency_egp' => 'EGP',
+        'minutes_ago' => ':count minutes ago',
+        'hours_ago' => ':count hours ago',
+        'days_ago' => ':count days ago',
+        'just_now' => 'just now',
+    ],
     'footer' => [
         'shop' => 'Shop',
         'account' => 'My account',
@@ -36,8 +49,8 @@ return [
         'track' => 'Track an order',
         'rights' => 'All rights reserved',
         'blurb' => 'Game cards and digital subscriptions, delivered to your order page in seconds.',
+        'developer_aria' => 'Developed by Mahmoud Gamal',
     ],
-
     'hero' => [
         'kicker' => 'PlayStation · Xbox · Steam',
         'title' => 'Top up any account in seconds',
@@ -45,13 +58,24 @@ return [
         'cta' => 'Browse the cards',
         'micro' => 'Instant delivery · Local payment · Refund guarantee',
     ],
-
-    'trust' => [
-        'instant' => 'Instant delivery',
-        'local_payment' => 'Local payment',
-        'refund' => 'Refund guarantee',
+    'nav' => [
+        'all_cards' => 'All cards',
+        'menu' => 'Menu',
+        'how_it_works' => 'How it works',
+        'search' => 'Search a card, a game or a platform',
+        'search_label' => 'Search',
+        'cart' => 'Cart',
+        'account' => 'My account',
+        'login' => 'Sign in',
+        'logout' => 'Sign out',
+        'language' => 'Language',
+        'theme' => 'Theme',
+        'currency' => 'Currency',
+        'aria' => 'Navigation',
+        'home' => 'Home',
+        'orders' => 'My orders',
+        'store' => 'Store',
     ],
-
     'product' => [
         'price' => 'Price',
         'includes_fees' => 'All fees included.',
@@ -74,7 +98,7 @@ return [
         'usage' => 'Usage',
         'one_time' => 'One time',
     ],
-
+    'tagline' => 'Game cards and subscriptions',
     'topup' => [
         'title' => ':name',
         'format' => 'Direct top-up',
@@ -84,38 +108,9 @@ return [
         'badge' => 'Player ID top-up',
         'account_line' => 'Added to the account',
     ],
-
-    'code' => [
-        'title' => ':name gift card',
-        'format' => 'Digital code',
-        'delivery' => 'Instant',
-        'usage' => 'One time',
-        'note' => 'The code appears on your order page as soon as the payment is confirmed.',
-        'badge' => 'Gift card',
-        'account_line' => 'Code ready',
-    ],
-
-    'cart' => [
-        'title' => 'Cart',
-        'subtitle' => 'Review your order before you pay.',
-        'empty' => 'Your cart is empty.',
-        'product' => 'Product',
-        'player_id_col' => 'Player ID',
-        'quantity' => 'Quantity',
-        'total' => 'Total',
-        'remove' => 'Remove',
-        'summary' => 'Order summary',
-        'items' => 'Items',
-        'shipping' => 'Delivery',
-        'checkout' => 'Checkout',
-        'keep_shopping' => 'Keep shopping',
-    ],
-
-    'common' => [
-        'currency_egp' => 'EGP',
-        'minutes_ago' => ':count minutes ago',
-        'hours_ago' => ':count hours ago',
-        'days_ago' => ':count days ago',
-        'just_now' => 'just now',
+    'trust' => [
+        'instant' => 'Instant delivery',
+        'local_payment' => 'Local payment',
+        'refund' => 'Refund guarantee',
     ],
 ];

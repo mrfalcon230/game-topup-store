@@ -29,4 +29,6 @@ return [
     'confirm_title' => '你确定吗？',
     'confirm_cancel' => '取消',
     'confirm_ok' => '是的，继续',
+    'forbidden_action_lead' => '你在后台的角色不允许这个操作。如果确实需要，请找管理角色的人开通。',
+    'forbidden_action_title' => '你没有这项权限',
 ];

@@ -19,7 +19,15 @@ class MaintenanceMode
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Setting::get('maintenance_mode', '0') !== '1') {
+        // Before the first migration there is no settings table at all: a
+        // fresh upload has to reach the installer, not a stack trace.
+        try {
+            $mode = Setting::get('maintenance_mode', '0');
+        } catch (\Throwable) {
+            return $next($request);
+        }
+
+        if ($mode !== '1') {
             return $next($request);
         }
 

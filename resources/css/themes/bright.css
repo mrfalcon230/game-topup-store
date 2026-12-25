@@ -1,12 +1,10 @@
 /* ==========================================================================
-   bright: light and colourful. Measured from G2A: a pale blue floor, white
-   cards, a strong blue accent, 8px radii and clearer borders. It reads as an
-   entertainment shop, not a settings page.
+   bright : فاتح / ملوّن
+   مقيس من G2A: أرضية فاتحة مايلة للأزرق، كروت بيضاء، أكسنت أزرق قوي،
+   radius ٨px وحدود أوضح. بيقرا كمتجر ترفيه مش كصفحة إعدادات.
    ========================================================================== */
-[data-theme="bright"] {
+html[data-theme="bright"] {
     --bg: #EDF1FA;
-    /* Measured on the footer's own background: 6.7:1 on white, 7.2:1 on the dark. */
-    --dev-link: #1D4ED8;
     --section: #FFFFFF;
     --card: #FFFFFF;
     --panel: #F3F6FE;

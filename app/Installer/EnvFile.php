@@ -71,6 +71,12 @@ final class EnvFile
      */
     public function put(array $values): void
     {
+        // The .env being replaced may hold a working database password, mail
+        // credentials and an app key. A copy is taken before anything is
+        // written, and a copy that fails stops the write: losing settings is
+        // not something the installer gets to do.
+        $this->backup();
+
         $lines = $this->lines();
         $appended = [];
 
@@ -119,6 +125,25 @@ final class EnvFile
         }
 
         @chmod($this->path, 0600);
+    }
+
+    /**
+     * Copies the current file next to itself, stamped, so a half-finished
+     * install can always be put back the way it was.
+     */
+    private function backup(): void
+    {
+        if (! $this->exists()) {
+            return;
+        }
+
+        $target = $this->path.'.backup-'.now()->format('Ymd-His');
+
+        if (! @copy($this->path, $target)) {
+            throw new \RuntimeException('مش قادر آخد نسخة احتياطية من ملف .env قبل الكتابة. العملية اتوقفت.');
+        }
+
+        @chmod($target, 0600);
     }
 
     /**

@@ -48,7 +48,7 @@
                                             name="credentials[{{ $field }}]"
                                             rows="4"
                                             autocomplete="off"
-                                            placeholder="{{ ($setting?->maskedCredentials()[$field] ?? '') ?: '-----BEGIN PRIVATE KEY-----' }}"
+                                            placeholder="{{ ($setting?->maskedCredentials()[$field] ?? '') ?: 'paste the service account JSON' }}"
                                         ></textarea>
                                     @else
                                         <input

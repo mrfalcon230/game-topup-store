@@ -1237,15 +1237,15 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .tu-pcard__b { display: flex; flex-direction: column; flex: 1; gap: 2px; padding: 8px var(--s-10) var(--s-10); }
 .tu-pcard__t {
-    /* 14/20: the card's own title was 12px under a 14px paragraph, so the
-       weakest thing in the card was the name of the product. */
-    font-size: var(--s-14); line-height: var(--s-20); font-weight: 600; color: var(--fg);
+    /* 16/1.35: the name of the product is the one line a shopper reads before
+       the price, so it is not the smallest text in the card. */
+    font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--fg);
     margin: 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     text-overflow: ellipsis; word-break: normal;
     /* Two lines reserved whether the title needs one or two: a card whose name
        is short used to sit its price higher than the card beside it. */
-    min-height: calc(var(--s-20) * 2);
+    min-height: 44px;
 }
 .tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin: auto 0 0; padding-top: 0; flex-wrap: nowrap; white-space: nowrap; font-size: var(--s-11); line-height: var(--s-15); }
 .tu-pcard__p b { font: 700 var(--s-13)/var(--s-16) 'Inter', sans-serif; color: var(--fg); font-variant-numeric: tabular-nums; }

@@ -15,7 +15,7 @@ use PlayerVerify\Support\ProviderResult;
  * Measured 2025-12-25 from an Egyptian-facing page:
  *   POST https://shop2game.com/api/auth/player_id_login
  *   {"app_id":100067,"login_id":"608823917","app_server_id":0}
- *   -> {"nickname":"متجرM8N","region":"EG"}   (verified in a real browser)
+ *   -> {"nickname":"<shop name>","region":"EG"}   (verified in a real browser)
  *
  * IMPORTANT: the endpoint sits behind DataDome. From a plain server call you
  * usually get HTTP 403 with a captcha-delivery.com URL. The block is tied to

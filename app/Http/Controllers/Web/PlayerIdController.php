@@ -10,14 +10,14 @@ use Illuminate\Http\Request;
 use PlayerVerify\Contracts\PlayerIdVerifier;
 
 /**
- * «اتأكد من الـID» next to the ID field on the cart.
+ * "Check the ID" next to the ID field on the cart.
  *
  * The button exists because a typo in a player ID sends someone else's account
  * the credit and there is no way back. What it must never do is refuse a real
  * account: a provider that is blocked, rate limited or simply unsure answers
  * UNVERIFIED, the buyer carries on to checkout, and the order is flagged for a
  * human to look at before the top-up. Only a provider that actually knows the
- * answer (trustsNegative) can produce «الحساب مش موجود».
+ * answer (trustsNegative) can produce "account not found".
  */
 final class PlayerIdController extends Controller
 {

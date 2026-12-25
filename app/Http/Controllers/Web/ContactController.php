@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The contact form. It replaces a support address nobody owns: the message
- * lands in the database, shows up under «رسايل العملاء» in the panel, and the
+ * lands in the database, shows up under "customer messages" in the panel, and the
  * visitor gets a receipt line on the page instead of a promise about email.
  */
 class ContactController extends Controller

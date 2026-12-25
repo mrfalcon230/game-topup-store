@@ -64,7 +64,7 @@ Product: `playstation-us-50-usd-gift-card/N70017413V/p/`.
 - Colors: body text `#404553`, heading `#101628`, CTA `#0057FF`, alt surface `#F7F8FA`; brand header yellow (screenshot).
 - Radii: `12px` (18), `16px` (11), `999px` (6), `10px` (3).
 - H1 is only **16px/500** — Arabic commerce keeps the product title small and puts weight on price and CTA instead.
-- Mobile (RTL): yellow header row with location + menu, search row with wishlist heart at the inline-start, breadcrumb, full-bleed art, then a **sticky bottom bar with quantity stepper + "أضف للعربة"** and a **5-item bottom tab bar** (الرئيسية / الفئات / توفير أكثر / الحساب / عربة التسوق) with the home item on the right.
+- Mobile (RTL): yellow header row with location + menu, search row with wishlist heart at the inline-start, breadcrumb, full-bleed art, then a **sticky bottom bar with quantity stepper + "Add to cart"** and a **5-item bottom tab bar** (Home / Categories / Save more / Account / Cart) with the home item on the right.
 - No text-overflow on Arabic titles; the whole page is mirrored including icon order.
 
 ### Amazon.eg — attempted, not captured

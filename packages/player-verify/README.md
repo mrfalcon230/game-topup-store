@@ -1,46 +1,43 @@
-# التحقق من اسم اللاعب من الـID — Free Fire و PUBG Mobile
+# Player name lookup by ID — Free Fire and PUBG Mobile
 
-حزمة PHP جاهزة للتركيب في مشروع Laravel، مع سلسلة مصادر بديلة وكاش ومعالجة أخطاء.
+A PHP package ready to drop into a Laravel project, with a fallback provider chain, caching and error handling.
 
-**الخلاصة قبل أي حاجة:** مفيش مصدر مجاني بيشتغل من سيرفر عادي بشكل مضمون. المصدرين الرسميين
-(Garena shop2game و Midasbuy) بيشتغلوا في متصفح حقيقي بس، والـ APIs المجانية اللي بتلم
-منهم بترجع أسماء فاضية أو بتقع. التفاصيل بالقياسات تحت، والكود بيغطي الحالتين: بيشتغل
-لما المصدر يسمح، وبيقول "مش متأكد" بدل ما يقول "الحساب مش موجود" لما المصدر يرفض.
+**The summary before anything else:** no free source works reliably from an ordinary server. The two official sources (Garena shop2game and Midasbuy) work only in a real browser, and the free APIs that scrape them return empty names or fall over. The measurements are below, and the code covers both cases: it works when the source allows it, and it says "unverified" instead of "account not found" when the source refuses.
 
 ---
 
-## 1. الملفات
+## 1. Files
 
 ```
 player-verify/
-├── bootstrap.php                 تحميل بدون Composer
+├── bootstrap.php                 loading without Composer
 ├── composer.json                 PSR-4 + Laravel auto-discovery
-├── config/player-verify.php      إعدادات Laravel
+├── config/player-verify.php      Laravel configuration
 ├── src/
-│   ├── Contracts/PlayerIdVerifier.php   الواجهة المطلوبة: verify(string $game, string $playerId): array
+│   ├── Contracts/PlayerIdVerifier.php   the required interface: verify(string $game, string $playerId): array
 │   ├── Contracts/GameProvider.php
 │   ├── Contracts/CacheStore.php
-│   ├── PlayerVerifyManager.php   السلسلة + الكاش + try/catch
-│   ├── Factory.php               يبني المدير من مصفوفة إعدادات
+│   ├── PlayerVerifyManager.php   the chain + cache + try/catch
+│   ├── Factory.php               builds the manager from a config array
 │   ├── Providers/
-│   │   ├── Shop2GameProvider.php     Garena الرسمي (Free Fire)
-│   │   ├── CodashopProvider.php      Codashop (Free Fire، حسب الدولة)
+│   │   ├── Shop2GameProvider.php     Garena official (Free Fire)
+│   │   ├── CodashopProvider.php      Codashop (Free Fire, per country)
 │   │   ├── MidasbuyProvider.php      Midasbuy (PUBG Mobile)
-│   │   ├── EvogamestoreProvider.php  GameCheck بمفتاح
-│   │   └── GameIdCheckerProvider.php GameIDChecker بمفتاح
-│   ├── Support/Http.php          cURL + كوكيز + timeout
+│   │   ├── EvogamestoreProvider.php  GameCheck, with a key
+│   │   └── GameIdCheckerProvider.php GameIDChecker, with a key
+│   ├── Support/Http.php          cURL + cookies + timeout
 │   ├── Support/ArrayCache.php
-│   └── Laravel/                  ServiceProvider + كاش لارافيل
+│   └── Laravel/                  ServiceProvider + Laravel cache
 ├── examples/PlayerVerifyController.php
 └── tests/
-    ├── unit.php                  اختبارات بدون شبكة
-    └── run.php                   اختبار حقيقي على السيرفر
+    ├── unit.php                  offline checks
+    └── run.php                   a real check against the live source
 ```
 
-## 2. التركيب في لارافيل
+## 2. Installing into Laravel
 
 ```bash
-# انسخ مجلد player-verify إلى المشروع، أو اضبطه كـ path repository
+# copy the player-verify folder into the project, or wire it as a path repository
 composer dump-autoload
 php artisan vendor:publish --tag=player-verify-config
 ```
@@ -52,21 +49,21 @@ PLAYER_VERIFY_DRIVER=shop2game,codashop
 PLAYER_VERIFY_TIMEOUT=6
 PLAYER_VERIFY_CACHE_TTL=600
 
-# لو هتستخدم مصدر بمفتاح
+# if you use a provider that needs a key
 PLAYER_VERIFY_KEY=
 PLAYER_VERIFY_URL=
 
-# اختياري: كوكي + client id لمصدر shop2game (لازم يتاخدوا من نفس IP السيرفر)
+# optional: cookie + client id for the shop2game provider (both must come from the server's own IP)
 PLAYER_VERIFY_SHOP2GAME_COOKIE=
 PLAYER_VERIFY_SHOP2GAME_CLIENTID=
 
-# اختياري: بيانات جلسة Midasbuy لو عايز تجرب مسار PUBG المباشر
+# optional: Midasbuy session values, if you want to try the direct PUBG path
 PLAYER_VERIFY_MIDASBUY_KEY=
 PLAYER_VERIFY_MIDASBUY_IV=
 PLAYER_VERIFY_MIDASBUY_CTOKEN=
 ```
 
-في الكنترولر:
+In a controller:
 
 ```php
 use PlayerVerify\Contracts\PlayerIdVerifier;
@@ -82,7 +79,7 @@ public function check(Request $request, PlayerIdVerifier $verifier)
 }
 ```
 
-بدون لارافيل (استضافة عادية):
+Without Laravel (plain hosting):
 
 ```php
 require 'player-verify/bootstrap.php';
@@ -95,79 +92,70 @@ $verifier = PlayerVerify\Factory::make([
 $result = $verifier->verify('freefire', '608823917');
 ```
 
-## 3. قواعد لازم تتطبق في الواجهة
+## 3. Rules the interface has to follow
 
-| code | معناه | اللي يتقال للعميل |
+| code | Meaning | What the customer is told |
 |---|---|---|
-| `SUCCESS` | لقينا الاسم | اعرض الاسم واطلب تأكيده قبل الدفع |
-| `NOT_FOUND` | مصدر موثوق قال الحساب مش موجود | "اتأكد من الـID" |
-| `UNVERIFIED` | مصادرنا مش قادرة تجيب إجابة دلوقتي | "مش قادرين نتأكد دلوقتي، هنراجع قبل التنفيذ" |
-| `RATE_LIMITED` | وصلنا حد المصدر | زي UNVERIFIED |
-| `INVALID_INPUT` | الـID غلط في الشكل | "الـID أرقام بس من 6 لـ15 رقم" |
+| `SUCCESS` | the name was found | show the name and ask for confirmation before payment |
+| `NOT_FOUND` | a trusted source said the account does not exist | "check the ID" |
+| `UNVERIFIED` | our sources cannot answer right now | "we cannot confirm right now, we will check before fulfilling" |
+| `RATE_LIMITED` | the source's limit was reached | same as UNVERIFIED |
+| `INVALID_INPUT` | the ID is the wrong shape | "the ID is digits only, 6 to 15 of them" |
 
-`UNVERIFIED` مش فشل ومش "الحساب مش موجود". لو حولته لـ"مش موجود" هتخسر عميل حقيقي
-بسبب عطل عند طرف تالت. الكود بيعمل كده تلقائي.
+`UNVERIFIED` is not a failure and not "the account does not exist". Turning it into "not found" loses a real customer because of a third party's outage. The code does this automatically.
 
-## 4. القياسات (25 ديسمبر 2025)
+## 4. Measurements (25 December 2025)
 
-| المصدر | مفتاح؟ | النتيجة الفعلية | صالح للسيرفر؟ |
+| Source | Key? | Actual result | Fit for a server? |
 |---|---|---|---|
-| shop2game.com (Garena الرسمي) | لا | شغال في المتصفح، رجّع اسم حقيقي | لا: DataDome 403 |
-| Midasbuy getCharac (PUBG) | لا | التشفير مقبول، بس ret 1101 "risk verify" | لا |
-| Codashop initPayment | لا | بيرد 200، بس "Topup region blocked" لمصر | حسب الدولة |
-| GoPay Games | لا | "Unknown User" لأرقام فري فاير معروفة | لا (إندونيسيا بس) |
-| GameCheck (evogamestore) | مفتاح مجاني | مفتاح مطلوب، 10 فحوصات/يوم، والمصدر كان واقع 503 | حدوده ضيقة |
-| GameIDChecker (ويب) | لا | رجّع valid:false لأرقام حقيقية، و502 لببجي | لا |
-| GameIDChecker (RapidAPI) | مفتاح | 300 مجانًا/شهر، Pro 4.99$ = 300 ألف/شهر | آه |
-| Volsever | مفتاح | بيبيع "Shop2Game MENA Automation" مدفوعة | آه |
+| shop2game.com (Garena official) | no | works in a browser, returned a real name | no: DataDome 403 |
+| Midasbuy getCharac (PUBG) | no | the encryption is accepted, but ret 1101 "risk verify" | no |
+| Codashop initPayment | no | answers 200, but "Topup region blocked" for Egypt | depends on the country |
+| GoPay Games | no | "Unknown User" for known Free Fire IDs | no (Indonesia only) |
+| GameCheck (evogamestore) | free key | a key is required, 10 checks/day, and the source was down with 503 | narrow limits |
+| GameIDChecker (web) | no | returned valid:false for real IDs, and 502 for PUBG | no |
+| GameIDChecker (RapidAPI) | key | 300 free per month, Pro $4.99 = 300k/month | yes |
+| Volsever | key | sells a paid "Shop2Game MENA Automation" | yes |
 
-### أدلة الأسماء اللي رجعت
+### Evidence of the names returned
 
-- **Free Fire** `608823917` → `متجرM8N` — من shop2game.com (مركز الشحن الرسمي، مصر)، صورة في المرفقات.
-- **PUBG Mobile** `5920831844` → `Khalid1100` — من midasbuy.com (صفحة مصر)، صورة في المرفقات.
+- **Free Fire** `608823917` → the store's own shop name — from shop2game.com (the official top-up centre, Egypt); screenshot attached in the original report.
+- **PUBG Mobile** `5920831844` → `Khalid1100` — from midasbuy.com (Egypt page); screenshot attached.
 
-الاتنين اشتغلوا في متصفح حقيقي. نفس الطلبات من سيرفر (PHP/cURL) اترفضت.
+Both worked in a real browser. The same requests from a server (PHP/cURL) were refused.
 
-## 5. القيود بصراحة
+## 5. The limitations, plainly
 
-**shop2game**: محمي بـ DataDome. كوكي `datadome` مربوط بالـIP، فلو أخدته من جهاز تاني
-مش هينفع. الحل الوحيد المستقر: تشغيل متصفح (headless Chrome) على نفس السيرفر، أو كوكي
-يتاخد من نفس IP السيرفر. الشروط: الاستخدام العادي للشحن، مش استعلام جماعي.
+**shop2game**: protected by DataDome. The `datadome` cookie is bound to the IP, so taking it from another machine will not work. The only stable route: run a browser (headless Chrome) on the same server, or take a cookie from the server's own IP. Terms: ordinary top-up use, not bulk querying.
 
-**Midasbuy**: الصفحة بتشغل SDK مخاطر من Tencent (Aegis) وبتبعت بصمة جهاز. أي طلب من
-بره المتصفح بيرجع `ret 1101`. القيم اللي في الكود (مفتاح/IV/ctoken) بتتقبل، بس البوابة
-بترفض. لو جربت من IP سيرفر مصري نضيف ممكن تنجح، وممكن تفضل مرفوضة.
+**Midasbuy**: the page runs a Tencent risk SDK (Aegis) and sends a device fingerprint. Any request from outside a browser returns `ret 1101`. The values in the code (key/IV/ctoken) are accepted, but the gateway refuses. A clean Egyptian server IP might get through, and might stay refused.
 
-**Codashop**: مفيش فرع لمصر أو الشرق الأوسط لفري فاير، فبيرجع "region blocked" للحسابات
-المصرية. مفيد لو عملاءك من إندونيسيا/ماليزيا/الفلبين.
+**Codashop**: there is no Egypt or Middle East branch for Free Fire, so it returns "region blocked" for Egyptian accounts. Useful if your customers are in Indonesia, Malaysia or the Philippines.
 
-**GameCheck**: 10 فحوصات لكل مفتاح في اليوم، و5 في الدقيقة. مش مناسب لمتجر فيه زوار.
+**GameCheck**: 10 checks per key per day, and 5 per minute. Not suitable for a store with visitors.
 
-**GameIDChecker (بدون مفتاح)**: 5 طلبات في الدقيقة لكل IP، ورجّع `valid:false` لأرقام
-موجودة فعلاً. يعني نتيجته السلبية مش دليل.
+**GameIDChecker (no key)**: 5 requests per minute per IP, and it returned `valid:false` for IDs that do exist. Its negative answer is not evidence.
 
-**مصادر مجانية عامة**: أي endpoint مبني على استعلام متجر تالت ممكن يتقفل أو يتغير من غير
-إشعار. ده اللي بيخلي الناس تبيع "automation" مدفوعة.
+**Free public sources in general**: any endpoint built on querying a third party's shop can be closed or changed without notice. That is what makes people sell paid "automation".
 
-## 6. أرخص خيار مدفوع
+## 6. The cheapest paid option
 
-| العرض | السعر | الحد |
+| Offer | Price | Limit |
 |---|---|---|
-| GameIDChecker عبر RapidAPI | 0$ | 300 طلب/شهر |
-| GameIDChecker Pro | 4.99$/شهر | 300,000 طلب/شهر |
-| PUBG Global CheckID Pro | 4.99$/شهر | 1,500 طلب/يوم |
-| PUBG Global CheckID Ultra | 9.99$/شهر | 5,000 طلب/يوم |
-| GameCheck | 0$ | 10 طلبات/يوم |
+| GameIDChecker via RapidAPI | $0 | 300 requests/month |
+| GameIDChecker Pro | $4.99/month | 300,000 requests/month |
+| PUBG Global CheckID Pro | $4.99/month | 1,500 requests/day |
+| PUBG Global CheckID Ultra | $9.99/month | 5,000 requests/day |
+| GameCheck | $0 | 10 requests/day |
 
-لو المتجر بيبيع ل مصر، الأنسب: مصدر مدفوع للـPUBG (4.99$) + متصفح مُدار للـFree Fire
-على سيرفرك، أو مصدر مدفوع للاتنين وتريح دماغك.
+If the store sells in Egypt, the best fit: a paid source for PUBG ($4.99) plus a managed browser for Free Fire on your own server, or a paid source for both and one less thing to worry about.
 
-## 7. الاختبار
+## 7. Testing
 
 ```bash
-php tests/unit.php                                   # منطق السلسلة والكاش بدون شبكة
-php tests/run.php freefire 608823917                 # حقيقي
-php tests/run.php pubgmobile 5920831844 midasbuy     # حقيقي
+php tests/unit.php                                   # chain and cache logic, offline
+php tests/run.php freefire 608823917                 # live
+php tests/run.php pubgmobile 5920831844 midasbuy     # live
 ```
 
-`run.php` بيطبع كل مصدر جرّبه وليه فشل، وده اللي بيوريك على سيرفرك بالظبط إيه اللي شغال.
+`run.php` prints every provider it tried and why it failed, which is what shows you exactly what works on your own server.

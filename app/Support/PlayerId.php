@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * The number a player is topped up by.
  *
- * Egyptian keyboards produce ٠١٢٣٤٥٦٧٨٩ as readily as 0123456789, and a buyer
+ * Egyptian keyboards produce Arabic-Indic digits as readily as ASCII ones, and a buyer
  * who types their ID in Arabic-Indic digits means the same number. So the
  * digits are folded to Latin first, then everything that is not a digit is
  * refused — no spaces, no dashes, no letters. A wrong ID tops up a stranger's

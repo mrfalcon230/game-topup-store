@@ -60,15 +60,15 @@ class StoreController extends Controller
             'products' => $products,
             'platforms' => Product::query()->active()->distinct()->orderBy('platform')->pluck('platform'),
             'categories' => Category::query()->orderBy('position')->get(),
-            // One card per platform for the «الأكثر مبيعاً» row: ten brands on
+            // One card per platform for the "best sellers" row: ten brands on
             // the first screen, never the same artwork twice in a row.
-            // One read of the catalogue, used twice: the «الأكثر مبيعاً» row
+            // One read of the catalogue, used twice: the "best sellers" row
             // and the per-platform shelves used to run the same query, with the
             // same two eager loads and the same stock count, back to back. The
             // page paid for four copies of it before it rendered a single card.
             'popular' => $all->unique('platform')->take(10)->values(),
             'shelves' => $all->groupBy('platform'),
-            // «عروض النهاردة» used to be sliced out of the current page, so it
+            // "Today's deals" used to be sliced out of the current page, so it
             // showed nothing whenever the page had no discounted card on it.
             // It is now a query over the whole active catalogue.
             // Two offers from two different brands. Ordered by discount alone,

@@ -28,7 +28,7 @@ class CheckoutController extends Controller
     public function show(Request $request, PaymentGatewayManager $gateways, WalletService $wallets): View
     {
         // Store credit is only offered when there is some: a disabled checkbox
-        // reading 0.00 ج.م is noise.
+        // reading a 0.00 total is noise.
         // One token per checkout page, kept in the session rather than minted
         // in the template: a token that is fresh on every page load lets two
         // open tabs each buy the same cart.
@@ -188,7 +188,7 @@ class CheckoutController extends Controller
         }
 
         // The token has bought its order. A second tab still holding it gets
-        // «الطلب ده اتعمل خلاص» instead of a duplicate charge.
+        // "this order already exists" instead of a duplicate charge.
         if ($sessionToken !== null) {
             $request->session()->put('checkout_consumed', $sessionToken);
         }

@@ -58,8 +58,8 @@ class PlayerIdCatalogSeeder extends Seeder
                 Product::create([
                     'category_id' => $category->id,
                     'sku' => Str::upper(Str::slug($name, '')).'-'.($index + 1),
-                    // «شحن 60 UC — PUBG Mobile»: the product is a top-up, and
-                    // the name says so. «بطاقة» was the wrong word entirely.
+                    // "Top-up 60 UC — PUBG Mobile": the product is a top-up, and
+                    // the name says so. "Card" was the wrong word entirely.
                     'name' => 'شحن '.$pack.' — '.$name,
                     'platform' => $game['platform'],
                     'region' => 'EG',

@@ -9,7 +9,7 @@ use App\Models\OrderItem;
  *
  * Nothing implements this yet. The interface exists so the fulfilment path has
  * one shape to call: until a driver is bound in the container, a top-up order
- * stops at «قيد المعالجة» and waits for a person.
+ * stops at "processing" and waits for a person.
  */
 interface TopUpDriver
 {

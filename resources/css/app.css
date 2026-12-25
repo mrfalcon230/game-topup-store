@@ -221,7 +221,7 @@
     unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
 
 :root {
-    /* مقياس المسافات والأحجام — كل px في الملف بيرجع هنا */
+    /* Spacing and size scale — every px in this file comes back to here */
     --s-1: 1px;
     --s-2: 2px;
     --s-3: 3px;
@@ -279,7 +279,7 @@
     --s-620: 620px;
     --s-999: 999px;
     --s-1200: 1200px;
-    /* ألوان حرفية — مستقلة عن الثيم */
+    /* Literal colors — independent of the theme */
     --c-000: #000;
     --c-000000: #000000;
     --c-030405: #030405;
@@ -416,7 +416,7 @@
     --c-9-14-12-14: rgba(9,14,12,.14);
     --c-9-14-12-22: rgba(9,14,12,.22);
     --c-9-14-12-35: rgba(9,14,12,.35);
-    /* SKILL §1.2 — اللوحة */
+    /* SKILL §1.2 — the panel */
     --ink-900: #0A0C12;
     --ink-800: #12151F;
     --ink-700: #171B28;
@@ -454,7 +454,7 @@
     --sh-400: 0 8px 16px -4px rgba(26, 26, 26, .22);
     --sh-500: 0 12px 20px -8px rgba(26, 26, 26, .24);
 
-    /* ألوان المنصات الرسمية */
+    /* Official platform colors */
     --p-ps: #0070D1; --p-xb: #107C10; --p-st: #1B2838;
     --p-gp: #01875F; --p-ap: #111111; --p-nt: #E60012;
 
@@ -463,7 +463,7 @@
     --hd-h: 56px;
 }
 
-/* الوضع الغامق — الأخضر النيون على أسود (الهوية المعتمدة) */
+/* Dark mode — neon green on black (the approved identity) */
 [data-theme="dark"], [data-theme="g"] {
     --bg: var(--c-07080a); --section: var(--c-0b0d10); --card: var(--c-101317); --panel: var(--c-12161a); --chip: var(--c-12161a);
     --border: var(--c-255-255-255-08); --border-strong: var(--c-255-255-255-18);
@@ -476,7 +476,7 @@
     --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
 
-/* الوضع الفاتح — نفس الهوية، سطح أبيض */
+/* Light mode — same identity, white surface */
 [data-theme="light"] {
     --bg: #FAFAFA; --section: #FFFFFF; --card: #FFFFFF; --panel: #F1F3F2; --chip: #F1F3F2;
     --border: var(--c-9-14-12-10); --border-strong: var(--c-9-14-12-22);
@@ -534,7 +534,7 @@
     --head-font: 'Plex Arabic', 'Tajawal', sans-serif; --head-weight: 700;
 }
 
-/* ---------- الأساس ---------- */
+/* ---------- Base ---------- */
 html { -webkit-text-size-adjust: 100%; }
 
 .tu-app {
@@ -558,7 +558,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 .tu-wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--sp-4); }
 
-/* ---------- الهيدر ---------- */
+/* ---------- Header ---------- */
 /* On a phone the search icon opens the field as a second header line: the
    field itself cannot sit in the row at 390px without squeezing the icons. */
 @media (max-width: 1039px) {
@@ -621,7 +621,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 .tu-cats { display: none; }
 
-/* ---------- تايلز المنصات ---------- */
+/* ---------- Platform tiles ---------- */
 .tu-quick {
     display: grid; grid-auto-flow: column; grid-auto-columns: var(--s-72);
     gap: var(--sp-2);
@@ -645,7 +645,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-tile__i svg { width: var(--s-24); height: var(--s-24); }
 .tu-tile__t { font-size: var(--s-11); line-height: var(--s-14); font-weight: 600; text-align: center; white-space: nowrap; }
 
-/* ---------- أقسام ---------- */
+/* ---------- Sections ---------- */
 .tu-sec { padding-block: var(--sp-6); }
 .tu-sec:first-of-type { padding-top: 0; }
 .tu-sec__hd { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
@@ -656,7 +656,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-sec__more { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--s-13); font-weight: 600; color: var(--brand-500); white-space: nowrap; }
 .tu-sec__more svg { width: var(--s-14); height: var(--s-14); }
 
-/* ---------- الكارت ---------- */
+/* ---------- Card ---------- */
 .tu-card {
     display: flex; flex-direction: column;
     background: var(--card); border: var(--s-1) solid var(--card-border); border-radius: var(--r-md);
@@ -706,14 +706,14 @@ html { -webkit-text-size-adjust: 100%; }
     border-radius: var(--r-sm); background: var(--deal-500); color: var(--on-brand);
     font-size: var(--s-12); line-height: 1; font-weight: 700; white-space: nowrap;
 }
-/* في اللايت الخلفية خضراء غامقة، فالنص الغامق عليها 3.8:1 — أبيض بيدي 5.3:1 */
+/* In light mode the background is dark green, so dark text on it reads 3.8:1 — white gives 5.3:1 */
 [data-theme="light"] .tu-badge { color: var(--c-ffffff); }
 .tu-stock { display: flex; align-items: center; gap: var(--s-6); font-size: var(--s-13); line-height: var(--s-18); color: var(--fg-mid); }
 .tu-stock--out { color: var(--fg-low); }
 .tu-dot { width: var(--s-6); height: var(--s-6); border-radius: 50%; background: var(--ok-500); flex: none; }
 .tu-dot--out { background: var(--fg-low); }
 
-/* ---------- عروض النهاردة ---------- */
+/* ---------- Today's deals ---------- */
 .tu-deals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .tu-deal {
     display: flex; flex-direction: column;
@@ -744,10 +744,10 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .tu-count svg { width: var(--s-13); height: var(--s-13); }
 
-/* ---------- الرفوف ---------- */
+/* ---------- Shelves ---------- */
 .tu-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 
-/* ---------- الثقة ---------- */
+/* ---------- Trust ---------- */
 .tu-trust {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1);
     background: var(--section); border: var(--s-1) solid var(--border); border-radius: var(--r-lg);
@@ -759,7 +759,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-trust__t { font-size: var(--s-14); line-height: var(--s-20); font-weight: 600; color: var(--fg); }
 .tu-trust__d { font-size: var(--s-13); line-height: var(--s-18); color: var(--fg-mid); }
 
-/* ---------- الفكة ---------- */
+/* ---------- Change strip ---------- */
 .tu-denoms { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 .tu-den {
     display: flex; flex-direction: column; gap: var(--sp-2);
@@ -778,7 +778,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .tu-chip:hover { border-color: var(--brand-500); color: var(--brand-500); }
 
-/* ---------- الفوتر ---------- */
+/* ---------- Footer ---------- */
 .tu-ft {
     background: var(--section); border-top: var(--s-1) solid var(--border);
     margin-top: var(--sp-10); padding-block: var(--sp-6) var(--sp-4);
@@ -837,7 +837,7 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-ft__brand-block { grid-column: auto; }
 }
 
-/* ---------- الأزرار ---------- */
+/* ---------- Buttons ---------- */
 .tu-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
     height: var(--s-44); padding-inline: var(--sp-5);
@@ -852,7 +852,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-btn--ghost:hover { border-color: var(--border-strong); }
 .tu-btn--lg { height: var(--s-52); }
 
-/* ---------- شريط الشراء الثابت (موبايل) ---------- */
+/* ---------- Sticky buy bar (mobile) ---------- */
 .tu-bar {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
     display: flex; align-items: center; gap: var(--sp-3);
@@ -874,8 +874,8 @@ html { -webkit-text-size-adjust: 100%; }
     position: relative; width: 100%; height: var(--s-332); overflow: hidden;
     background: var(--c-0b0d10);
 }
-/* السلايدر: الـtrack بيتحرك بـtransform بس. مفيش animate على width/left،
-   ومفيش مكتبة — الحركة كلها على الكومبوزيتور. */
+/* Slider: the track moves with transform only. Nothing animates width/left,
+   and there is no library — all the motion stays on the compositor. */
 .tu-ban__track {
     display: flex; direction: rtl; height: 100%;
     transform: translate3d(calc(var(--i) * 100%), 0, 0);
@@ -929,7 +929,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-ban__cta:active { transform: scale(.985); }
 .tu-ban__micro { font-size: var(--s-11); line-height: var(--s-14); color: var(--c-255-255-255-78); }
 
-/* دخول محتوى الشريحة النشطة — opacity و transform بس */
+/* The active slide's content enters with opacity and transform only */
 .tu-ban__slide .tu-ban__in > * { opacity: 0; }
 .tu-ban__slide.is-on .tu-ban__in > * { animation: tu-ban-in 420ms cubic-bezier(.22, .61, .36, 1) both; }
 .tu-ban__slide.is-on .tu-ban__in > *:nth-child(2) { animation-delay: 50ms; }
@@ -941,13 +941,13 @@ html { -webkit-text-size-adjust: 100%; }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* نقاط التنقّل */
+/* Navigation dots */
 .tu-ban__dots {
     position: absolute; left: var(--s-16); bottom: var(--s-16); z-index: 3;
     display: flex; align-items: center; gap: var(--s-6);
     padding: var(--s-5) var(--s-8); border-radius: var(--s-999); background: var(--c-6-8-10-44);
 }
-/* السيلكتور بطبقتين لأن .tu-app button بينزّل background: none */
+/* Two-layer selector because .tu-app button resets background: none */
 .tu-ban__dots .tu-ban__dot {
     width: var(--s-18); height: var(--s-4); padding: 0; border: 0; border-radius: var(--s-2); cursor: pointer;
     background: var(--c-255-255-255-55);
@@ -962,7 +962,7 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-ban__slide .tu-ban__in > * { opacity: 1; animation: none !important; }
 }
 
-/* شريط الثقة + سطر الإثبات الحيّ */
+/* Trust strip + the live proof line */
 .tu-trustbar { background: var(--panel); border-bottom: var(--s-1) solid var(--border); }
 [data-theme="light"] .tu-trustbar { background: var(--c-e6ebe7); border-bottom-color: var(--c-9-14-12-14); }
 [data-theme="light"] .tu-trustbar__i { color: var(--fg); }
@@ -975,7 +975,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-trustbar .tu-proof { justify-content: center; margin: 0; padding-bottom: var(--s-10); font-size: var(--s-11_5); line-height: var(--s-15); }
 .tu-trustbar .tu-proof i { width: var(--s-5); height: var(--s-5); }
 
-/* شريط التصنيفات */
+/* Category strip */
 .tu-catbar {
     display: flex; gap: var(--s-12); overflow-x: auto; padding: var(--s-10) var(--s-16) var(--s-8);
     scrollbar-width: none; -ms-overflow-style: none;
@@ -993,7 +993,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-cat:active .tu-cat__i { transform: scale(.95); }
 .tu-cat__t { font-size: var(--s-11); line-height: var(--s-14); color: var(--fg-mid); text-align: center; white-space: nowrap; max-width: var(--s-60); overflow: hidden; text-overflow: ellipsis; }
 
-/* توگل الوضع */
+/* Theme toggle */
 .tu-theme { position: relative; }
 .tu-theme .tu-theme__sun { display: none; }
 [data-theme="light"] .tu-theme .tu-theme__sun { display: block; }
@@ -1016,8 +1016,8 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-cats {
         display: flex; align-items: center; gap: var(--sp-6); height: var(--s-44);
         font-size: var(--s-14); font-weight: 500; color: var(--fg-mid);
-        /* One line that scrolls. It wrapped: «إزاي بتشتغل» fell to a second
-           row and «Google Play» was cut in two. */
+        /* One line that scrolls. It wrapped: "How it works" fell to a second
+           row and "Google Play" was cut in two. */
         flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
         scrollbar-width: none; white-space: nowrap;
     }
@@ -1063,7 +1063,7 @@ html { -webkit-text-size-adjust: 100%; }
 
     .tu-denoms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); }
 
-    /* 2fr للبراند + عمودان + 1.2fr للدفع: مش أربع أعمدة متساوية. */
+    /* 2fr for the brand + two columns + 1.2fr for payment: not four equal columns. */
     /* Five columns: the brand and the four link groups, one row, `gap` only. */
     .tu-ft__grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: var(--sp-6); }
     .tu-ft__brand-block { gap: var(--sp-4); }
@@ -1088,15 +1088,16 @@ html { -webkit-text-size-adjust: 100%; }
 }
 [data-theme="g"] .tu-brand__mark { box-shadow: 0 0 var(--s-14) var(--c-182-255-59-45); }
 
-/* ---------- ماكينة الأكواد: الهيرو هو الجهاز ---------- */
+/* ---------- Code machine: the hero is the device ---------- */
 .tu-den b { font-family: 'Changa', sans-serif; font-weight: 800; font-size: var(--s-24); line-height: 1; color: var(--c-eaf0ec); font-variant-numeric: tabular-nums; }
 .tu-den span { font-family: 'Plex Arabic', 'Tajawal', sans-serif; font-weight: 500; font-size: var(--s-9_5); line-height: 1; color: var(--c-78847f); }
 .tu-den.is-on { border-color: var(--c-182-255-59-5); background: var(--c-182-255-59-07); }
 .tu-den.is-on b { color: var(--brand-500); text-shadow: 0 0 var(--s-20) var(--c-182-255-59-35); }
 .tu-den.is-on span { color: var(--c-9fb08f); }
 
-/* التذكرة = ملخص طلب بيطلع من الفتحة. مفيش كود هنا: الوعد الوحيد إن الكود
-   بيظهر في صفحة الطلب بعد الدفع، والزرار بيودّي على صفحة المنتج. */
+/* The ticket is an order summary coming out of the slot. No code here: the only
+   promise is that the code appears on the order page after payment, and the button
+   leads to the product page. */
 .tu-tk {
     position: relative; margin-top: var(--s-6); padding: var(--s-12) var(--s-14) 0; border-radius: var(--s-14);
     background: linear-gradient(180deg, var(--c-121814), var(--c-0c100e)); border: var(--s-1) solid var(--c-182-255-59-20);
@@ -1121,7 +1122,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-tk__cta:hover { background: var(--brand-600); }
 .tu-tk__cta:active { transform: scale(.97); }
 
-/* ---------- صف المنصات: على خلفية صلبة ---------- */
+/* ---------- Platform row: on a solid background ---------- */
 .tu-plats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-6); margin-top: var(--sp-3); }
 .tu-plat {
     display: flex; flex-direction: column; align-items: center; gap: var(--s-6); min-width: 0;
@@ -1134,12 +1135,12 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-plat__i svg { width: var(--s-22); height: var(--s-22); }
 .tu-plat__t { font-size: var(--s-9); line-height: var(--s-12); color: var(--fg-mid); text-align: center; max-width: 100%; height: var(--s-24); overflow: hidden; }
 
-/* ---------- سطر الإثبات ---------- */
+/* ---------- Proof line ---------- */
 .tu-proof { display: flex; align-items: center; gap: var(--s-6); margin-top: var(--sp-3); font-size: var(--s-12); line-height: var(--s-17); color: var(--fg-mid); }
 .tu-proof b { font-family: 'Inter', sans-serif; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
 .tu-proof i { width: var(--s-6); height: var(--s-6); border-radius: 50%; background: var(--brand-500); box-shadow: 0 0 var(--s-8) var(--brand-500); flex: none; }
 
-/* ---------- شبكة المنتجات ---------- */
+/* ---------- Product grid ---------- */
 .tu-pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .tu-pcard {
     display: flex; flex-direction: column; background: var(--card);
@@ -1186,7 +1187,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-pcard__p b { font: 700 var(--s-13)/var(--s-16) 'Inter', sans-serif; color: var(--fg); font-variant-numeric: tabular-nums; }
 .tu-pcard__p s { font: 500 var(--s-10)/var(--s-13) 'Inter', sans-serif; color: #5c6660; }
 
-/* ---------- شريط التنقّل السفلي ---------- */
+/* ---------- Bottom navigation bar ---------- */
 .tu-nav {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
     display: grid; grid-template-columns: repeat(5, 1fr);
@@ -1253,7 +1254,7 @@ html { -webkit-text-size-adjust: 100%; }
     .tu-pgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-/* هيدر الموبايل: لوجو + بحث + سلة + حساب + وضع. العملة للسطح المكتبي بس. */
+/* Mobile header: logo + search + cart + account + theme. Currency is desktop only. */
 .tu-hd__row { gap: var(--s-2); height: var(--s-56); }
 
 .tu-brand { white-space: nowrap; }
@@ -2250,7 +2251,7 @@ img.tu-art__img {
     }
 }
 
-/* ---------- توست السلة ---------- */
+/* ---------- Cart toast ---------- */
 .tu-toasts {
     position: fixed; z-index: 80;
     inset-inline: 0; bottom: calc(var(--s-72) + env(safe-area-inset-bottom, 0px));
@@ -2292,7 +2293,7 @@ img.tu-art__img {
 /* The drawer holds the page still: it used to keep scrolling under the finger. */
 body.is-drawer-open { overflow: hidden; }
 
-/* ---------------------------------------------------- ارجع لفوق */
+/* ---------------------------------------------------- Back to top */
 .tu-totop {
     position: fixed; z-index: 70;
     inset-inline-end: var(--sp-4);
@@ -2343,7 +2344,7 @@ body.is-drawer-open { overflow: hidden; }
 }
 
 
-/* ------------------------------------------------------- الأسئلة الشائعة */
+/* ------------------------------------------------------- FAQ */
 .tu-faq {
     border: var(--s-1) solid var(--card-border); border-radius: var(--r-md);
     background: var(--card); overflow: hidden;
@@ -2493,8 +2494,8 @@ button.is-busy[disabled] { opacity: .9; }
 .tu-art--hero .tu-art__mark,
 .tu-art--hero .tu-art__mark svg { width: var(--s-72); height: var(--s-72); }
 
-/* The category strip is one line that scrolls. It wrapped, so «إيزي بشتغل»
-   fell onto a second row and «Google Play» broke in half. */
+/* The category strip is one line that scrolls. It wrapped, so "How it works"
+   fell onto a second row and "Google Play" broke in half. */
 .tu-hd__cats,
 .tu-catbar {
     overflow-x: auto;
@@ -2561,7 +2562,7 @@ label.label {
     .tu-pmedia { max-width: 480px; }
 }
 
-/* عربي / English switch in the header. */
+/* Arabic / English switch in the header. */
 .tu-locale {
     display: inline-flex;
     align-items: center;

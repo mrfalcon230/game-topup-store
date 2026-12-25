@@ -16,6 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
  * CSRF token is swapped for a placeholder while rendering and put back per
  * visitor when the page is served, so a cached form never carries someone
  * else's token.
+ *
+ * The page's CSP nonce is rewritten the same way. The nonce is generated per
+ * response, so a cached copy carried the first visitor's nonce while the header
+ * carried a fresh one, and every inline script on a cached page was blocked:
+ * the theme a visitor picked never came back after a reload, and the product
+ * page lost its structured data.
  */
 class CacheStorefrontPage
 {
@@ -87,6 +93,16 @@ class CacheStorefrontPage
 
     private function restoreToken(Request $request, string $html): string
     {
-        return str_replace(self::PLACEHOLDER, (string) $request->session()->token(), $html);
+        $html = str_replace(self::PLACEHOLDER, (string) $request->session()->token(), $html);
+
+        $nonce = (string) $request->attributes->get('csp_nonce');
+
+        if ($nonce !== '') {
+            // Whatever nonce the cached copy was rendered with is replaced by
+            // the one this response's header will carry.
+            $html = (string) preg_replace('/nonce="[^"]*"/', 'nonce="'.$nonce.'"', $html);
+        }
+
+        return $html;
     }
 }

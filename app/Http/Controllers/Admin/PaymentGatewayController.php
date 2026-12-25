@@ -97,10 +97,12 @@ class PaymentGatewayController extends Controller
             $setting->fill([
                 'status' => PaymentGatewaySetting::STATUS_FAILED,
                 'last_tested_at' => now(),
-                'last_error' => $e->getMessage(),
+                'last_error' => 'فشل اختبار الاتصال — التفاصيل في سجل العمليات.',
             ])->save();
 
-            return back()->with('error', 'فشل الاتصال: '.$e->getMessage());
+            \Illuminate\Support\Facades\Log::warning('gateway test failed', ['error' => $e->getMessage()]);
+
+            return back()->with('error', 'فشل الاتصال بالبوابة. راجع المفاتيح، والتفاصيل في سجل العمليات.');
         }
     }
 }

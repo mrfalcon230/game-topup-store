@@ -1,6 +1,17 @@
 @extends('layouts.store')
 
-@section('title', 'بطاقات ألعاب واشتراكات')
+@php
+    $__category = \App\Models\Category::query()->where('slug', request('category'))->first();
+@endphp
+{{-- A category page is its own page: its own title, its own description, and a
+     canonical that keeps the query string. Without this the canonical was the
+     bare home URL, so six sitemap entries all declared themselves duplicates of
+     the front page. --}}
+@section('meta_description', $__category
+    ? 'بطاقات '.$__category->name.' بأكواد رسمية، بتسليم فوري ودفع محلي في مصر. اختار الفئة اللي تناسبك من توب أب.'
+    : 'اشتري بطاقات PlayStation وXbox وSteam وGoogle Play وNetflix وSpotify بأكواد رسمية، بتسليم فوري ودفع محلي في مصر.')
+@section('title', $__category ? 'بطاقات '.$__category->name : 'بطاقات ألعاب واشتراكات')
+@section('canonical', $__category ? route('store.index', ['category' => $__category->slug]) : url()->current())
 
 @section('content')
     @php
@@ -9,6 +20,9 @@
         // compare_at_price_formatted، والاتنين بيختفوا لو null.
         $__cur = app(\App\Services\CurrencyService::class)->current()->value;
         $__items = collect($products->items());
+        // عروض النهاردة بتيجي من الكتالوج كله (استعلام في الكنترولر)، مش من
+        // الصفحة الحالية. لازم تتعرف قبل صفوف السعر عشان يبقى ليها سعر.
+        $__dealItems = collect($deals ?? []);
 
         // صف سعر واحد لكل منتج. PriceList::for بيستعلم عن المنتج، فبننده مرة
         // واحدة لكل منتج ونستخدم نفس الصف في الكروت والعروض.
@@ -16,7 +30,7 @@
         // لكل منتج في الصفحة وفي الرفوف قبل ما نرسم أي حاجة.
         $__shelves = collect($shelves ?? []);
         $__priceRows = [];
-        foreach ($__items->concat($__shelves->flatten(1)) as $__it) {
+        foreach ($__items->concat($__shelves->flatten(1))->concat($__dealItems) as $__it) {
             $__priceRows[$__it->id] = collect(\App\Support\PriceList::for($__it))->firstWhere('currency', $__cur);
         }
 
@@ -33,7 +47,6 @@
             $__agoText = $__ago < 60 ? $__ago . ' ثانية' : round($__ago / 60) . ' دقيقة';
         }
 
-        $__dealItems = $__items->whereNotNull('compare_at_price_minor')->take(2);
         // One card per platform, so the first row shows ten brands instead of
         // eight prices of the same one.
         $__popular = collect($popular ?? [])->take(10);
@@ -71,9 +84,21 @@
              the right 40% is empty, which is where the Arabic headline goes.
              The words are HTML over the picture, never baked into it. --}}
         @php $__heroArt = \App\Support\StoreArt::heroImage(); @endphp
+        {{-- The hero is the largest thing on the page and the LCP element, so
+             it is one <picture> with a real width and height (no layout shift),
+             a separate phone composition rather than a crop of the desktop one,
+             and fetchpriority="high" so it is not queued behind the CSS. --}}
         <section class="tu-hero">
-            <img class="tu-hero__img" src="{{ $__heroArt['url'] }}"
-                 alt="" width="{{ $__heroArt['width'] }}" height="{{ $__heroArt['height'] }}" fetchpriority="high" decoding="async">
+            <picture>
+                <source media="(max-width: 640px)" type="image/webp"
+                        srcset="/images/hero-mobile.webp 390w, /images/hero-mobile@2x.webp 780w"
+                        sizes="100vw">
+                <source media="(max-width: 640px)" srcset="/images/hero-mobile.png">
+                <source type="image/webp" srcset="/images/hero-desktop.webp">
+                <img class="tu-hero__img" src="/images/hero-desktop.png"
+                     alt="ثلاث بطاقات شحن فارغة على سطح فاتح: واحدة أوف وايت، وواحدة خضراء، وواحدة جرافيت — إضاءة ستوديو ناعمة"
+                     width="1440" height="600" fetchpriority="high" decoding="async">
+            </picture>
             <div class="tu-hero__copy">
                 <span class="tu-ban__kick">{{ $__slidePlats[0] }}</span>
                 <h1 class="tu-ban__t">اشحن أي حساب في ثواني</h1>
@@ -261,12 +286,6 @@
                         </div>
                         <div class="tu-deal__b">
                             <div class="tu-deal__tags">
-                                @if ($loop->first)
-                                    <span class="tu-count">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.5l3 2"/></svg>
-                                        <bdi dir="ltr">02:14:36</bdi>
-                                    </span>
-                                @endif
                                 <span class="tu-reg">{{ $product->region }}</span>
                                 <span class="tu-deal__plat">{{ $product->platform }}</span>
                             </div>
@@ -298,7 +317,10 @@
                 <span class="tu-trust__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v6c0 4.5-3 7.5-7 8-4-.5-7-3.5-7-8V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
                 <div>
                     <p class="tu-trust__t">دفع آمن</p>
-                    <p class="tu-trust__d">إنستاباي · فودافون كاش · فيزا</p>
+                    @php
+                        $__trustPay = array_values(app(\App\Payments\PaymentGatewayManager::class)->available());
+                    @endphp
+                    <p class="tu-trust__d">{{ $__trustPay === [] ? 'بياناتك محمية' : implode(' · ', $__trustPay) }}</p>
                 </div>
             </div>
             <div class="tu-trust__i">
@@ -320,11 +342,13 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>
             الرئيسية
         </a>
-        <a href="{{ route('store.index') }}">
+        <a href="{{ route('store.index') }}#all-cards">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
             المتجر
         </a>
-        <a href="{{ route('store.index') }}">
+        {{-- «طلباتي» pointed at the home page, same as «المتجر». It now opens
+             the order list on the account page. --}}
+        <a href="{{ route('account.orders') }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.4 13H5.4z"/><path d="M8.5 7V5.5a3.5 3.5 0 0 1 7 0V7"/></svg>
             طلباتي
         </a>

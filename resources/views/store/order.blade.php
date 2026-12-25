@@ -64,7 +64,18 @@
                     @endforeach
                 </div>
             @else
-                <p class="px-6 py-10 text-center text-sm text-ink-500">الأكواد هتظهر هنا بمجرد تأكيد الدفع.</p>
+                <div class="px-6 py-10 text-center">
+                    <p class="text-sm text-ink-500">الأكواد هتظهر هنا بمجرد تأكيد الدفع.</p>
+
+                    {{-- Cancelling is the customer's own decision while the
+                         money is not in yet, and it puts the stock back now
+                         instead of whenever the scheduler next runs. --}}
+                    <form method="POST" action="{{ route('orders.cancel', $order) }}" class="mt-4"
+                          data-confirm="تلغي الأوردر {{ $order->reference }}؟ الأكواد المحجوزة هترجع للمخزون، والأوردر ما ينفعش يترجع بعد كده.">
+                        @csrf
+                        <button class="btn-ghost text-rose-700">إلغاء الأوردر</button>
+                    </form>
+                </div>
             @endif
         </section>
 

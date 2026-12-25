@@ -16,6 +16,31 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+     * Where a stranger sends a vulnerability report, and the page that tells
+     * them how. Derived from APP_URL so security.txt and the policy page can
+     * never point at a domain the shop no longer uses; SECURITY_CONTACT
+     * overrides it when the address is on another mail host.
+     */
+    'security_contact' => env(
+        'SECURITY_CONTACT',
+        'security@'.parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
+    ),
+
+    /*
+     * RFC 9116 wants an expiry a reader can trust to mean something. Computed
+     * per request it was always "eleven months from now", so the file could
+     * never look stale — the one thing the field exists to signal. This is a
+     * fixed date: bump it when the policy changes.
+     */
+    'security_txt_expires' => env('SECURITY_TXT_EXPIRES', '2027-11-01T00:00:00Z'),
+
+    /*
+     * When the maintenance page should say the shop is back. Empty means "we
+     * are not telling you a time", which is honest; a wrong time is not.
+     */
+    'maintenance_eta' => env('MAINTENANCE_ETA'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
@@ -56,6 +81,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trusted proxies
+    |--------------------------------------------------------------------------
+    |
+    | Which addresses may set X-Forwarded-* and be believed. A load balancer or
+    | ingress lives in a private range; '*' means every visitor can forge their
+    | own IP (rate limits, logs) and the host in password-reset links. Set the
+    | real range in TRUSTED_PROXIES.
+    |
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1'),
+
+    // Who owns the seeded admin account, and the demo customer's address.
+    'admin_email' => env('ADMIN_EMAIL', 'admin@example.com'),
+    'admin_password' => env('ADMIN_PASSWORD'),
+    'demo_customer_email' => env('DEMO_CUSTOMER_EMAIL', 'customer@example.com'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
@@ -65,7 +108,10 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // A shop in Cairo runs on Cairo days: "today's sales" has to flip at
+    // midnight in Cairo, not at 2am. Everything is still stored as UTC-free
+    // local time, which is what the whole app already assumes.
+    'timezone' => env('APP_TIMEZONE', 'Africa/Cairo'),
 
     /*
     |--------------------------------------------------------------------------

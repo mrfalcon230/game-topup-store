@@ -12,6 +12,7 @@
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
                         <th class="px-5 py-2.5 text-start font-medium">المنتج</th>
+                        <th class="px-3 py-2.5 text-start font-medium">ID اللاعب</th>
                         <th class="px-3 py-2.5 text-start font-medium">الكمية</th>
                         <th class="px-5 py-2.5 text-start font-medium">الإجمالي</th>
                     </tr>
@@ -20,6 +21,35 @@
                     @foreach ($order->items as $item)
                         <tr class="border-t border-ink-100">
                             <td class="px-5 py-3">{{ $item->product_name }}</td>
+                            <td class="px-3 py-3">
+                                @if ($item->player_id)
+                                    <div class="flex items-center gap-2">
+                                        <span dir="ltr" class="font-mono text-sm tabular-nums">{{ $item->player_id }}</span>
+                                        <button
+                                            type="button"
+                                            class="text-[11px] text-brand-600 hover:underline"
+                                            data-copy="{{ $item->player_id }}"
+                                            aria-label="انسخ الـID"
+                                        >نسخ</button>
+                                    </div>
+                                    @if ($item->player_nickname)
+                                        <p class="mt-0.5 text-xs text-ink-500">{{ $item->player_nickname }}</p>
+                                    @endif
+                                    <div class="mt-1.5">
+                                        @if ($item->player_id_verified)
+                                            <span class="badge bg-emerald-50 text-emerald-700">اتأكد</span>
+                                        @else
+                                            <span class="badge bg-rose-50 text-rose-700">مش متأكد</span>
+                                            <form method="POST" action="{{ route('admin.orders.items.verify-player', [$order, $item]) }}" class="mt-1.5">
+                                                @csrf
+                                                <button type="submit" class="text-[11px] text-brand-600 hover:underline">راجعته، علّمه متأكد</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-ink-400">—</span>
+                                @endif
+                            </td>
                             <td class="px-3 py-3">{{ $item->quantity }}</td>
                             <td class="px-5 py-3"><x-price :minor="$item->line_total_minor" :currency="$order->currency" :convert="false" /></td>
                         </tr>
@@ -50,12 +80,36 @@
                 </dl>
             </div>
 
+            @if (in_array($order->status->value, ['paid', 'fulfilled'], true))
+                {{-- Money back. Paid but not delivered returns the codes to the
+                     shelf; a delivered order burns them, because the customer
+                     has already seen them. --}}
+                <form method="POST" action="{{ route('admin.orders.refund', $order) }}" class="card mt-4 p-5"
+                      data-confirm="ترجّع فلوس الأوردر {{ $order->reference }}؟ {{ $order->status->value === 'fulfilled' ? 'الأكواد اتسلّمت فهتتحرق ومش هترجع للمخزون.' : 'الأكواد لسه ما اتسلّمتش فهترجع للمخزون.' }}">
+                    @csrf
+                    <p class="text-sm font-medium">استرجاع المبلغ</p>
+                    <p class="mt-1 text-xs text-ink-500">
+                        الحالة هتبقى «مرتجع». لو الدفع كان بكارت، رجّع المبلغ من بوابة الدفع كمان.
+                    </p>
+                    <button class="btn-danger mt-3 w-full">استرجاع</button>
+                </form>
+            @endif
+
             @if ($order->status->value === 'pending')
                 <form method="POST" action="{{ route('admin.orders.confirm', $order) }}" class="card p-5">
                     @csrf
                     <p class="text-sm font-medium">تأكيد الدفع وتسليم الأكواد</p>
                     <p class="mt-1 text-xs text-ink-500">بيحوّل الأوردر لمدفوع ويشغّل التسليم.</p>
                     <button class="btn-primary mt-3 w-full">تأكيد الدفع</button>
+
+                    {{-- The way out of a stuck order. Without it the only exit
+                         was the scheduler, which is not running on every host. --}}
+                    <button form="cancel-order" class="btn-ghost mt-2 w-full text-rose-700">إلغاء الأوردر وإرجاع المخزون</button>
+                </form>
+
+                <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" id="cancel-order"
+                      data-confirm="إلغاء الأوردر {{ $order->reference }}؟ الأكواد المحجوزة هترجع للمخزون، ولو المحفظة دفعت هيت رجّع الرصيد.">
+                    @csrf
                 </form>
             @endif
         </aside>

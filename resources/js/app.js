@@ -56,6 +56,53 @@ document.addEventListener('click', (event) => {
         field.select();
     }
 
+    const searchToggle = event.target.closest('[data-search-toggle]');
+
+    if (searchToggle) {
+        // On a phone the search field is not in the header row; the icon opens
+        // it as a second line and puts the caret in it.
+        const header = searchToggle.closest('.tu-hd');
+        const open = header?.classList.toggle('is-search-open');
+
+        // The button opens a field, so it has to say whether that field is
+        // open; a screen reader otherwise reads the same label both times.
+        searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (open) {
+            header.querySelector('.tu-search input')?.focus();
+        }
+
+        return;
+    }
+
+    const adminToggle = event.target.closest('[data-admin-menu-toggle]');
+
+    if (adminToggle) {
+        const shell = adminToggle.closest('.ad-shell');
+        const open = shell?.classList.toggle('is-menu-open');
+
+        adminToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        // The page behind the drawer must not scroll: it used to keep dragging
+        // under the finger, so the drawer moved with the list it was covering.
+        document.body.classList.toggle('is-drawer-open', Boolean(open));
+
+        if (open) {
+            drawerOpener = adminToggle;
+            shell?.querySelector('aside a')?.focus();
+        }
+    }
+
+    // A click on the page behind the open drawer closes it.
+    if (document.body.classList.contains('is-drawer-open') && !event.target.closest('.ad-shell aside, [data-admin-menu-toggle]')) {
+        closeDrawer();
+    }
+
+    const menuLink = event.target.closest('.ad-shell.is-menu-open aside a');
+
+    if (menuLink) {
+        menuLink.closest('.ad-shell').classList.remove('is-menu-open');
+    }
+
     const toggle = event.target.closest('[data-theme-toggle]');
 
     if (toggle) {
@@ -72,6 +119,137 @@ document.addEventListener('click', (event) => {
     }
 });
 
+/* ---------------------------------------------------------------- drawer */
+
+let drawerOpener = null;
+
+function closeDrawer() {
+    const shell = document.querySelector('.ad-shell.is-menu-open');
+
+    if (!shell) {
+        return;
+    }
+
+    shell.classList.remove('is-menu-open');
+    document.body.classList.remove('is-drawer-open');
+    document.querySelector('[data-admin-menu-toggle]')?.setAttribute('aria-expanded', 'false');
+
+    // Focus goes back to the button that opened it, not to the top of the page.
+    drawerOpener?.focus();
+    drawerOpener = null;
+}
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        closeDrawer();
+    }
+});
+
+/* --------------------------------------------------------------- confirm */
+
+/**
+ * One dialog for every destructive action.
+ *
+ * Deleting a category, deleting a message, cancelling an order and rejecting a
+ * review all used to fire on the first click with nothing in between. The
+ * browser's confirm() was not an option: it cannot name the item, cannot be
+ * styled, and cannot make "cancel" and "delete" look different.
+ *
+ * A form or link carries `data-confirm="…"`; the value is what happens, in the
+ * shop's own words.
+ */
+const confirmDialog = () => document.querySelector('[data-confirm-dialog]');
+
+function askToConfirm(message) {
+    const dialog = confirmDialog();
+
+    if (!dialog || typeof dialog.showModal !== 'function') {
+        // No dialog support: fall back to the browser's own. Ugly beats silent.
+        return Promise.resolve(window.confirm(message));
+    }
+
+    dialog.querySelector('[data-confirm-body]').textContent = message;
+    dialog.showModal();
+
+    return new Promise((resolve) => {
+        const done = (answer) => {
+            dialog.removeEventListener('close', onClose);
+            resolve(answer);
+        };
+
+        const onClose = () => done(dialog.returnValue === 'ok');
+
+        dialog.addEventListener('close', onClose);
+        dialog.querySelector('[data-confirm-cancel]').focus();
+    });
+}
+
+document.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-confirm]');
+
+    if (!form || form.dataset.confirmed === 'yes') {
+        // A busy form says so instead of looking dead while it posts.
+        const submit = event.target.querySelector('button[type="submit"], button:not([type])');
+
+        if (submit && event.target.tagName === 'FORM') {
+            submit.classList.add('is-busy');
+            submit.disabled = true;
+        }
+
+        return;
+    }
+
+    event.preventDefault();
+
+    askToConfirm(form.dataset.confirm).then((ok) => {
+        if (!ok) {
+            return;
+        }
+
+        form.dataset.confirmed = 'yes';
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+    });
+});
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-confirm]');
+
+    if (!link) {
+        return;
+    }
+
+    event.preventDefault();
+
+    askToConfirm(link.dataset.confirm).then((ok) => {
+        if (ok) {
+            window.location.assign(link.href);
+        }
+    });
+});
+
+/* ----------------------------------------------------------- back to top */
+
+const toTop = document.querySelector('[data-to-top]');
+
+if (toTop) {
+    const sync = () => {
+        const show = window.scrollY > 600;
+
+        toTop.hidden = !show;
+        toTop.setAttribute('aria-hidden', show ? 'false' : 'true');
+    };
+
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+
+    toTop.addEventListener('click', () => {
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        document.querySelector('a.skip-link, header a')?.focus?.();
+    });
+}
+
 // The cart, its money formatting and its rendering now live in ./cart.js as
 // plain JavaScript: Alpine evaluated its bindings with the Function
 // constructor, and that one dependency was the only reason the site's
@@ -82,3 +260,43 @@ if (document.readyState === 'loading') {
 } else {
     initCart();
 }
+
+
+/**
+ * Every submit shows that it was heard.
+ *
+ * The add-to-cart button looked identical before and after the click, and a
+ * form posted twice on a slow connection is how one order becomes two. The
+ * button spins, takes `aria-busy`, and stops accepting a second press.
+ */
+function initBusyButtons() {
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+
+        if (!(form instanceof HTMLFormElement) || form.dataset.noBusy !== undefined) {
+            return;
+        }
+
+        const button = form.querySelector('[data-busy], button[type="submit"], .btn-primary');
+
+        if (!button || button.classList.contains('is-busy')) {
+            return;
+        }
+
+        button.classList.add('is-busy');
+        button.setAttribute('aria-busy', 'true');
+        button.disabled = true;
+    });
+
+    // A page restored from the back/forward cache keeps the disabled button
+    // from the last visit, which leaves the form unusable.
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('.is-busy').forEach((button) => {
+            button.classList.remove('is-busy');
+            button.removeAttribute('aria-busy');
+            button.disabled = false;
+        });
+    });
+}
+
+initBusyButtons();

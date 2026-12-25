@@ -20,11 +20,57 @@ class FakeGateway implements PaymentGateway
      */
     public function __construct(private readonly array $config) {}
 
+    /**
+     * The signing key.
+     *
+     * A configured value is used when it is a real one. When it is missing or
+     * is a value published in `.env.example`, a demo install mints its own and
+     * keeps it on disk: the shop still works with no setup, and the key on
+     * GitHub is not the key this install signs with.
+     */
     private function secret(): ?string
     {
         $secret = $this->config['secret'] ?? null;
+        $secret = is_string($secret) ? trim($secret) : '';
 
-        return is_string($secret) ? $secret : null;
+        if ($secret !== '' && ! $this->isPublished($secret) && strlen($secret) >= 32) {
+            return $secret;
+        }
+
+        // Production has no generated-key path: a shop taking money must set
+        // a real one, and the boot guard refuses fakegateway there anyway.
+        if (app()->isProduction()) {
+            return $secret === '' ? null : $secret;
+        }
+
+        return $this->generatedSecret();
+    }
+
+    private function isPublished(string $secret): bool
+    {
+        return in_array(strtolower($secret), self::PLACEHOLDERS, true)
+            || in_array($secret, self::publishedSecrets(), true);
+    }
+
+    /** A per-install key, written once and reused. */
+    private function generatedSecret(): string
+    {
+        $path = storage_path('app/fakegateway.secret');
+        $existing = is_file($path) ? trim((string) file_get_contents($path)) : '';
+
+        if (strlen($existing) >= 32) {
+            return $existing;
+        }
+
+        $secret = Str::random(48);
+
+        if (! is_dir(dirname($path))) {
+            mkdir(dirname($path), 0755, true);
+        }
+
+        file_put_contents($path, $secret);
+
+        return $secret;
     }
 
     public function key(): string
@@ -37,9 +83,64 @@ class FakeGateway implements PaymentGateway
         return 'بطاقة تجريبية (بيئة اختبار)';
     }
 
+    /**
+     * Secrets that ship in the repository are not secrets. A shop that copied
+     * `.env.example` and changed only APP_KEY would otherwise come up with a
+     * live gateway whose signing key is published on GitHub, and anyone could
+     * sign a webhook for their own order and take the code for free.
+     */
+    private const PLACEHOLDERS = [
+        'change-me-in-production',
+        'change-me',
+        'change-me-fake-webhook-secret',
+        'secret',
+        'test',
+        'password',
+        'fakegateway',
+    ];
+
     public function isConfigured(): bool
     {
-        return is_string($this->secret()) && $this->secret() !== '';
+        // A demo gateway has no business answering in production at all: the
+        // app also refuses to boot with it, and this closes the case where a
+        // replica was started with a different PAYMENT_PROVIDER.
+        if (app()->isProduction()) {
+            return false;
+        }
+
+        $secret = $this->secret();
+
+        return is_string($secret) && strlen($secret) >= 32;
+    }
+
+    /**
+     * Every secret-looking value in .env.example. Empty outside a checkout.
+     *
+     * @return list<string>
+     */
+    private static function publishedSecrets(): array
+    {
+        $path = base_path('.env.example');
+
+        if (! is_file($path)) {
+            return [];
+        }
+
+        $values = [];
+
+        foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            if (! str_contains($line, '=') || str_starts_with(ltrim($line), '#')) {
+                continue;
+            }
+
+            [, $value] = explode('=', $line, 2);
+
+            if (strlen(trim($value)) >= 32) {
+                $values[] = trim($value);
+            }
+        }
+
+        return $values;
     }
 
     public function createCheckout(Order $order): CheckoutSession

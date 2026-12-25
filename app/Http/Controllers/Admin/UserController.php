@@ -41,7 +41,10 @@ class UserController extends Controller
             return back()->withErrors(['role' => 'ده آخر أدمن في المتجر، مينفعش يتحوّل لعميل.']);
         }
 
-        $user->update(['role' => $validated['role']]);
+        // `role` is deliberately not mass assignable: a future controller that
+        // passes request input straight to update() must not be able to promote
+        // an account. The one place that changes a role says so here.
+        $user->forceFill(['role' => $validated['role']])->save();
 
         return back()->with('status', 'تم تحديث صلاحية '.$user->name.'.');
     }

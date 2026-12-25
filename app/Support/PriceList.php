@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Exceptions\MissingExchangeRateException;
+
 use App\Enums\Currency;
 use App\Models\Product;
 use App\Services\CurrencyService;
@@ -28,7 +30,16 @@ final class PriceList
 
         foreach ($currencies->enabledRates() as $row) {
             $target = $row->code;
-            $amount = $currencies->convert(Money::of($product->price_minor, $base), $target);
+
+            try {
+                $amount = $currencies->convert(Money::of($product->price_minor, $base), $target);
+            } catch (MissingExchangeRateException) {
+                // A currency row was removed while products are still priced in
+                // it. One missing rate must not take the whole catalogue down:
+                // that currency is left out of the price list, and the payment
+                // path still refuses to charge it.
+                continue;
+            }
             $places = $target->exponent();
 
             $compareAt = $product->compare_at_price_minor !== null

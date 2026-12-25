@@ -3,6 +3,13 @@
 .env
 .env.backup
 .env.production
+# A local sqlite file is a database of real users and orders. It never goes in.
+/database/*.sqlite
+/database/*.sqlite-journal
+/database/*.sqlite-wal
+/database/*.sqlite-shm
+# The file a stray DB_DATABASE=topup used to create in the project root.
+/topup
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -23,3 +30,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Tests live outside the published tree; the CI runs them from the full checkout.
+/tests

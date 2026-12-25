@@ -1,0 +1,145 @@
+# Production topology: nginx + PHP-FPM in the app image, a separate worker, a
+# scheduler, MySQL and Redis. Nothing here mounts the source tree, and no
+# service runs with APP_DEBUG=true.
+#
+# Validate with: docker compose -f docker-compose.prod.yml config
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
+
+x-app-env: &app-env
+  APP_ENV: production
+  APP_DEBUG: 'false'
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: '3306'
+  QUEUE_CONNECTION: redis
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  REDIS_HOST: redis
+  # nginx and php-fpm share this container and nginx connects over loopback, so
+  # loopback is the only proxy PHP may believe. On a platform with its own edge
+  # proxy, add that range here too (see docs/DEPLOY.md).
+  TRUSTED_PROXIES: '127.0.0.1'
+  SESSION_SECURE_COOKIE: 'true'
+  # Object storage in production; falls back to the public disk when the
+  # operator has not configured S3, instead of failing every upload.
+  FILESYSTEM_DISK: ${FILESYSTEM_DISK:-public}
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *app-env
+      RUN_MIGRATIONS: 'true'
+    ports:
+      - '8080:8080'
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'php', 'artisan', 'health:check']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    logging: *default-logging
+
+  queue:
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    command: ['queue-worker']
+    env_file: .env
+    environment:
+      <<: *app-env
+      RUN_MIGRATIONS: 'false'
+      QUEUE_TIMEOUT: '60'
+      QUEUE_TRIES: '3'
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+    logging: *default-logging
+
+  scheduler:
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    # One scheduler only: two would run every command twice.
+    command: ['sh', '-c', 'while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done']
+    env_file: .env
+    environment:
+      <<: *app-env
+      RUN_MIGRATIONS: 'false'
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    logging: *default-logging
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-u', 'root', '-p${DB_ROOT_PASSWORD}', '--silent']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory', '256mb', '--maxmemory-policy', 'allkeys-lru']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging: *default-logging
+
+volumes:
+  storage:
+  dbdata:
+  redisdata:

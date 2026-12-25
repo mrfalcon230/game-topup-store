@@ -1,6 +1,6 @@
 @extends('layouts.store')
 
-@section('title', 'إتمام الشراء')
+@section('title', 'إتمام الشراء ودفع الأوردر')
 
 @section('content')
     <h1 class="text-2xl font-bold">إتمام الشراء</h1>
@@ -9,7 +9,12 @@
     <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <form method="POST" action="{{ route('checkout.store') }}" class="card p-7">
             @csrf
-            <input type="hidden" name="items" :value="JSON.stringify($store.cart.items.map(i => ({ product_id: i.id, quantity: i.quantity })))">
+            {{-- One token per rendered form: a second submit of the same form
+                 lands on the order the first one created. --}}
+            <input type="hidden" name="checkout_key" value="{{ $checkoutToken }}">
+            {{-- Filled by cart.js on load and on every change: the form must
+                 still submit something readable when the script has not run. --}}
+            <input type="hidden" name="items" data-checkout-items-field value="{{ old('items', '[]') }}">
 
             <h2 class="text-base font-bold">بيانات العميل</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -25,6 +30,29 @@
                 </div>
             </div>
 
+            <h2 class="mt-7 text-base font-bold">كود الخصم</h2>
+            <div class="mt-3 flex gap-2">
+                <label class="sr-only" for="discount_code">كود الخصم</label>
+                <input class="input" id="discount_code" name="discount_code" value="{{ old('discount_code') }}" placeholder="مثال: SAVE10" dir="ltr">
+                <span class="self-center text-xs text-ink-500">بيتخصم قبل الدفع</span>
+            </div>
+            @error('discount_code')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+
+            @if ($walletBalance->minor > 0)
+                {{-- The controller could spend store credit from day one, but
+                     there was no way to ask for it: a customer with a balance
+                     had to pay the gateway instead. --}}
+                <h2 class="mt-7 text-base font-bold">رصيد المحفظة</h2>
+                <label class="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-ink-100 p-4 hover:border-brand-500 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/50">
+                    <input type="checkbox" name="use_wallet" value="1" class="mt-0.5 h-4 w-4 accent-brand-600" @checked(old('use_wallet'))>
+                    <span class="text-sm">
+                        استخدم رصيدي
+                        <b class="block font-bold"><x-price :minor="$walletBalance->minor" :currency="$walletBalance->currency" :convert="false" /></b>
+                        <span class="mt-0.5 block text-xs text-ink-500">هيتخصم من الإجمالي، وأي باقي يتدفع من البوابة.</span>
+                    </span>
+                </label>
+            @endif
+
             <h2 class="mt-7 text-base font-bold">طريقة الدفع</h2>
             <div class="mt-3 space-y-2">
                 @forelse ($gateways as $key => $label)
@@ -39,6 +67,25 @@
                     </p>
                 @endforelse
             </div>
+
+            @php
+                // Per-line errors arrive as items.0.quantity, items.3.product_id.
+                // The template used to print @error('items') only, so a bad
+                // quantity bounced the shopper back with no message at all.
+                $lineErrors = collect($errors->getBag('default')->getMessages())
+                    ->filter(fn ($messages, $key) => str_starts_with((string) $key, 'items'))
+                    ->flatten();
+            @endphp
+            @if ($lineErrors->isNotEmpty())
+                <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                    <p class="font-medium">مش قادرين نكمّل الطلب:</p>
+                    <ul class="mt-1 list-inside list-disc space-y-1">
+                        @foreach ($lineErrors as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <button class="btn-primary mt-6 w-full">ادفع <span class="whitespace-nowrap"><span class="tabular-nums" dir="ltr" data-cart-total>0.00</span> <span class="text-xs font-medium opacity-80">ج.م</span></span></button>
             <p class="mt-3 text-center text-xs text-ink-500">بالضغط على الدفع أنت موافق على شروط الاستخدام.</p>

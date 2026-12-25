@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Events\OrderPaid;
 use App\Exceptions\InvalidOrderTransitionException;
+use App\Exceptions\InvalidPaymentEventException;
 use App\Exceptions\PaymentAmountMismatchException;
 use App\Jobs\FulfillOrder;
 use App\Models\AdminAlert;
@@ -89,6 +90,14 @@ class PaymentService
      */
     public function settle(PaymentEvent $event): Payment
     {
+        if (trim((string) $event->eventId) === '') {
+            // An empty id makes every later payment look like a redelivery of
+            // this one: the first is stored under '' and the rest are treated
+            // as duplicates and never settle. Refuse it and let the gateway
+            // send a proper event.
+            throw InvalidPaymentEventException::missingId();
+        }
+
         $provider = $event->gateway;
         $payload = $event->raw;
         $order = Order::query()->where('reference', $event->orderReference)->firstOrFail();
@@ -145,6 +154,18 @@ class PaymentService
                     $order->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
                     FulfillOrder::dispatch($order);
                     $paidNow = true;
+                } else {
+                    // The money arrived for an order that can no longer be paid:
+                    // the expiry sweep cancelled it while the shopper was still
+                    // on the gateway page. The payment is recorded, nothing will
+                    // deliver the code, and the shopper is owed a refund — so a
+                    // human has to hear about it now, not discover it in a report.
+                    app(AlertService::class)->raise(
+                        AdminAlert::TYPE_PAID_AFTER_CANCEL,
+                        'دفعة نجحت على أوردر مش قابل للدفع: '.$order->reference,
+                        'البوابة '.$provider.' أكدت الدفع والأوردر حالته '.$order->status->value.'. محتاج استرداد أو إعادة فتح.',
+                        ['order_id' => $order->id, 'provider' => $provider, 'amount_minor' => $payment->amount_minor],
+                    );
                 }
             } else {
                 $payment->update(['status' => PaymentStatus::Failed]);
@@ -182,10 +203,29 @@ class PaymentService
         $expected = (int) $order->total_minor;
         $received = $event->amountMinor;
 
+        // The same number in another currency is not the same money: 250.00 USD
+        // and 250.00 EGP both arrive as 25000 minor units. A gateway that names
+        // a different currency has not paid this order, whatever the digits say.
+        if ($event->currency !== null && strtoupper($event->currency) !== $order->currency->value) {
+            $this->recordMismatch($order, $event, $expected, $received, 'العملة غلط: البوابة قالت '.$event->currency.' والمطلوب '.$order->currency->value);
+
+            throw new PaymentAmountMismatchException($expected, (int) ($received ?? 0));
+        }
+
         if ($received !== null && $received > 0 && $received === $expected) {
             return;
         }
 
+        $this->recordMismatch($order, $event, $expected, $received);
+
+        throw new PaymentAmountMismatchException($expected, (int) ($received ?? 0));
+    }
+
+    /**
+     * Keep the attempt and tell a human, whichever reason the check refused it.
+     */
+    private function recordMismatch(Order $order, PaymentEvent $event, int $expected, ?int $received, ?string $reason = null): void
+    {
         PaymentAmountMismatch::create([
             'order_id' => $order->id,
             'order_reference' => $order->reference,
@@ -201,10 +241,8 @@ class PaymentService
         app(AlertService::class)->raise(
             AdminAlert::TYPE_PAYMENT_FAILED,
             'دفعة بمبلغ مختلف: '.$order->reference,
-            'البوابة '.$event->gateway.' قالت '.(string) ($received ?? 'بدون مبلغ').' قرش والمطلوب '.$expected.' قرش. الأوردر لسه منتظر.',
+            $reason ?? ('البوابة '.$event->gateway.' قالت '.(string) ($received ?? 'بدون مبلغ').' قرش والمطلوب '.$expected.' قرش. الأوردر لسه منتظر.'),
             ['order_id' => $order->id, 'expected_minor' => $expected, 'received_minor' => $received],
         );
-
-        throw new PaymentAmountMismatchException($expected, (int) ($received ?? 0));
     }
 }

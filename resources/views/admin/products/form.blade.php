@@ -26,6 +26,21 @@
                 @error('platform')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
             <div>
+                {{-- A product with no category never appears under a category
+                     filter, and every product made from this form used to be
+                     created without one. --}}
+                <label class="label" for="category_id">الفئة</label>
+                <select class="input" id="category_id" name="category_id" required>
+                    <option value="">اختار فئة</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category['id'] }}" @selected((int) old('category_id', $product->category_id) === $category['id'])>
+                            {{ $category['label'] }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('category_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
                 <label class="label" for="region">المنطقة</label>
                 <input class="input" id="region" name="region" maxlength="2" value="{{ old('region', $product->region ?? 'EG') }}">
                 @error('region')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror

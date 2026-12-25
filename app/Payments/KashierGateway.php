@@ -2,6 +2,7 @@
 
 namespace App\Payments;
 
+use App\Enums\Currency;
 use App\Exceptions\InvalidWebhookSignatureException;
 use App\Models\Order;
 use App\Models\Payment;
@@ -91,9 +92,10 @@ class KashierGateway implements PaymentGateway
             eventId: (string) ($data['transactionId'] ?? ''),
             orderReference: (string) ($data['merchantOrderId'] ?? ''),
             status: ($data['status'] ?? '') === 'SUCCESS' ? 'succeeded' : 'failed',
-            amountMinor: PaymentAmount::fromDecimal($data['amount'] ?? null),
+            amountMinor: PaymentAmount::fromDecimal($data['amount'] ?? null, PaymentAmount::currency($data['currency'] ?? '')),
             paymentReference: isset($data['transactionId']) ? (string) $data['transactionId'] : null,
             raw: $payload,
+            currency: PaymentAmount::currency($data['currency'] ?? '')?->value,
         );
     }
 

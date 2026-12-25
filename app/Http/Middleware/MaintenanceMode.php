@@ -26,8 +26,24 @@ class MaintenanceMode
             return $next($request);
         }
 
-        return response()->view('errors.maintenance', [
-            'message' => Setting::get('maintenance_message', 'بنعمل صيانة سريعة، بنرجع بعد شوية.'),
-        ], 503);
+        // Retry-After is what a crawler and a monitor read. Without it they
+        // treat a 503 as a dead page; with it they come back at the right time.
+        $eta = config('app.maintenance_eta');
+        $seconds = 3600;
+
+        try {
+            if (is_string($eta) && trim($eta) !== '') {
+                $seconds = (int) max(60, now()->diffInSeconds(\Illuminate\Support\Carbon::parse($eta), false));
+            }
+        } catch (\Throwable) {
+            $seconds = 3600;
+        }
+
+        return response()
+            ->view('errors.maintenance', [
+                'message' => Setting::get('maintenance_message', 'بنحدّث حاجة في المتجر. الأوردرات اللي اتدفعت قبل كده زي ما هي، والأكواد بتاعتك محفوظة.'),
+            ], 503)
+            ->header('Retry-After', (string) $seconds)
+            ->header('Cache-Control', 'no-store');
     }
 }

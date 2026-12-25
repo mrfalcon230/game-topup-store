@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\FulfillmentService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Fills the storefront with a few orders in different states so the account,
@@ -58,7 +59,14 @@ class DemoOrdersSeeder extends Seeder
 
         // Deliver the first one for real, through the same service the queue
         // job uses, so its codes are actually claimed from inventory.
+        //
+        // The service also dispatches the webhook and fulfilment jobs. Seeding
+        // must not need a queue broker: a fresh `migrate --seed` on a machine
+        // with no Redis died here with "getaddrinfo for redis failed".
+        $realQueue = Queue::getFacadeRoot();
+        Queue::fake();
         app(FulfillmentService::class)->fulfill($toBeDelivered->refresh());
+        Queue::swap($realQueue);
 
         $this->command?->info('Demo orders seeded for '.$customer->email);
     }

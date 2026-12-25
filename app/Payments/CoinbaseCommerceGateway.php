@@ -87,9 +87,10 @@ class CoinbaseCommerceGateway implements PaymentGateway
             eventId: (string) ($event['id'] ?? ''),
             orderReference: (string) ($charge['metadata']['order_reference'] ?? ''),
             status: str_contains(strtolower((string) ($latest['status'] ?? '')), 'completed') ? 'succeeded' : 'failed',
-            amountMinor: PaymentAmount::fromDecimal($charge['pricing']['local']['amount'] ?? null),
+            amountMinor: PaymentAmount::fromDecimal($charge['pricing']['local']['amount'] ?? null, PaymentAmount::currency($charge['pricing']['local']['currency'] ?? '')),
             paymentReference: isset($charge['code']) ? (string) $charge['code'] : null,
             raw: $payload,
+            currency: PaymentAmount::currency($charge['pricing']['local']['currency'] ?? '')?->value,
         );
     }
 

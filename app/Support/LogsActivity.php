@@ -10,20 +10,18 @@ use Illuminate\Support\Str;
  * Records who changed what, with the before and after of every attribute that
  * actually moved. Values that look like secrets are masked before they are
  * written, so the log never becomes a second copy of the API keys.
+ *
+ * The actor comes from AuditContext — captured once, at the start of the request
+ * — not from auth()->id() at write time. A queue worker writing a wallet row has
+ * no current request, and asking the auth manager there returns whoever the last
+ * web request was; the log would then name an innocent customer.
  */
 trait LogsActivity
 {
     public static function bootLogsActivity(): void
     {
-        static::created(fn (Model $model) => ActivityLog::query()->create([
-            'user_id' => auth()->id(),
-            'action' => ActivityLog::ACTION_CREATED,
-            'subject_type' => $model::class,
-            'subject_id' => $model->getKey(),
-            'subject_label' => self::activityLabel($model),
-            'changes' => ['after' => self::maskSecrets($model->getAttributes())],
-            'ip' => request()->ip(),
-            'user_agent' => Str::limit((string) request()->userAgent(), 250, ''),
+        static::created(fn (Model $model) => self::writeActivity($model, ActivityLog::ACTION_CREATED, [
+            'after' => self::maskSecrets($model->getAttributes()),
         ]));
 
         static::updated(function (Model $model): void {
@@ -43,31 +41,34 @@ trait LogsActivity
                 return;
             }
 
-            ActivityLog::query()->create([
-                'user_id' => auth()->id(),
-                'action' => ActivityLog::ACTION_UPDATED,
-                'subject_type' => $model::class,
-                'subject_id' => $model->getKey(),
-                'subject_label' => self::activityLabel($model),
-                'changes' => [
-                    'before' => self::maskSecrets($before),
-                    'after' => self::maskSecrets($after),
-                ],
-                'ip' => request()->ip(),
-                'user_agent' => Str::limit((string) request()->userAgent(), 250, ''),
+            self::writeActivity($model, ActivityLog::ACTION_UPDATED, [
+                'before' => self::maskSecrets($before),
+                'after' => self::maskSecrets($after),
             ]);
         });
 
-        static::deleted(fn (Model $model) => ActivityLog::query()->create([
-            'user_id' => auth()->id(),
-            'action' => ActivityLog::ACTION_DELETED,
+        static::deleted(fn (Model $model) => self::writeActivity($model, ActivityLog::ACTION_DELETED, [
+            'before' => self::maskSecrets($model->getOriginal()),
+        ]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $changes
+     */
+    private static function writeActivity(Model $model, string $action, array $changes): void
+    {
+        $context = app(AuditContext::class);
+
+        ActivityLog::query()->create([
+            'user_id' => $context->actorId(),
+            'action' => $action,
             'subject_type' => $model::class,
             'subject_id' => $model->getKey(),
             'subject_label' => self::activityLabel($model),
-            'changes' => ['before' => self::maskSecrets($model->getOriginal())],
-            'ip' => request()->ip(),
-            'user_agent' => Str::limit((string) request()->userAgent(), 250, ''),
-        ]));
+            'changes' => $changes,
+            'ip' => $context->ip,
+            'user_agent' => $context->userAgent,
+        ]);
     }
 
     /**

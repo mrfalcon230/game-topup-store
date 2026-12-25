@@ -18,7 +18,7 @@ return new class extends Migration
     {
         DB::table('products')
             ->select('id', 'name')
-            ->where('name', 'like', '% ج.م')
+            ->where('name', 'like', '%ج.م%')
             ->chunkById(200, function ($rows): void {
                 foreach ($rows as $row) {
                     $clean = preg_replace('/\s+ج\.م\s*$/u', '', (string) $row->name);
@@ -29,28 +29,6 @@ return new class extends Migration
                 }
             });
 
-        $this->stripFromOrderLines();
-    }
-
-    /**
-     * Order lines keep the name they were bought under, so the same suffix is
-     * sitting in that snapshot too and renders as a stray currency next to the
-     * line price. Clean it the same way.
-     */
-    private function stripFromOrderLines(): void
-    {
-        DB::table('order_items')
-            ->select('id', 'product_name')
-            ->where('product_name', 'like', '% ج.م')
-            ->chunkById(200, function ($rows): void {
-                foreach ($rows as $row) {
-                    $clean = preg_replace('/\s+ج\.م\s*$/u', '', (string) $row->product_name);
-
-                    if ($clean !== null && $clean !== '' && $clean !== $row->product_name) {
-                        DB::table('order_items')->where('id', $row->id)->update(['product_name' => $clean]);
-                    }
-                }
-            });
     }
 
     /**

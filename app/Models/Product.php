@@ -39,6 +39,10 @@ class Product extends Model
         'manual_override',
         'currency',
         'is_active',
+        'fulfillment_type',
+        'player_id_min',
+        'player_id_max',
+        'player_id_label',
     ];
 
     /**
@@ -83,6 +87,24 @@ class Product extends Model
         });
     }
 
+    /** Topped up by the buyer's player ID, not by a code or an account. */
+    public function isPlayerId(): bool
+    {
+        return $this->fulfillment_type === 'player_id';
+    }
+
+    /**
+     * Can it be bought right now?
+     *
+     * A code product needs stock in hand. A player-ID product has no stock to
+     * hold: the seller tops the account up by hand after the order, so an
+     * empty code count is not "sold out".
+     */
+    public function inStock(): bool
+    {
+        return $this->isPlayerId() || (int) $this->available_codes_count > 0;
+    }
+
     protected function casts(): array
     {
         return [
@@ -92,6 +114,8 @@ class Product extends Model
             'manual_override' => 'boolean',
             'currency' => Currency::class,
             'is_active' => 'boolean',
+            'player_id_min' => 'integer',
+            'player_id_max' => 'integer',
         ];
     }
 

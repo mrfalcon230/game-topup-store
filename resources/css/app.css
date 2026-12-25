@@ -46,9 +46,106 @@
         @apply btn border border-ink-100 bg-white text-ink-700 hover:border-ink-500/40;
     }
 
-    .card {
-        @apply rounded-2xl border border-ink-100 bg-white shadow-[0_1px_2px_rgba(20,26,34,0.04)];
+    /* Destructive: the only place this red is a surface. It exists so "delete"
+       never looks like "save". */
+    .btn-danger {
+        @apply btn bg-danger-600 text-white hover:bg-danger-500;
     }
+
+    /* Disabled and busy states, so a button that is working says so instead of
+       looking dead. `.is-busy` is set by app.js on submit. */
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+        @apply cursor-not-allowed opacity-50;
+    }
+    .btn.is-busy {
+        @apply cursor-progress opacity-80;
+    }
+    .btn.is-busy::after {
+        content: "";
+        width: 1em; height: 1em; border-radius: 9999px;
+        border: 2px solid currentColor; border-top-color: transparent;
+        animation: tu-spin .7s linear infinite;
+    }
+    @keyframes tu-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+        .btn.is-busy::after { animation-duration: 2.4s; }
+    }
+
+    .card {
+        @apply rounded-lg border border-ink-100 bg-white shadow-100;
+    }
+
+    /* A raised card: no border, a real shadow. Used where a block sits on top
+       of another surface, so the page has more than one depth. */
+    .card-raised {
+        @apply rounded-lg bg-white shadow-200;
+    }
+
+    /* The sunken surface: table heads, field wells, inline blocks. */
+    .surface-sunken {
+        @apply rounded-md bg-ink-50;
+    }
+
+    /* ---- Stat card: label, value, a delta against the previous period and a
+       seven-day sparkline. Three pieces of information, not one big number. */
+    .stat {
+        @apply relative flex flex-col gap-1 rounded-lg border border-ink-100 bg-white p-4 shadow-100 sm:p-5;
+    }
+    .stat__label {
+        @apply text-caption font-medium text-ink-500;
+    }
+    .stat__value {
+        @apply text-metric text-ink-900;
+    }
+    .stat__row {
+        @apply flex items-end justify-between gap-3;
+    }
+    .stat__delta {
+        @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold;
+    }
+    .stat__delta--up { @apply bg-success-50 text-success-600; }
+    .stat__delta--down { @apply bg-danger-50 text-danger-600; }
+    .stat__delta--flat { @apply bg-ink-50 text-ink-500; }
+    .stat__spark { @apply h-8 w-20 shrink-0; }
+    .stat__note {
+        @apply shrink-0 rounded-full bg-ink-50 px-2 py-0.5 text-[11px] font-medium text-ink-500;
+    }
+
+    /* ---- A block: the wider shape (chart, list, table). Different skeleton
+       from the stat card on purpose. */
+    .block {
+        @apply overflow-hidden rounded-lg border border-ink-100 bg-white shadow-100;
+    }
+    .block__head {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4;
+    }
+    .block__title { @apply text-h3 font-semibold text-ink-900; }
+    .block__hint { @apply mt-0.5 text-caption text-ink-500; }
+
+    /* ---- A row: the third shape. 56px tall, identity first, muted cells. */
+    .row {
+        @apply flex items-center gap-3 px-5 py-3 transition hover:bg-ink-50/70;
+    }
+    .row__id { @apply min-w-0 flex-1; }
+    .row__title { @apply truncate text-sm font-medium text-ink-900; }
+    .row__meta { @apply mt-0.5 truncate text-caption text-ink-500; }
+
+    /* Empty state: designed, not a grey sentence. */
+    .empty {
+        @apply flex flex-col items-center px-6 py-12 text-center;
+    }
+    .empty__icon {
+        @apply grid h-12 w-12 place-items-center rounded-full bg-ink-50 text-ink-400;
+    }
+    .empty__title { @apply mt-3 text-h3 font-semibold text-ink-900; }
+    .empty__body { @apply mt-1 max-w-sm text-body-sm text-ink-500; }
+
+    /* Filter chip used above tables. */
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-label text-ink-600 transition hover:border-ink-300 hover:text-ink-900;
+    }
+    .chip--on { @apply border-brand-600 bg-brand-50 text-brand-700; }
 
     .label {
         @apply mb-1.5 block text-sm font-medium text-ink-700;
@@ -462,6 +559,14 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--sp-4); }
 
 /* ---------- الهيدر ---------- */
+/* On a phone the search icon opens the field as a second header line: the
+   field itself cannot sit in the row at 390px without squeezing the icons. */
+@media (max-width: 1039px) {
+    .tu-hd.is-search-open .tu-hd__row { flex-wrap: wrap; height: auto; padding-block: var(--sp-2); }
+    .tu-hd.is-search-open .tu-hd__search { display: block; order: 5; flex: 1 0 100%; }
+    .tu-hd.is-search-open .tu-search { max-width: none; }
+}
+
 .tu-hd { position: sticky; top: 0; z-index: 50; background: var(--header); border-bottom: var(--s-1) solid var(--border); }
 .tu-hd__row { display: flex; align-items: center; gap: var(--sp-3); height: var(--hd-h); }
 .tu-brand { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--s-17); font-weight: 700; color: var(--fg); letter-spacing: 0; }
@@ -590,7 +695,12 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-card__price { display: flex; align-items: baseline; gap: var(--s-6); flex-wrap: wrap; }
 .tu-price { font-size: var(--s-18); line-height: var(--s-22); font-weight: 700; color: var(--fg); white-space: nowrap; }
 .tu-price__cur { font-size: var(--s-13); font-weight: 600; color: var(--fg-mid); margin-inline-start: var(--s-2); }
-.tu-was { font-size: var(--s-14); line-height: var(--s-20); font-weight: 500; color: var(--fg-low); text-decoration: line-through; white-space: nowrap; }
+.tu-was {
+    /* Was --fg-low: 2.95:1 on white, which fails at any size. The strike is what
+       carries "old price", so the colour can stay readable. */
+    font-size: var(--s-14); line-height: var(--s-20); font-weight: 500;
+    color: var(--fg-mid); text-decoration: line-through; white-space: nowrap;
+}
 .tu-badge {
     display: inline-flex; align-items: center; height: var(--s-20); padding-inline: var(--s-6);
     border-radius: var(--r-sm); background: var(--deal-500); color: var(--on-brand);
@@ -669,23 +779,63 @@ html { -webkit-text-size-adjust: 100%; }
 .tu-chip:hover { border-color: var(--brand-500); color: var(--brand-500); }
 
 /* ---------- الفوتر ---------- */
-.tu-ft { background: var(--section); border-top: var(--s-1) solid var(--border); margin-top: var(--sp-8); padding-block: var(--sp-8); }
-.tu-ft__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-.tu-ft__col { border-bottom: var(--s-1) solid var(--border); padding-block: var(--sp-3); }
-.tu-ft__h { display: flex; align-items: center; justify-content: space-between; font-size: var(--s-14); font-weight: 600; color: var(--fg); }
-.tu-ft__h svg { width: var(--s-16); height: var(--s-16); color: var(--fg-low); }
-.tu-ft__links { display: none; flex-direction: column; gap: var(--s-6); padding-top: var(--sp-2); font-size: var(--s-13); color: var(--fg-mid); }
-.tu-ft__pay { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); }
+.tu-ft {
+    background: var(--section); border-top: var(--s-1) solid var(--border);
+    margin-top: var(--sp-10); padding-block: var(--sp-6) var(--sp-4);
+}
+
+/* One brand column and four short link columns. `gap` does the spacing so the
+   columns line up whatever the content is. */
+.tu-ft__grid {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5) var(--sp-6);
+}
+.tu-ft__brand-block { display: flex; flex-direction: column; gap: var(--s-6); }
+.tu-ft__brand { display: flex; align-items: center; gap: var(--s-6); font-size: var(--s-14); font-weight: 700; color: var(--fg); }
+.tu-ft__lede { max-width: 26ch; font-size: var(--s-12); line-height: var(--s-18); color: var(--fg-mid); }
+
+.tu-ft__links { display: flex; flex-direction: column; gap: var(--s-6); font-size: var(--s-12); color: var(--fg-mid); }
+.tu-ft__links a { display: inline-flex; align-items: center; min-height: var(--s-44); }
+.tu-ft__links a:hover { color: var(--brand-600); }
+.tu-ft__h {
+    font-size: var(--s-13); font-weight: 700; color: var(--fg);
+    letter-spacing: 0; text-transform: none;
+}
+
+/* The thin bar: copyright, payment marks, legal links. */
+.tu-ft__bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--sp-3); margin-top: var(--sp-5); padding-top: var(--sp-3);
+    border-top: var(--s-1) solid var(--border);
+    font-size: var(--s-11); color: var(--fg-low);
+}
+.tu-ft__bar-links { display: flex; gap: var(--sp-4); }
+.tu-ft__bar-links a { min-height: var(--s-44); display: inline-flex; align-items: center; }
+.tu-ft__pay { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-6); }
 .tu-pay {
     display: inline-flex; align-items: center; justify-content: center;
-    height: var(--s-28); padding-inline: var(--sp-2);
+    height: var(--s-22); padding-inline: var(--s-6);
     border-radius: var(--r-sm); border: var(--s-1) solid var(--border); background: var(--card);
-    color: var(--fg-mid); font: 600 var(--s-11)/1 'Inter', sans-serif;
+    color: var(--fg-mid); font: 600 var(--s-10)/1 'Inter', sans-serif;
 }
-.tu-pay svg { height: var(--s-14); width: auto; }
-.tu-pay img { height: var(--s-14); width: auto; }
-.tu-ft__note { margin-top: var(--sp-4); font-size: var(--s-13); line-height: var(--s-20); color: var(--fg-low); }
-.tu-ft__brand { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--s-15); font-weight: 700; color: var(--fg); }
+
+/* Two columns even on the smallest phone: four stacked groups made the footer
+   taller than a screen. The brand takes the first row on its own. */
+@media (max-width: 639px) {
+    .tu-ft__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tu-ft__brand-block { grid-column: 1 / -1; }
+    .tu-ft__bar { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+}
+
+@media (min-width: 640px) {
+    .tu-ft__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tu-ft__brand-block { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+    .tu-ft__grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: var(--sp-6); }
+    .tu-ft__brand-block { grid-column: auto; }
+}
 
 /* ---------- الأزرار ---------- */
 .tu-btn {
@@ -901,10 +1051,11 @@ html { -webkit-text-size-adjust: 100%; }
 
     .tu-denoms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); }
 
-    .tu-ft__cols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-6); }
-    .tu-ft__col { border-bottom: 0; padding-block: 0; }
+    /* 2fr للبراند + عمودان + 1.2fr للدفع: مش أربع أعمدة متساوية. */
+    /* Five columns: the brand and the four link groups, one row, `gap` only. */
+    .tu-ft__grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: var(--sp-6); }
+    .tu-ft__brand-block { gap: var(--sp-4); }
     .tu-ft__h svg { display: none; }
-    .tu-ft__links { display: flex; }
 
     .tu-bar { display: none; }
 }
@@ -978,7 +1129,30 @@ html { -webkit-text-size-adjust: 100%; }
 
 /* ---------- شبكة المنتجات ---------- */
 .tu-pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-.tu-pcard { display: flex; flex-direction: column; background: var(--card); border: var(--s-1) solid var(--card-border); border-radius: var(--r-md); overflow: hidden; }
+.tu-pcard {
+    display: flex; flex-direction: column; background: var(--card);
+    border: var(--s-1) solid var(--card-border); border-radius: var(--r-md); overflow: hidden;
+    /* Hover moves the card without moving the page: transform and shadow only,
+       never margin or size, so the grid under it cannot jump. */
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+@media (hover: hover) {
+    .tu-pcard:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-strong);
+        box-shadow: 0 18px 34px -20px rgba(8, 12, 10, .45);
+    }
+    .tu-pcard:hover .tu-pcard__t { color: var(--brand-600); }
+}
+.tu-pcard:focus-within { border-color: var(--brand-500); box-shadow: 0 0 0 3px var(--brand-050); }
+@media (prefers-reduced-motion: reduce) {
+    .tu-pcard { transition: none; }
+    .tu-pcard:hover { transform: none; }
+}
+.tu-pcard__art img { transition: transform .3s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tu-pcard:hover .tu-pcard__art img { transform: scale(1.03); }
+}
 .tu-pcard__art { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--panel); }
 .tu-pcard__art img { width: 100%; height: 100%; object-fit: cover; }
 .tu-pcard__art .tu-art { position: absolute; inset: 0; justify-content: center; }
@@ -989,14 +1163,16 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .tu-pcard__b { display: flex; flex-direction: column; flex: 1; gap: 2px; padding: 8px var(--s-10) var(--s-10); }
 .tu-pcard__t {
-    font-size: var(--s-12); line-height: var(--s-17); font-weight: 600; color: var(--fg);
+    /* 14/20: the card's own title was 12px under a 14px paragraph, so the
+       weakest thing in the card was the name of the product. */
+    font-size: var(--s-14); line-height: var(--s-20); font-weight: 600; color: var(--fg);
     margin: 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     text-overflow: ellipsis; word-break: normal;
 }
 .tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin: 0; padding-top: 0; flex-wrap: nowrap; white-space: nowrap; font-size: var(--s-11); line-height: var(--s-15); }
 .tu-pcard__p b { font: 700 var(--s-13)/var(--s-16) 'Inter', sans-serif; color: var(--fg); font-variant-numeric: tabular-nums; }
-.tu-pcard__p s { font: 500 var(--s-10)/var(--s-13) 'Inter', sans-serif; color: var(--fg-low); }
+.tu-pcard__p s { font: 500 var(--s-10)/var(--s-13) 'Inter', sans-serif; color: #5c6660; }
 
 /* ---------- شريط التنقّل السفلي ---------- */
 .tu-nav {
@@ -1005,7 +1181,13 @@ html { -webkit-text-size-adjust: 100%; }
     background: var(--header); border-top: var(--s-1) solid var(--border);
     padding: var(--s-6) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));
 }
-.tu-nav a { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); font-size: var(--s-10); line-height: var(--s-13); color: var(--fg-mid); }
+/* 44px minimum: the bottom bar is the only navigation on a phone and a 36px
+   row of 10px labels is a miss-tap waiting to happen. */
+.tu-nav a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: var(--s-3); min-height: var(--s-44); padding-block: var(--s-2);
+    font-size: var(--s-10); line-height: var(--s-13); color: var(--fg-mid);
+}
 .tu-nav a svg { width: var(--s-20); height: var(--s-20); }
 .tu-nav a.is-on { color: var(--brand-500); }
 @media (max-width: 1039px) { .tu-app { padding-bottom: 68px; } }
@@ -1800,26 +1982,47 @@ img.tu-art__img {
     margin-top: 18px;
     border-radius: 20px;
     overflow: hidden;
-    background: #F6F7F9;
+    /* The copy on this banner is white. On the render's dark wall that is
+       fine; with the image blocked, delayed or failed it was white on
+       #F6F7F9 — 1.07:1, so the page's own headline disappeared. The banner
+       is dark before any image arrives. */
+    background: #2B2622;
 }
 
 .tu-hero__img {
     display: block;
-    width: 100%;
-    height: auto;
+    width: 100%; height: auto;
+    aspect-ratio: 1440 / 600;
+}
+
+/* The phone render is its own composition (390x520), not a crop, so it needs
+   its own ratio — otherwise the browser reserves the desktop box and the page
+   jumps when the picture arrives. */
+@media (max-width: 640px) {
+    .tu-hero__img { aspect-ratio: 390 / 520; }
 }
 
 .tu-hero__copy {
+    /* The render puts the cards on the left and leaves the right ~24% empty on
+       purpose: the copy lives there and never sits on top of a card. */
     position: absolute;
     inset-block: 0;
-    inset-inline-start: 5%;
-    width: 40%;
+    inset-inline-start: 3%;
+    width: 23%;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     gap: 10px;
+    text-align: start;
 }
+
+/* The render's right side is a dark studio wall: the copy sits on it in white,
+   not in the page's ink colour, which was invisible there. */
+.tu-hero__copy .tu-ban__t { font-size: var(--s-30); line-height: var(--s-38); color: #fff; }
+.tu-hero__copy .tu-ban__sub { font-size: var(--s-13); line-height: var(--s-20); color: rgba(255, 255, 255, .82); }
+.tu-hero__copy .tu-ban__micro { font-size: var(--s-11); line-height: var(--s-16); color: rgba(255, 255, 255, .66); }
+.tu-hero__copy .tu-ban__kick { background: rgba(255, 255, 255, .16); color: #fff; }
 
 @media (max-width: 900px) {
     .tu-hero__copy {
@@ -1827,6 +2030,13 @@ img.tu-art__img {
         width: auto;
         padding: 18px 18px 22px;
     }
+
+    /* On a phone the copy sits under the picture, on the page background, so it
+       goes back to the normal ink colours. */
+    .tu-hero__copy .tu-ban__t { color: var(--fg); }
+    .tu-hero__copy .tu-ban__sub { color: var(--fg-mid); }
+    .tu-hero__copy .tu-ban__micro { color: var(--fg-low); }
+    .tu-hero__copy .tu-ban__kick { background: var(--brand-050); color: var(--brand-700); }
 }
 
 /* The line under a card's title names where the card sits in the catalogue. */
@@ -1893,4 +2103,366 @@ img.tu-art__img {
     [data-cart-table] td { padding-inline: 4px; }
     [data-cart-table] .w-28 { width: 78px; }
     [data-cart-table] td:first-child { padding-inline-start: 12px; }
+}
+
+/* Admin tables are five to seven columns wide. On a phone the card around them
+   clipped the leading columns with no way to reach them, because the table was
+   told to be 100% of a 390px card. Let the card scroll instead and keep the
+   table at a width where the columns stay readable. */
+@media (max-width: 767px) {
+    .ad section.card:has(> table),
+    .ad .card:has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    .ad section.card > table,
+    .ad .card > table { min-width: 40rem; }
+}
+
+/* ---------------------------------------------------------------------------
+   Design tokens. The numbers come from docs/design/references/tokens.json
+   (measured from Eneba, G2A, Kinguin, Instant Gaming, Loaded, noon, Apple and
+   Stripe); the colour identity stays the storefront's own deep green.
+   Components read these variables so a value is written once.
+   --------------------------------------------------------------------------- */
+@layer base {
+    :root {
+        --brand-500: #14532D;
+        --brand-600: #0F3D22;
+        --brand-700: #0B2E19;
+        --ink-500: #5b6472;
+        --ink-700: #333b47;
+        --ink-900: #141a22;
+        --surface: #ffffff;
+        --surface-alt: #f6f7f9;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-6: 24px;
+        --tap: 44px;
+        --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #88AD97;
+        --motion-hover: 120ms ease-out;
+        --motion-press: 90ms ease-out;
+    }
+
+    /* Every control clears the 44px touch target the skill requires. The
+       header icons were 36x36 because only a height was set here and the icon
+       links were never in the selector. */
+    .btn, .btn-primary, .btn-ghost, button:not(.tu-qty-btn), .tu-ic {
+        min-height: var(--tap);
+    }
+
+    .tu-ic {
+        min-width: var(--tap);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* A keyboard user has to be able to see where they are. */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+    }
+
+    /* Decorative motion only. A blanket rule froze loading spinners too, which
+       makes a working page look hung. */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        .tu-spinner, .tu-spinner *, [role="status"] .animate-spin {
+            animation-duration: 1s !important;
+            animation-iteration-count: infinite !important;
+        }
+    }
+}
+
+/* The dashboard wraps its table in a plain bordered div rather than a card, so
+   the card rule above missed it. Any block that directly holds a table gets the
+   same scroll behaviour on a phone. */
+@media (max-width: 767px) {
+    .ad :has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ad :has(> table) > table { min-width: 40rem; }
+}
+
+/* The account and login text buttons sat next to the icon that already does the
+   same job. On a phone they cost 80px of a 390px row and pushed the row 25px
+   past the screen edge, so the icon is what stays. */
+@media (max-width: 767px) {
+    .tu-hd__text { display: none; }
+}
+
+/* The wordmark is a link like any other: 28px tall failed the 44px target.
+   Padding grows the hit area without changing how the row lays out. */
+.tu-brand {
+    padding-block: 8px;
+}
+
+/* On a phone the product page has to answer "what is this, how much, what do I
+   do" inside the first screen. The 3:4 artwork is 600px tall, so it goes after
+   the title, the price and the buy button instead of before them. */
+@media (max-width: 1023px) {
+    .tu-pmedia { order: 2; }
+    .tu-pdp__info { order: 1; }
+}
+
+/* ==========================================================================
+   لوحة التحكم على الموبايل
+   ========================================================================== */
+.ad-menu-btn {
+    width: var(--s-40); height: var(--s-40); flex: none;
+    display: grid; place-items: center;
+    border: var(--s-1) solid var(--border); border-radius: var(--r-md);
+    color: var(--fg);
+}
+.ad-menu-btn svg { width: var(--s-20); height: var(--s-20); }
+
+@media (max-width: 1023px) {
+    .ad-shell.is-menu-open > aside {
+        display: flex;
+        position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 60;
+        width: 280px; max-width: 84vw; overflow-y: auto;
+        box-shadow: 0 24px 60px -12px rgba(15, 23, 42, .45);
+    }
+}
+
+/* ---------- توست السلة ---------- */
+.tu-toasts {
+    position: fixed; z-index: 80;
+    inset-inline: 0; bottom: calc(var(--s-72) + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+    pointer-events: none; padding-inline: var(--sp-4);
+}
+.tu-toast {
+    margin: 0; max-width: 92vw;
+    padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
+    background: #141A22; color: #fff;
+    font-size: var(--s-13); font-weight: 600;
+    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, .5);
+    animation: tu-toast-in .18s ease-out;
+}
+.tu-toast.is-out { opacity: 0; transition: opacity .3s ease; }
+@keyframes tu-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (min-width: 1040px) { .tu-toasts { bottom: var(--sp-6); } }
+
+
+/* ==========================================================================
+   مودال التأكيد — الإجراءات المدمّرة
+   ========================================================================== */
+.tu-confirm {
+    border: 0; padding: 0; background: transparent; max-width: min(28rem, 92vw);
+    color: var(--fg);
+}
+.tu-confirm::backdrop { background: rgba(8, 12, 10, .55); backdrop-filter: blur(2px); }
+.tu-confirm__box {
+    display: flex; flex-direction: column; gap: var(--sp-3);
+    padding: var(--sp-5); border-radius: var(--r-lg);
+    background: var(--card); box-shadow: 0 32px 64px -24px rgba(8, 12, 10, .45);
+}
+.tu-confirm__title { font-size: var(--s-16); font-weight: 700; margin: 0; }
+.tu-confirm__body { font-size: var(--s-13); line-height: var(--s-20); color: var(--fg-low); margin: 0; }
+.tu-confirm__actions { display: flex; gap: var(--sp-2); justify-content: flex-start; margin-top: var(--sp-2); }
+.tu-confirm__actions .btn { flex: 1; }
+
+
+/* The drawer holds the page still: it used to keep scrolling under the finger. */
+body.is-drawer-open { overflow: hidden; }
+
+/* ---------------------------------------------------- ارجع لفوق */
+.tu-totop {
+    position: fixed; z-index: 70;
+    inset-inline-end: var(--sp-4);
+    bottom: calc(var(--s-72) + env(safe-area-inset-bottom, 0px));
+    width: var(--s-44); height: var(--s-44);
+    display: grid; place-items: center;
+    border-radius: 9999px; border: var(--s-1) solid var(--border);
+    background: var(--card); color: var(--fg);
+    box-shadow: 0 10px 30px -12px rgba(8, 12, 10, .4);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.tu-totop:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -12px rgba(8, 12, 10, .45); }
+.tu-totop svg { width: var(--s-20); height: var(--s-20); }
+.tu-totop[hidden] { display: none; }
+@media (min-width: 1024px) { .tu-totop { bottom: var(--sp-6); } }
+@media (prefers-reduced-motion: reduce) {
+    .tu-totop { transition: none; }
+    .tu-totop:hover { transform: none; }
+}
+
+
+/* ==========================================================================
+   لمس وفوكس: ٤٤px وحد أدنى، وحلقة فوكس على كل حاجة بتتنقر
+   ========================================================================== */
+.tu-sec__more {
+    display: inline-flex; align-items: center; gap: var(--s-4);
+    min-height: var(--s-44); padding-inline: var(--s-8);
+    border-radius: var(--r-sm);
+}
+.tu-sec__more svg { width: var(--s-16); height: var(--s-16); }
+
+.tu-app :is(a, button, [role="button"], summary, input, select, textarea):focus-visible,
+.ad :is(a, button, [role="button"], summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+}
+
+/* Pagination and the filter chips are links on a phone too. */
+.tu-app nav[role="navigation"] a,
+.tu-app .tu-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--s-44); min-width: var(--s-44);
+}
+
+@media (max-width: 430px) {
+    .tu-sec__hd { flex-wrap: wrap; row-gap: var(--sp-1); }
+}
+
+
+/* ------------------------------------------------------- الأسئلة الشائعة */
+.tu-faq {
+    border: var(--s-1) solid var(--card-border); border-radius: var(--r-md);
+    background: var(--card); overflow: hidden;
+}
+.tu-faq__q {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+    min-height: var(--s-44); padding: var(--sp-4) var(--sp-5);
+    font-size: var(--s-14); font-weight: 600; cursor: pointer; list-style: none;
+}
+.tu-faq__q::-webkit-details-marker { display: none; }
+.tu-faq__q:hover { background: var(--panel); }
+.tu-faq__chev { width: var(--s-16); height: var(--s-16); flex: none; transition: transform .2s ease; color: var(--fg-low); }
+.tu-faq[open] .tu-faq__chev { transform: rotate(180deg); }
+.tu-faq__a {
+    margin: 0; padding: 0 var(--sp-5) var(--sp-4);
+    font-size: var(--s-13); line-height: var(--s-22); color: var(--fg-mid);
+}
+@media (prefers-reduced-motion: reduce) { .tu-faq__chev { transition: none; } }
+
+/* ==========================================================================
+   قائمة الإدارة: كروت لا سطور
+   ========================================================================== */
+/* The sidebar is the grey surface; every menu item is a white card on it, so
+   the shapes do the grouping before any colour does. */
+.ad-side { background: #EEF0ED; }
+[data-theme="dark"] .ad-side { background: var(--panel); }
+.ad-nav { display: flex; flex-direction: column; gap: var(--sp-5); }
+.ad-nav__group { display: flex; flex-direction: column; gap: var(--s-2); }
+.ad-nav__h {
+    margin: 0; padding-inline: var(--s-6);
+    font-size: var(--s-12); font-weight: 700; letter-spacing: .04em;
+    color: var(--fg-low); text-transform: uppercase;
+}
+.ad-nav__item {
+    position: relative; display: flex; align-items: center; gap: var(--s-8);
+    min-height: var(--s-40); padding: var(--s-6) var(--s-8);
+    border-radius: var(--r-sm);
+    background: var(--card); border: var(--s-1) solid var(--border-strong);
+    font-size: var(--s-13); color: var(--fg-mid);
+    transition: background-color .16s ease-out, color .16s ease-out, border-color .16s ease-out;
+}
+.ad-nav__ico {
+    display: grid; place-items: center; flex: none;
+    width: var(--s-24); height: var(--s-24); border-radius: var(--r-sm);
+    color: var(--fg-low);
+    transition: background-color .16s ease-out, color .16s ease-out;
+}
+.ad-nav__ico svg { width: var(--s-16); height: var(--s-16); }
+
+.ad-nav__item:hover { background: #fff; border-color: var(--border-strong); color: var(--fg); }
+.ad-nav__item:hover .ad-nav__ico { background: var(--card); color: var(--fg); }
+
+/* The current screen: a tint AND a bar on the edge. A tint alone is invisible
+   to anyone who cannot tell these two greens apart. */
+.ad-nav__item.is-on {
+    background: var(--brand-050); border-color: var(--brand-500);
+    color: var(--fg); font-weight: 700;
+}
+.ad-nav__item.is-on .ad-nav__ico { background: var(--brand-050); color: var(--brand-700); }
+.ad-nav__item.is-on::before {
+    content: ""; position: absolute; inset-inline-start: 0; top: 20%; bottom: 20%;
+    width: 3px; border-radius: 9999px; background: var(--brand-500);
+}
+@media (prefers-reduced-motion: reduce) {
+    .ad-nav__item, .ad-nav__ico { transition: none; }
+}
+
+
+/* The brand card: square, reserved, and on the brand's own background so there
+   is no white flash between the box and the picture. */
+.tu-pcard__brand { aspect-ratio: 1 / 1; object-fit: contain; background: #E0D9D0; }
+
+
+/* ---------- late overrides: measured fixes from the design review ---------- */
+
+/* The product grid went 5 columns at 1040px and 2 columns at 1024px, so a
+   laptop got 492px cards and a page twice as tall. One ladder instead:
+   2 · 3 · 4 · 5. */
+@media (min-width: 640px) {
+    .tu-pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+    .tu-pgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+    .tu-pgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Arabic text needs room between lines. 1.43 was set in three places and read
+   as cramped next to the policy pages' 2.0. */
+.tu-app p, .tu-app li, .tu-desc, .tu-empty p { line-height: 1.7; }
+.tu-app h1, .tu-app h2, .tu-app h3 { line-height: 1.25; }
+
+/* A button is a control, not a div: it gets the same focus ring the inputs and
+   links already had. `outline: 3px none` was the browser default being reset
+   away with nothing put back. */
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible,
+.tu-app button:focus-visible,
+.ad button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--brand-500);
+    outline-offset: 2px;
+}
+
+/* Busy: the button says it heard the click, and stops taking a second one. */
+.btn-primary.is-busy,
+.btn-ghost.is-busy,
+button.is-busy {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+.btn-primary.is-busy::after,
+.btn-ghost.is-busy::after,
+button.is-busy::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    color: #fff;
+    animation: tu-spin .7s linear infinite;
+}
+.btn-ghost.is-busy::after { color: var(--brand-600); }
+button.is-busy[disabled] { opacity: .9; }
+@keyframes tu-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .is-busy::after { animation-duration: 2s; }
 }

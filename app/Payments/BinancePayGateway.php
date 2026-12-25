@@ -95,9 +95,10 @@ class BinancePayGateway implements PaymentGateway
             eventId: (string) ($payload['bizId'] ?? ($data['transactionId'] ?? '')),
             orderReference: (string) ($data['merchantTradeNo'] ?? ''),
             status: ($data['orderStatus'] ?? '') === 'PAID' ? 'succeeded' : 'failed',
-            amountMinor: PaymentAmount::fromDecimal($data['totalFee'] ?? $data['orderAmount'] ?? null),
+            amountMinor: PaymentAmount::fromDecimal($data['totalFee'] ?? $data['orderAmount'] ?? null, PaymentAmount::currency($data['currency'] ?? '')),
             paymentReference: isset($data['transactionId']) ? (string) $data['transactionId'] : null,
             raw: $payload,
+            currency: PaymentAmount::currency($data['currency'] ?? '')?->value,
         );
     }
 

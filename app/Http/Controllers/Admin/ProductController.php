@@ -16,14 +16,47 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        // Archived products are hidden from the shop but kept, because an order
+        // from last month still points at them. The tab is how they come back.
+        $archived = $request->boolean('archived');
+
         return view('admin.products.index', [
+            'archived' => $archived,
             'products' => Product::query()
+                ->when($archived, fn ($query) => $query->onlyTrashed())
                 ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
                 ->orderBy('platform')
-                ->paginate(12),
+                ->paginate(12)
+                ->withQueryString(),
         ]);
+    }
+
+    /**
+     * Archive, not delete.
+     *
+     * A product that was sold is part of an order's history. Deleting the row
+     * would leave the order pointing at nothing, so the button removes it from
+     * the shop and keeps the row — and the codes, and the order items — intact.
+     */
+    public function destroy(Product $product): RedirectResponse
+    {
+        $product->delete();
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('status', 'اتأرشف «'.$product->name.'». مش هيظهر في المتجر، والأوردرات القديمة زي ما هي.');
+    }
+
+    public function restore(string $product): RedirectResponse
+    {
+        $model = Product::withTrashed()->findOrFail($product);
+        $model->restore();
+
+        return redirect()
+            ->route('admin.products.index', ['archived' => 1])
+            ->with('status', 'رجّعنا «'.$model->name.'» للمتجر.');
     }
 
     public function create(): View
@@ -103,7 +136,7 @@ class ProductController extends Controller
             'price' => ['required', 'numeric', 'min:1'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
             'image' => ['nullable', 'file', 'max:4096'],
             'remove_image' => ['nullable', 'boolean'],
         ]);

@@ -15,8 +15,10 @@ class ApiKeyServiceProvider extends ServiceProvider
     public function register(): void
     {
         // One key per request: the guard fills it, the scope middleware and the
-        // limiter read it back.
-        $this->app->singleton(ApiKeyContext::class);
+        // limiter read it back. `scoped`, not `singleton`: a long-lived worker
+        // (Octane, a queue daemon) would otherwise keep answering with the key
+        // of whichever request happened to come first.
+        $this->app->scoped(ApiKeyContext::class);
     }
 
     public function boot(): void

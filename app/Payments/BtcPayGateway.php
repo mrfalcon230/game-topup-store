@@ -86,9 +86,10 @@ class BtcPayGateway implements PaymentGateway
             eventId: (string) ($payload['invoiceId'] ?? ''),
             orderReference: (string) ($payload['metadata']['orderReference'] ?? ''),
             status: in_array(($payload['type'] ?? ''), ['InvoiceSettled', 'InvoicePaymentSettled'], true) ? 'succeeded' : 'failed',
-            amountMinor: PaymentAmount::fromDecimal($payload['amount'] ?? null),
+            amountMinor: PaymentAmount::fromDecimal($payload['amount'] ?? null, PaymentAmount::currency($payload['currency'] ?? '')),
             paymentReference: isset($payload['invoiceId']) ? (string) $payload['invoiceId'] : null,
             raw: $payload,
+            currency: PaymentAmount::currency($payload['currency'] ?? '')?->value,
         );
     }
 

@@ -22,6 +22,10 @@ class OrderItem extends Model
         'unit_price_minor',
         'quantity',
         'line_total_minor',
+        'player_id',
+        'player_nickname',
+        'player_id_verified',
+        'verified_at',
     ];
 
     protected function casts(): array
@@ -30,6 +34,8 @@ class OrderItem extends Model
             'unit_price_minor' => 'integer',
             'quantity' => 'integer',
             'line_total_minor' => 'integer',
+            'player_id_verified' => 'boolean',
+            'verified_at' => 'datetime',
         ];
     }
 

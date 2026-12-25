@@ -1,6 +1,6 @@
 @extends('layouts.store')
 
-@section('title', 'حساب جديد')
+@section('title', 'إنشاء حساب جديد في توب أب')
 
 @section('content')
     <div class="mx-auto max-w-md">

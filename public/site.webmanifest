@@ -1,0 +1,9 @@
+{
+  "name": "توب أب",
+  "short_name": "توب أب",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0F3D22",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

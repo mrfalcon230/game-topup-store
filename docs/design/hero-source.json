@@ -1,0 +1,21 @@
+{
+  "asset": "store hero",
+  "deliverables": {
+    "hero-desktop.png": {"size": [1440, 600], "note": "2.4:1, cropped from the 1916x821 master, no retouch"},
+    "hero-mobile.png": {"size": [390, 520], "note": "3:4 portrait, its own composition, not a crop of the desktop one"},
+    "*.webp": {"quality": 88, "method": 4}
+  },
+  "art_direction": {
+    "subject": "blank matte gift cards, rounded corners, no printing, no logos, no text",
+    "palette": {"surfaces": "warm grey / off-white / graphite", "accent": "#14532D deep green on one card only", "backdrop": "warm mid-grey studio sweep"},
+    "light": "single large softbox upper-left, falloff to shadow on the right, soft contact shadows, no specular highlights",
+    "camera": "50mm look, shallow depth of field, cards standing at a slight angle with one lying in the foreground",
+    "avoid": ["purple/blue glow", "neon", "plastic sheen", "lens flare", "burned-in text", "brand marks"]
+  },
+  "generation": {
+    "tool": "image generation, smart tier, 2K",
+    "desktop_prompt": "Premium editorial studio photograph, not an illustration and not a 3D render look. Three blank gift cards standing and leaning on a seamless matte backdrop that sweeps from a warm light-grey floor up into a soft grey wall. The cards are matte paper, rounded corners, completely blank: one warm off-white, one deep forest green (#14532D), one graphite grey. Two stand upright at slight angles leaning toward each other, one lies flat in the foreground slightly out of focus. Large soft softbox light from the upper left, gentle falloff into shadow on the right, realistic soft contact shadows where the cards meet the surface, fine paper texture visible, absolutely no gloss or plastic sheen. Muted palette of warm greys, off-white and the one deep green accent. Shallow depth of field, 50mm lens, calm and expensive looking. No logos, no text, no numbers, no purple or blue glow, no neon, no lens flare, no watermark.",
+    "mobile_prompt": "same scene, vertical 3:4 framing, green card in front with the off-white card leaning behind it, graphite card flat in the lower foreground"
+  },
+  "re_render_note": "No 3D application exists in this environment (no Blender, no bpy module, single core, 1 GB RAM), so this asset has no .blend or .gltf scene file. Re-rendering means re-running the prompts above with the same settings and then applying the crops listed here. A true editable 3D scene needs a machine with Blender."
+}

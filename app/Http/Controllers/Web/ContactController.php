@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use App\Models\Setting;
+use App\Support\FlashErrors;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The contact form. It replaces a support address nobody owns: the message
@@ -16,11 +18,27 @@ use Illuminate\Http\Request;
  */
 class ContactController extends Controller
 {
+    use FlashErrors;
+
     public function create(): View
     {
         return view('pages.contact', [
             'whatsapp' => $this->whatsappNumber(),
         ]);
+    }
+
+    /**
+     * The sixth message in an hour. 429 so a monitor can see it, and still the
+     * form the sender was on, with the reason in plain words.
+     */
+    public function throttled(Request $request): Response
+    {
+        $errors = $this->flashError($request, 'message', 'بعتنلنا رسايل كتير من نفس الجهاز. استنى شوية وجرب تاني.');
+
+        return response()->view('pages.contact', [
+            'whatsapp' => $this->whatsappNumber(),
+            'errors' => $errors,
+        ], 429);
     }
 
     public function store(Request $request): RedirectResponse

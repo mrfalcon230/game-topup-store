@@ -56,6 +56,17 @@ class PageController extends Controller
                 ['حقوقك', 'تقدر تطلب نسخة من بياناتك أو مسحها من صفحة «تواصل معنا» بنفس إيميل حسابك.'],
             ],
         ],
+        'security' => [
+            'title' => 'الأمان في المتجر',
+            'lead' => 'بنبيع أكواد ومحافظ رقمية، يعني بياناتك وفلوسك عندنا في النص. الصفحة دي بتقولك إحنا بنحمي إيه، وإيه اللي متوقع منك، وإزاي تبلغنا لو لقيت مشكلة.',
+            'sections' => [
+                ['إيه اللي بنحميه', 'باسوردك بيتخزن مشفّر ومش بيتطبع في أي سجل. بيانات الدفع بتعدّي على بوابة الدفع مباشرة، إحنا مش بنخزن رقم كارتك. كل اتصال بالموقع على HTTPS، والكوكيز بتتبعت على HTTPS بس.'],
+                ['إيه اللي متوقع منك', 'باسورد طويل ومختلف عن أي موقع تاني. لو شاكك إن حد عرف باسوردك، غيّره فورًا من صفحة حسابك. إحنا عمرنا ما بنطلب باسوردك ولا كود التحقق في رسالة أو مكالمة.'],
+                ['إزاي تبلغنا عن ثغرة', 'ابعت على :security_email وقول لنا لقيت إيه وإزاي نعيده. هنرد عليك، وهنشتغل على الإصلاح قبل أي كلام علني. من غير إذنك مش هنذكر اسمك.'],
+                ['اللي مش مسموح', 'مت حاولش تدخل حساب حد تاني، متشيلش بيانات، ومتعملش اختبار حمل على الموقع الحقيقي. لو محتاج تختبر، كلمنا الأول ونظبط معاك.'],
+                ['لو حصلت مشكلة', 'بنحتفظ بنسخ احتياطية يومية، وبنقدر نرجّع المتجر لحالته الطبيعية في دقايق. لو حصل انقطاع أو مشكلة في طلبك، صفحة «تواصل معنا» هي أسرع طريق.'],
+            ],
+        ],
         'faq' => [
             'title' => 'الأسئلة الشائعة',
             'lead' => 'أكتر حاجة بتتسأل، مع الإجابة المختصرة.',
@@ -69,15 +80,49 @@ class PageController extends Controller
         ],
     ];
 
-    public function show(string $page): View
+    public function show(string $page, \App\Payments\PaymentGatewayManager $gateways): View
     {
         abort_unless(isset(self::PAGES[$page]), 404);
 
         $page_ = self::PAGES[$page];
 
+        // What the store can actually take money with, right now. The pages
+        // used to name InstaPay, Vodafone Cash and Fawry in fixed copy, so a
+        // shop with one live gateway promised four and delivered one.
+        $live = $gateways->available();
+        $paymentSentence = $live === []
+            ? null
+            : 'الدفع متاح دلوقتي بـ'.implode('، ', array_values($live)).'. الأسعار بتتحوّل لعملتك وقت العرض، والدفع بالعملة اللي بتظهرلك في صفحة الدفع.';
+
+        if ($paymentSentence !== null) {
+            foreach ($page_['sections'] as $index => $section) {
+                if ($section[0] === 'الدفع') {
+                    $page_['sections'][$index] = ['الدفع', $paymentSentence];
+                }
+                if ($section[0] === 'أقدر أدفع بفيزا؟') {
+                    $page_['sections'][$index] = ['أقدر أدفع بفيزا؟', 'الدفع بيتم بالبوابات المتاحة في صفحة الدفع: '.implode('، ', array_values($live)).'.'];
+                }
+            }
+        } else {
+            // No gateway is live: say nothing rather than promise a payment
+            // method the store cannot take.
+            $page_['sections'] = array_values(array_filter(
+                $page_['sections'],
+                fn (array $section): bool => ! in_array($section[0], ['الدفع', 'أقدر أدفع بفيزا؟'], true),
+            ));
+        }
+
         // The owner can add one section of their own to the terms and privacy
         // pages from the admin panel. The rest of the policy stays in code so a
         // mistyped save cannot empty a page a buyer is entitled to read.
+        // The security page names the address a stranger should write to. It
+        // comes from config so the page, security.txt and the real mailbox
+        // cannot drift apart.
+        $contact = (string) config('app.security_contact');
+        foreach ($page_['sections'] as $index => $section) {
+            $page_['sections'][$index] = [$section[0], str_replace(':security_email', $contact, $section[1])];
+        }
+
         $extra = Setting::get($page.'_note', '');
         if ($extra !== '' && $extra !== null) {
             $page_['sections'][] = ['إضافة من المتجر', $extra];

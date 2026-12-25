@@ -5,9 +5,16 @@
 @section('subheading', 'إدارة الكتالوج والأسعار')
 
 @section('content')
-    <div class="mb-4 flex items-center justify-between">
-        <p class="text-sm text-ink-500">{{ $products->total() }} منتج</p>
-        <a href="{{ route('admin.products.create') }}" class="btn-primary">منتج جديد</a>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-ink-500">{{ $products->total() }} {{ $archived ? 'منتج مؤرشف' : 'منتج' }}</p>
+
+        <div class="flex items-center gap-2">
+            {{-- Two tabs, not a checkbox: archived products are a different
+                 list, and a seller looking for one needs to land on it. --}}
+            <a href="{{ route('admin.products.index') }}" class="btn-ghost px-3 py-1.5 text-xs {{ $archived ? '' : 'border-ink-300' }}">المعروض</a>
+            <a href="{{ route('admin.products.index', ['archived' => 1]) }}" class="btn-ghost px-3 py-1.5 text-xs {{ $archived ? 'border-ink-300' : '' }}">المؤرشف</a>
+            <a href="{{ route('admin.products.create') }}" class="btn-primary">منتج جديد</a>
+        </div>
     </div>
 
     <section class="card overflow-hidden">
@@ -37,7 +44,23 @@
                             <span class="badge {{ $product->is_active ? 'bg-ink-50 text-ink-700' : 'bg-ink-100 text-ink-500' }}">{{ $product->is_active ? 'معروض' : 'موقوف' }}</span>
                         </td>
                         <td class="px-3 py-3.5 text-end sm:px-5">
-                            <a href="{{ route('admin.products.edit', $product) }}" class="text-xs text-brand-600 hover:underline">تعديل</a>
+                            <span class="flex items-center justify-end gap-2">
+                                @if ($archived)
+                                    <form method="POST" action="{{ route('admin.products.restore', $product->id) }}"
+                                          data-confirm="ترجّع «{{ $product->name }}» للمتجر؟ هيرجع يظهر للزباين تاني.">
+                                        @csrf
+                                        <button class="btn-ghost px-2 py-1 text-xs">ترجيع</button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('admin.products.edit', $product) }}" class="text-xs text-brand-600 hover:underline">تعديل</a>
+                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}"
+                                          data-confirm="تأرشف «{{ $product->name }}»؟ هيختفي من المتجر، والأوردرات القديمة هتفضل سليمة.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn-ghost px-2 py-1 text-xs text-rose-600">أرشفة</button>
+                                    </form>
+                                @endif
+                            </span>
                         </td>
                     </tr>
                 @endforeach

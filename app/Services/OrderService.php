@@ -7,6 +7,8 @@ use App\Enums\OrderStatus;
 use App\Enums\ProductCodeStatus;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InvalidOrderTransitionException;
+use App\Models\DiscountCode;
+use App\Models\DiscountRedemption;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductCode;
@@ -38,6 +40,11 @@ class OrderService
         // Under a burst of buyers two transactions can collide on the write
         // lock. That is a retry, not a failure: the second attempt re-reads
         // stock and either succeeds or reports it honestly.
+        //
+        // SQLite only, and deliberately: `database is locked` is its message.
+        // MySQL's deadlocks and lock-wait timeouts are not retried here — a
+        // blanket retry on a server database hides real errors behind three
+        // silent attempts.
         return retry(
             times: 6,
             callback: fn (): Order => $this->createOrder($user, $lines, $discountCode),
@@ -85,20 +92,37 @@ class OrderService
                     ]);
                 }
 
-                // Claim the codes for this line: read them under a lock, then
-                // move only the ones still available. Losing the race means
-                // zero rows moved, and the whole order is refused.
-                $candidates = $this->stock->candidates($product, $quantity);
-
-                if ($candidates->count() < $quantity) {
-                    throw InsufficientStockException::forProduct(
-                        $product->name,
-                        $quantity,
-                        $candidates->count(),
+                // A player-ID product has no code to hold: the seller tops the
+                // account up by hand. The only thing to check is the ID itself.
+                if ($product->isPlayerId()) {
+                    $problem = \App\Support\PlayerId::problem(
+                        $line['player_id'] ?? null,
+                        $product->player_id_min,
+                        $product->player_id_max,
                     );
-                }
 
-                $this->stock->claim($product, $candidates->all(), $quantity);
+                    if ($problem !== null) {
+                        throw ValidationException::withMessages([
+                            "items.{$index}.player_id" => $problem,
+                        ]);
+                    }
+                } else {
+                    // Claim the codes for this line: read them under a lock,
+                    // then move only the ones still available. Losing the race
+                    // means zero rows moved, and the whole order is refused.
+                    $candidates = $this->stock->candidates($product, $quantity);
+
+                    if ($candidates->count() < $quantity) {
+                        throw InsufficientStockException::forProduct(
+                            $product->name,
+                            $quantity,
+                            $candidates->count(),
+                        );
+                    }
+
+                    $this->stock->claim($product, $candidates->all(), $quantity);
+                    $reserved[$product->id] = $candidates->all();
+                }
 
                 if ($currency === null) {
                     $currency = $product->currency;
@@ -112,7 +136,6 @@ class OrderService
                 $lineTotal = $unit->multiply($quantity);
                 $subtotal = $subtotal === null ? $lineTotal : $subtotal->add($lineTotal);
                 $discountable[] = ['product_id' => $product->id, 'line_total' => $lineTotal];
-                $reserved[$product->id] = $candidates->all();
             }
 
             /** @var Currency $currency */
@@ -120,6 +143,23 @@ class OrderService
 
             $discount = $this->discounts->resolve($discountCode, $user, $subtotal, $discountable);
             $total = $subtotal->subtract($discount['amount']);
+
+            $seen = [];
+            foreach ($lines as $index => $line) {
+                $productId = (int) $line['product_id'];
+
+                if (isset($seen[$productId])) {
+                    // Two lines for one product: the reservation map is keyed by
+                    // product, so the second line would overwrite the first and
+                    // both lines would claim the same codes — the shopper pays
+                    // twice and half the codes stay reserved forever.
+                    throw ValidationException::withMessages([
+                        "items.{$index}.product_id" => 'المنتج مكرر في الطلب. اجمع الكمية في سطر واحد.',
+                    ]);
+                }
+
+                $seen[$productId] = true;
+            }
 
             $order = Order::create([
                 'user_id' => $user->id,
@@ -145,11 +185,16 @@ class OrderService
                     'unit_price_minor' => $unit->minor,
                     'quantity' => $quantity,
                     'line_total_minor' => $lineTotal->minor,
+                    'player_id' => $product->isPlayerId()
+                        ? \App\Support\PlayerId::normalize($line['player_id'] ?? null)
+                        : null,
                 ]);
 
-                ProductCode::query()
-                    ->whereIn('id', $reserved[$product->id])
-                    ->update(['order_item_id' => $item->id]);
+                if (! $product->isPlayerId()) {
+                    ProductCode::query()
+                        ->whereIn('id', $reserved[$product->id] ?? [])
+                        ->update(['order_item_id' => $item->id]);
+                }
             }
 
             if ($discount['code'] !== null) {
@@ -189,6 +234,73 @@ class OrderService
             ]);
 
             // Whatever the wallet covered goes back to the wallet.
+            $this->wallets->refund($order);
+
+            // A coupon spent on an order that never got paid has to come back:
+            // the code was redeemed when the order was created, so a cancelled
+            // order used to burn both the global counter and the customer's own
+            // allowance for a purchase that never happened.
+            $redemption = DiscountRedemption::query()->where('order_id', $order->id)->first();
+
+            if ($redemption !== null) {
+                DiscountCode::query()
+                    ->whereKey($redemption->discount_code_id)
+                    ->where('used_count', '>', 0)
+                    ->decrement('used_count');
+
+                $redemption->delete();
+            }
+        });
+
+        return $order->refresh()->load('items', 'payment');
+    }
+
+    /**
+     * Refunds a paid or delivered order.
+     *
+     * The decision the shop lives with is what happens to the codes:
+     *
+     * - A code the customer already saw is **burned**. It is out in the world;
+     *   putting it back on the shelf would sell the same code twice.
+     * - A code that was never handed over goes back to `available`, because
+     *   nobody has seen it and the stock is real.
+     *
+     * A delivered order (`fulfilled`) always had its codes shown, so a refund
+     * there burns them. A paid-but-undelivered order returns them.
+     */
+    public function refund(Order $order): Order
+    {
+        DB::transaction(function () use ($order): void {
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if (! $locked->status->canTransitionTo(OrderStatus::Refunded)) {
+                throw InvalidOrderTransitionException::between($locked->status, OrderStatus::Refunded);
+            }
+
+            $delivered = $locked->status === OrderStatus::Fulfilled;
+
+            $order->setRawAttributes($locked->getAttributes(), true);
+
+            ProductCode::query()
+                ->whereIn('order_item_id', $order->items()->pluck('id'))
+                ->when($delivered, fn ($query) => $query->where('status', ProductCodeStatus::Sold))
+                ->when(! $delivered, fn ($query) => $query->where('status', ProductCodeStatus::Reserved))
+                ->update($delivered
+                    ? ['status' => ProductCodeStatus::Burned]
+                    : [
+                        'status' => ProductCodeStatus::Available,
+                        'order_item_id' => null,
+                        'reserved_at' => null,
+                    ]);
+
+            $order->update([
+                'status' => OrderStatus::Refunded,
+                'refunded_at' => now(),
+            ]);
+
+            // Money that came from the wallet goes back to the wallet. A card
+            // payment is refunded at the gateway by the owner, and the panel
+            // says so on the order.
             $this->wallets->refund($order);
         });
 

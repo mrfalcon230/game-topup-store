@@ -12,6 +12,10 @@ final readonly class PaymentEvent
         public ?int $amountMinor,
         public ?string $paymentReference = null,
         public array $raw = [],
+        // The currency the gateway says it charged in. Null when the payload
+        // did not name one; the amount check then cannot compare currencies and
+        // says so in its own message.
+        public ?string $currency = null,
     ) {}
 
     public function succeeded(): bool

@@ -5,24 +5,38 @@ namespace App\Http\Controllers\Web;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\FlashErrors;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
+    use FlashErrors;
+
     /** Five tries per address and email, then a fifteen minute pause. */
     private const LOGIN_ATTEMPTS = 5;
 
     private const LOGIN_DECAY_SECONDS = 900;
 
-    /** A wider ceiling per address, so one address cannot walk a list of emails. */
-    private const ADDRESS_ATTEMPTS = 25;
+    /**
+     * A wider ceiling per address, so one address cannot walk a list of emails.
+     *
+     * RULE for every throttle in this app: a limit keyed on an address alone is
+     * a flood guard, so its ceiling has to be high. The small limits belong on
+     * an identity (email, user, session). Twenty-five was low enough that a
+     * cybercafé or one mobile NAT could be locked out of signing in; fifty in
+     * fifteen minutes still cannot walk a list of addresses, and it does not
+     * punish the people behind one router.
+     */
+    private const ADDRESS_ATTEMPTS = 50;
 
     public function showLogin(): View
     {
@@ -91,15 +105,40 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
+    /**
+     * The sixth sign-up from one address in an hour. 429, not a 302: a monitor
+     * that cannot see the refusal cannot tell it from a slow day.
+     */
+    public function throttledRegister(Request $request): Response
+    {
+        $errors = $this->flashError($request, 'email', 'حاولت تسجل حسابات كتير من نفس الجهاز. استنى ساعة وجرب تاني.');
+
+        return response()->view('auth.register', ['errors' => $errors], 429);
+    }
+
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            // No `unique` rule: it answers «الإيميل ده مسجل» to anyone who
+            // asks, which turns the signup form into a membership oracle.
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $user = User::create([...$validated, 'role' => UserRole::Customer]);
+        if (User::query()->where('email', $validated['email'])->exists()) {
+            // Tell the owner, not the visitor. The page says the same thing
+            // either way, so the form reveals nothing.
+            Mail::raw(
+                'حد حاول يعمل حساب بالإيميل ده، وهو مسجل عندنا بالفعل. لو ده إنت، ادخل من صفحة الدخول أو اطلب استعادة الباسورد.',
+                fn ($message) => $message->to($validated['email'])->subject('عندك حساب عندنا بالفعل')
+            );
+
+            return redirect()->route('login')->with('status', 'بعتنالك إيميل. لو الإيميل ده مسجل عندنا هتلاقي فيه الخطوة الجاية.');
+        }
+
+        $user = User::create($validated);
+        $user->forceFill(['role' => UserRole::Customer])->save();
 
         Auth::login($user);
         $request->session()->regenerate();

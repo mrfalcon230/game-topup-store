@@ -2,7 +2,9 @@
 
 namespace App\Jobs;
 
+use App\Models\AdminAlert;
 use App\Models\Order;
+use App\Services\AlertService;
 use App\Services\FulfillmentService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -36,5 +38,15 @@ class FulfillOrder implements ShouldQueue
             'order' => $this->order->reference,
             'reason' => $exception->getMessage(),
         ]);
+
+        // A paid order that never delivered a code is the one failure a human
+        // has to act on, so it goes to the alert panel and the admins' inbox,
+        // not only to a log line nobody reads.
+        app(AlertService::class)->raise(
+            AdminAlert::TYPE_FULFILLMENT_FAILED,
+            'أوردر مدفوع فشل تنفيذه: '.$this->order->reference,
+            'بعد '.$this->tries.' محاولات: '.$exception->getMessage(),
+            ['order_id' => $this->order->id, 'reference' => $this->order->reference],
+        );
     }
 }

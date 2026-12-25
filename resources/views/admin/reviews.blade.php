@@ -53,7 +53,8 @@
                                         <form method="POST" action="{{ route('admin.reviews.approve', $review) }}">@csrf<button class="btn-ghost px-3 text-xs">موافقة</button></form>
                                     @endunless
                                     @unless ($review->status === 'rejected')
-                                        <form method="POST" action="{{ route('admin.reviews.reject', $review) }}">@csrf<button class="btn-ghost px-3 text-xs">رفض</button></form>
+                                        <form method="POST" action="{{ route('admin.reviews.reject', $review) }}"
+                                              data-confirm="ترفض تقييم {{ $review->user?->name ?? 'العميل' }}؟ مش هيظهر في صفحة المنتج.">@csrf<button class="btn-ghost px-3 text-xs">رفض</button></form>
                                     @endunless
                                 </div>
                             </td>

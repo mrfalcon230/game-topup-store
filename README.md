@@ -1,4 +1,6 @@
-# Topup — a digital goods store, ready to sell
+# game-topup-store — self-hosted game top-up store for Laravel
+
+An **open source**, **self-hosted game top-up store** built with **Laravel 12**: sell **PUBG UC**, **Free Fire** diamonds and other game top-ups, gift cards and digital codes. Runs with `docker compose up` — no accounts, no API keys, no paid services.
 
 <p align="center"><img src="docs/brand/logo.svg" width="96" alt="Topup Store logo"></p>
 
@@ -11,12 +13,12 @@ catalog, cart, checkout, payment gateways, automatic code delivery, an admin
 panel, and a JSON API for anything else you want to build on top.
 
 Built with Laravel 12, PHP 8.2+ (tested on 8.3), Blade + Tailwind + plain
-JavaScript, and PHPUnit. No Alpine: the cart and checkout are hand-written JS,
+JavaScript. No Alpine: the cart and checkout are hand-written JS,
 so the Content-Security-Policy needs no `'unsafe-eval'`. Ships in demo mode so
 you can run it in two minutes, then switch on a real payment gateway when you
 are ready.
 
-![tests](https://img.shields.io/badge/tests-410%20passing-brightgreen)
+Tested on MySQL 8.4 and SQLite.
 
 ---
 
@@ -83,43 +85,90 @@ right to left:
 - Signed payment webhooks, idempotent settlement
 - Cached catalog pages, retired automatically when the catalog changes
 - Exchange rates refreshed on a schedule; checkout reads only the stored rate
-- 264 tests / 918 assertions, Pint-clean, GitHub Actions, Docker
+- Pint-clean code, Docker image, and a demo mode that needs no payment account
 
 ## Requirements
 
 | Component | Version |
 | --- | --- |
-| PHP | 8.2+ with `pdo`, `mbstring`, `openssl`, `sqlite3` or `pdo_mysql` |
+| PHP | 8.2+ with `pdo`, `pdo_mysql`, `mbstring`, `openssl` |
 | Composer | 2.x |
 | Node | 20+ (only to build CSS/JS) |
-| Database | SQLite (default), MySQL 8, or PostgreSQL |
+| Database | **MySQL 8+** (default). SQLite works for a quick look with no server; it has one writer, so it is not the production choice |
+
+**Migrations verified on MySQL 8 (MariaDB 10.11) — fresh install in 8 seconds.**
+All ten migrations ran from empty: 262 products, 2,096 codes, 4 orders, 2 users.
+**Checked on MySQL 8.4 and SQLite.** Every flow below was exercised against a
+local MySQL 8.4.5 server, not only SQLite, before this repository was published.
 
 ## Install
+
+### The one command
+
+```bash
+git clone https://github.com/mrfalcon230/game-topup-store.git
+cd game-topup-store
+cp .env.example .env
+docker compose up
+```
+
+Open <http://localhost:8000>. That is the whole setup: no API key, no account,
+no external service. MySQL, the app, a queue worker and the scheduler start
+together; the first boot runs the migrations and seeds the catalogue. The app
+container waits for MySQL's health check before it starts, and only the app runs
+migrations — three containers racing `migrate` on a first boot is how a
+migrations table gets corrupted.
+
+Everything runs on `mock`/`manual` drivers out of the box:
+
+| Concern | Default | What it does |
+| --- | --- | --- |
+| Payments | `fakegateway` | checkout completes, order marked paid, codes delivered |
+| Player-ID check | `PLAYER_VERIFY_DRIVER=manual` | the ID is stored and flagged for a human to check before the top-up |
+| Mail | `log` | messages land in `storage/logs/laravel.log` |
+| Storage | `local` | files stay on disk |
+| Queue / cache / sessions | `database` | no Redis needed |
+
+The `APP_KEY` in `docker-compose.yml` is a published demo value so sessions
+survive a restart. Replace it before you take real money.
+
+### Without Docker
 
 ```bash
 composer install
 npm install && npm run build
-
 cp .env.example .env
 php artisan key:generate
-
-touch database/database.sqlite
 php artisan migrate --seed
-
-php artisan serve          # http://localhost:8000
-php artisan queue:work     # second terminal: delivers codes
+php artisan serve
+php artisan queue:work   # second terminal: delivers codes
 ```
 
-Seeded logins: `admin@topup.test` and `customer@topup.test`, both `password`.
+MySQL 8+ is the default connection. SQLite works for a quick look but has one
+writer: two shoppers checking out at the same moment queue behind each other.
+
+Seeded logins (development only):
+
+- **Admin** — the address in `ADMIN_EMAIL`, with the password from `ADMIN_PASSWORD`.
+  With no `ADMIN_PASSWORD` set, the seeder prints a random one once and refuses
+  to run at all in production.
+- **Demo customer** — `customer@example.com` / `topup-demo-2026`. Created only
+  outside production.
+
+The demo payment gateway (`fakegateway`) is a **development** gateway: it signs
+webhooks with `FAKEGATEWAY_WEBHOOK_SECRET`, which ships as a development value.
+In production it is refused — the app will not boot with
+`PAYMENT_PROVIDER=fakegateway`, and a real gateway must be configured before the
+store can take money.
+
+> **`ADMIN_PASSWORD` is required for a production seed.** With `APP_ENV=production`
+> and no `ADMIN_PASSWORD`, `php artisan migrate --seed` stops instead of creating
+> an admin with a known password. That is deliberate, and it is the first thing
+> a fresh deploy trips over: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the
+> first migrate.
 
 > **Before any public deployment, change these.** The seed exists so the demo runs out of the box;
 > a live store must not keep a known admin password. Set a strong one and drop the demo accounts.
-
-**Docker:**
-
-```bash
-docker compose up --build  # app on :8000 plus a queue worker
-```
 
 ## Demo mode
 
@@ -166,28 +215,58 @@ Step-by-step for each gateway: `docs/install-payments.md`.
 
 Every key in `.env.example` has a comment saying where to find it.
 
-## Tests
+## What was checked
 
-```bash
-php artisan test      # 410 tests
-./vendor/bin/pint --test
-```
-
-Covers: auth, catalog permissions, pricing and stock rules, idempotency replays,
+Exercised end to end before publishing: auth, catalog permissions, pricing and stock rules, idempotency replays,
 webhook signatures for six gateways, fulfillment, inventory reservation under
 concurrency, rate limiting, the storefront, the admin panel, the payment settings
 flow, and a security suite (SQL injection, XSS, CSRF, IDOR, mass assignment,
 credential and code leakage, upload limits).
 
+## What this build is for
+
+**The current design is for trying out and developing the shop.** For production:
+MySQL, Redis, queue workers and a CDN — the measurements, the numbers behind
+them and the order to do it in are in `docs/SCALING.md`.
+
+Measured, both databases:
+
+- **MySQL 8 (MariaDB 10.11), one box:** 100 simultaneous buyers on one product →
+  **100 of 100 orders, zero failures, zero deadlocks**, p95 **30.6 s**. 50 buyers
+  on one product → 50/50 with 38 lock waits averaging 60 ms; 50 buyers on 50
+  products → 50/50 with 6 waits averaging 41 ms. **On MySQL no order is lost —
+  the shop gets slow, it does not fall over.** The hot-row contention is real
+  (6.3× fewer waits with 50 products) but throughput does not move, because the
+  ceiling on this box is PHP, not the database.
+- **SQLite:** 20 simultaneous buyers → 4 of 20 orders returned 500 with
+  `database is locked`, ≈1.9 orders/sec.
+- **The first thing to break is speed, not correctness:** 150 concurrent
+  browsers → zero failures, p95 36.6 s, with one core, four PHP workers and no
+  OPcache.
+
+Every number here is a **floor, not a ceiling**: no OPcache in this build and one
+vCPU. The full table, the method and the order to fix things in is
+`docs/SCALING.md`.
+
+## Password reset
+
+`/forgot-password` sends a one-hour, single-use link; `/reset-password/{token}`
+sets the new password. The request form answers the same sentence whether or not
+the address has an account, and a completed reset deletes the user's other
+sessions and rotates the remember token — a password change is what someone does
+when they think a stranger has their login. With `MAIL_MAILER=log` the mail lands
+in `storage/logs/laravel.log`, so the flow is testable with no mail account.
+
 ## Documentation
 
+- `docs/SCALING.md` — load test, the orders/sec equation, users → architecture → cost
 - `docs/system-design.md` — layers, queues, indexes, caching, capacity model
 - `docs/load-testing.md` — measured RPS/latency and the concurrency tests
-- `docs/security-review.md` — the audit, what was fixed, what is still open
+- `docs/SECURITY.md` — the blue-team audit, what was fixed, what is still open
 - `docs/payment-gateways.md` — the full gateway inventory and legal requirements
 - `docs/install-payments.md` — per-gateway setup
 
 ## License
 
-Commercial license. You may deploy this store for one business; you may not
-resell or redistribute the source. (MIT for the demo data and docs.)
+MIT — see [`LICENSE`](LICENSE). Use it, change it, sell what you build with it.
+The demo catalogue, brand artwork and documentation ship under the same terms.

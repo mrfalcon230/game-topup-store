@@ -61,6 +61,21 @@ export const cart = {
         document.dispatchEvent(new CustomEvent('cart:changed'));
     },
 
+    setPlayerId(id, playerId) {
+        const line = this.items.find((item) => item.id === id);
+        if (!line) {
+            return;
+        }
+        line.player_id = playerId;
+        // Quiet write: persist() fires cart:changed, and a re-render on every
+        // keystroke would tear the field out from under the cursor.
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
+        } catch {
+            // Storage disabled: the value still lives on the line object.
+        }
+    },
+
     add(product) {
         const line = this.items.find((item) => item.id === product.id);
 
@@ -74,6 +89,11 @@ export const cart = {
     },
 
     setQuantity(id, quantity) {
+        // The checkout refuses more than ten of one thing, so the cart refuses
+        // it too: finding out on the payment page is finding out too late.
+        const wanted = Number.parseInt(quantity, 10);
+        quantity = Number.isFinite(wanted) ? Math.min(Math.max(wanted, 0), 10) : 1;
+
         const line = this.items.find((item) => item.id === id);
 
         if (!line) {
@@ -118,6 +138,31 @@ function lineRow(item) {
     platform.textContent = item.platform || '';
     name.append(title, platform);
 
+    let idCellForRow = null;
+    if (item.fulfillment_type === 'player_id') {
+        const idCell = document.createElement('td');
+        idCell.className = 'px-3 py-4';
+        const idField = document.createElement('input');
+        idField.className =
+            'w-36 rounded-lg border border-ink-100 px-2 py-1.5 text-sm tabular-nums outline-none focus:border-brand-500';
+        idField.dir = 'ltr';
+        idField.inputMode = 'numeric';
+        idField.placeholder = item.player_id_label || 'ID';
+        idField.value = item.player_id || '';
+        idField.setAttribute('aria-label', item.player_id_label || 'معرف اللاعب');
+        idField.addEventListener('input', () => {
+            // Digits only: a pasted ID with spaces or a name would fail the
+            // checkout validation after the shopper already paid attention.
+            const clean = idField.value.replace(/[^0-9A-Za-z_-]/g, '');
+            if (clean !== idField.value) {
+                idField.value = clean;
+            }
+            cart.setPlayerId(item.id, clean);
+        });
+        idCell.append(idField);
+        idCellForRow = idCell;
+    }
+
     const quantity = document.createElement('td');
     quantity.className = 'px-3 py-4';
     const box = document.createElement('div');
@@ -160,7 +205,11 @@ function lineRow(item) {
     remove.addEventListener('click', () => cart.remove(item.id));
     actions.append(remove);
 
-    row.append(name, quantity, lineTotal, actions);
+    row.append(name);
+    if (idCellForRow) {
+        row.append(idCellForRow);
+    }
+    row.append(quantity, lineTotal, actions);
 
     return row;
 }
@@ -206,6 +255,26 @@ function renderTotals() {
     });
 }
 
+/**
+ * The checkout form posts the cart as JSON. The view used to carry an Alpine
+ * `:value` binding, and Alpine is not in this build: the input stayed empty and
+ * every submit came back as "the cart is empty" with nothing on screen.
+ */
+function syncCheckoutField() {
+    const field = document.querySelector('[data-checkout-items-field]');
+    if (!field) {
+        return;
+    }
+
+    field.value = JSON.stringify(
+        cart.items.map((item) => ({
+            product_id: item.id,
+            quantity: item.quantity,
+            ...(item.fulfillment_type === 'player_id' ? { player_id: item.player_id || '' } : {}),
+        })),
+    );
+}
+
 function renderCheckoutSummary() {
     const list = document.querySelector('[data-checkout-items]');
     if (!list) {
@@ -235,11 +304,41 @@ function renderCheckoutSummary() {
     );
 }
 
+/**
+ * A short confirmation under the header. Adding to the cart used to change only
+ * the badge, which is easy to miss, so the button looked like it did nothing.
+ */
+function announce(text) {
+    const host = document.querySelector('[data-toast-host]');
+    if (!host) {
+        return;
+    }
+
+    const toast = document.createElement('p');
+    toast.className = 'tu-toast';
+    toast.setAttribute('role', 'status');
+    toast.textContent = text;
+    host.append(toast);
+
+    window.setTimeout(() => {
+        toast.classList.add('is-out');
+        window.setTimeout(() => toast.remove(), 300);
+    }, 2200);
+}
+
 function render() {
     renderBadge();
     renderCartPage();
     renderTotals();
     renderCheckoutSummary();
+    // The ID column only exists when the cart holds something that ships to a
+    // player account; a code-only cart keeps the four familiar columns.
+    const idHead = document.querySelector('[data-cart-id-head]');
+    if (idHead) {
+        idHead.hidden = !cart.items.some((item) => item.fulfillment_type === 'player_id');
+    }
+
+    syncCheckoutField();
 }
 
 export function initCart() {
@@ -258,7 +357,21 @@ export function initCart() {
             name: button.dataset.name,
             platform: button.dataset.platform,
             price_minor: Number(button.dataset.priceMinor),
+            fulfillment_type: button.dataset.fulfillment || 'code',
+            player_id_label: button.dataset.idLabel || '',
+            player_id: '',
         });
+
+        // The button answers: a spinner for as long as the write takes, then the
+    // label comes back. Without it the click looked ignored.
+    button.classList.add('is-busy');
+    button.setAttribute('aria-busy', 'true');
+    window.setTimeout(() => {
+        button.classList.remove('is-busy');
+        button.removeAttribute('aria-busy');
+    }, 450);
+
+    announce('اتضاف للسلة: ' + button.dataset.name);
     });
 
     document.addEventListener('cart:changed', render);

@@ -4,16 +4,41 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\OrderService;
 use App\Services\PaymentService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 
 class OrderController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        // The dashboard's search box and status chips land here, so this list
+        // has to honour both: a chip that changes nothing is worse than no chip.
+        $status = $request->string('status')->toString();
+        $search = trim($request->string('q')->toString());
+
+        $orders = Order::query()
+            ->with('user')
+            ->when($status !== '', fn ($query) => $query->where('status', $status))
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                $query->where('reference', 'like', '%'.$search.'%')
+                    ->orWhereHas('user', fn ($user) => $user
+                        ->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('email', 'like', '%'.$search.'%'));
+            }))
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        $counts = Order::query()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
+
         return view('admin.orders.index', [
-            'orders' => Order::query()->with('user')->latest()->paginate(15),
+            'orders' => $orders,
+            'status' => $status,
+            'search' => $search,
+            'counts' => $counts,
         ]);
     }
 
@@ -25,6 +50,24 @@ class OrderController extends Controller
     }
 
     /**
+     * A human looked at the player ID and is satisfied it is the right
+     * account. Until this is pressed the order carries the red «مش متأكد»
+     * badge, because an automatic check could not confirm it.
+     */
+    public function verifyPlayerId(Order $order, \App\Models\OrderItem $item): RedirectResponse
+    {
+        abort_unless($item->order_id === $order->id, 404);
+
+        $item->forceFill([
+            'player_id_verified' => true,
+            'verified_at' => now(),
+        ])->save();
+
+        return redirect()->route('admin.orders.show', $order)
+            ->with('status', 'تم تعليم الـID كمُراجَع.');
+    }
+
+    /**
      * Settles an order paid outside the gateway (bank transfer, cash, or a
      * manual correction) and hands it to the fulfillment queue.
      */
@@ -33,5 +76,41 @@ class OrderController extends Controller
         $payments->markPaid($order);
 
         return redirect()->route('admin.orders.show', $order)->with('status', 'تم تأكيد الدفع، والتسليم في الطابور.');
+    }
+
+    /**
+     * Cancels an order and gives its stock back.
+     *
+     * Without this the only way out of a stuck order was the scheduler, and a
+     * seller watching a customer ask for a refund had nothing to press. The
+     * service does the work: codes return to the shelf, the wallet is refunded,
+     * and the transition is checked, so a cancelled order cannot be cancelled
+     * twice.
+     */
+    public function cancel(Order $order, OrderService $orders): RedirectResponse
+    {
+        try {
+            $orders->cancel($order);
+        } catch (\App\Exceptions\InvalidOrderTransitionException $e) {
+            return redirect()->route('admin.orders.show', $order)->withErrors(['order' => $e->getMessage()]);
+        }
+
+        return redirect()->route('admin.orders.show', $order)->with('status', 'اتلغى الأوردر، والأكواد رجعت للمخزون.');
+    }
+
+    /**
+     * Sends the money back. Only a paid or delivered order can be refunded, and
+     * what happens to the codes depends on whether the customer saw them:
+     * delivered codes are burned, undelivered ones return to stock.
+     */
+    public function refund(Order $order, OrderService $orders): RedirectResponse
+    {
+        try {
+            $orders->refund($order);
+        } catch (\App\Exceptions\InvalidOrderTransitionException $e) {
+            return redirect()->route('admin.orders.show', $order)->withErrors(['order' => $e->getMessage()]);
+        }
+
+        return redirect()->route('admin.orders.show', $order)->with('status', 'اتعمل استرجاع للأوردر. لو الدفع كان بكارت، رجّع المبلغ من بوابة الدفع.');
     }
 }

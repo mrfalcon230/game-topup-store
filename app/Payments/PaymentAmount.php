@@ -2,6 +2,9 @@
 
 namespace App\Payments;
 
+use App\Enums\Currency;
+use App\Exceptions\InvalidPaymentEventException;
+
 /**
  * Reads an amount out of a gateway payload without ever guessing.
  *
@@ -13,6 +16,30 @@ namespace App\Payments;
  */
 final class PaymentAmount
 {
+    /**
+     * The currency a gateway named in its payload. Absent returns null, and the
+     * amount is then read with two decimals — which is why a gateway that
+     * charges a three-decimal currency has to name it. Present but unknown is
+     * refused outright: a typo'd or unsupported code would otherwise be priced
+     * with two decimals and settle a 50 KWD order for 5 KWD.
+     */
+    public static function currency(mixed $code): ?Currency
+    {
+        $raw = is_string($code) ? strtoupper(trim($code)) : '';
+
+        if ($raw === '') {
+            return null;
+        }
+
+        $currency = Currency::tryFrom($raw);
+
+        if ($currency === null) {
+            throw InvalidPaymentEventException::unknownCurrency($raw);
+        }
+
+        return $currency;
+    }
+
     /** An amount already in minor units (piasters, cents). */
     public static function minor(mixed $value): ?int
     {
@@ -36,11 +63,18 @@ final class PaymentAmount
     /**
      * An amount in major units ("250.00" pounds) that has to land on a whole
      * minor unit. A third decimal is not rounded away; it is refused.
+     *
+     * The multiplier is the currency's own exponent, not a hardcoded 100: the
+     * Gulf dinars carry three decimals, so 1.234 KWD is 1234 fils, and reading
+     * it as 123 would make every one of those payments fail the amount check
+     * after the money was taken.
      */
-    public static function fromDecimal(mixed $value): ?int
+    public static function fromDecimal(mixed $value, ?Currency $currency = null): ?int
     {
+        $factor = 10 ** ($currency?->exponent() ?? 2);
+
         if (is_int($value)) {
-            return $value * 100;
+            return (int) ($value * $factor);
         }
 
         if (! is_float($value) && ! is_string($value)) {
@@ -51,7 +85,7 @@ final class PaymentAmount
             return null;
         }
 
-        $minor = round(((float) $value) * 100, 6);
+        $minor = round(((float) $value) * $factor, 6);
 
         return floor($minor) === $minor ? (int) $minor : null;
     }

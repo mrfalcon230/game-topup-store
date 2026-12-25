@@ -6,6 +6,8 @@ use App\Http\Middleware\EnsureApiScope;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\MaintenanceMode;
+use App\Http\Middleware\AlertOnServerErrors;
+use App\Http\Middleware\CaptureAuditContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackVisit;
 use Illuminate\Auth\AuthenticationException;
@@ -25,17 +27,25 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Behind a tunnel or a load balancer the request arrives over plain
-        // HTTP with the visitor's scheme in X-Forwarded-Proto. Without this the
-        // page hands the browser http:// asset URLs from an https:// page, the
-        // browser blocks them as mixed content, and the site renders unstyled.
-        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR
-            | Request::HEADER_X_FORWARDED_HOST
-            | Request::HEADER_X_FORWARDED_PORT
-            | Request::HEADER_X_FORWARDED_PROTO);
+        // Proxies are trusted from config('trustedproxy.proxies'), set in
+        // AppServiceProvider from TRUSTED_PROXIES. Trusting '*' here let any
+        // visitor forge X-Forwarded-For (rate limits and logs lie) and
+        // X-Forwarded-Host (password-reset links point at their own host).
 
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(append: [MaintenanceMode::class]);
+
+        // Both of these belong inside the routing pipeline, not the global
+        // stack: an exception thrown in a route is rendered to a 500 response
+        // by the routing pipeline, so a global middleware never sees it.
+        $middleware->web(append: [
+            MaintenanceMode::class,
+            CaptureAuditContext::class,
+            AlertOnServerErrors::class,
+        ]);
+
+        $middleware->api(append: [
+            AlertOnServerErrors::class,
+        ]);
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,

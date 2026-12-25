@@ -1,11 +1,11 @@
 @extends('layouts.store')
 
-@section('title', $product->meta_title ?: $product->name)
-@section('og_title', $product->meta_title ?: $product->name)
+@section('title', $product->meta_title ?: 'بطاقة '.$product->name)
+@section('og_title', $product->meta_title ?: 'بطاقة '.$product->name)
 @section('meta_description', $product->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 155))
 @section('og_image', $product->og_image_path
     ? asset('storage/'.$product->og_image_path)
-    : ($product->image_path ? asset('storage/'.$product->image_path) : ''))
+    : ($product->image_path ? asset('storage/'.$product->image_path) : asset(ltrim(\App\Support\StoreArt::brandUrl($product->platform), '/'))))
 @section('og_type', 'product')
 
 @section('content')
@@ -24,7 +24,7 @@
                 '@type' => 'Offer',
                 'price' => number_format($product->price_minor / (10 ** $product->currency->exponent()), $product->currency->exponent(), '.', ''),
                 'priceCurrency' => $product->currency->value,
-                'availability' => $product->available_codes_count > 0
+                'availability' => $product->inStock()
                     ? 'https://schema.org/InStock'
                     : 'https://schema.org/OutOfStock',
                 'url' => route('store.show', $product),
@@ -44,49 +44,78 @@
 
     {{-- Structured data for Google: the product, its price, its stock and its
          rating. The nonce is what lets it past the CSP. --}}
-    <script type="application/ld+json" nonce="{{ request()->attributes->get('csp_nonce') }}">{!! json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    <script type="application/ld+json" nonce="{{ request()->attributes->get('csp_nonce') }}">{{-- Unescaped on purpose: json_encode with JSON_HEX_TAG|JSON_HEX_AMP escapes < > & --}} {!! json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    <script type="application/ld+json" nonce="{{ request()->attributes->get('csp_nonce') }}">{{-- Unescaped on purpose: json_encode with JSON_HEX_TAG|JSON_HEX_AMP escapes < > & --}} {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'الرئيسية', 'item' => route('store.index')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $product->platform, 'item' => route('store.index', ['platform' => $product->platform])],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $product->name],
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
     <a href="{{ route('store.index') }}" class="text-sm text-ink-500 hover:text-brand-600">→ رجوع للمنتجات</a>
 
+    {{-- على الموبايل الكلام والسعر والإجراء بيجوا قبل الصورة: العميل لازم يعرف
+         إيه ده وبكام ويعمل إيه وهو لسه في أول شاشة، والصورة بعديهم. --}}
     <div class="mt-4 grid items-start gap-6 lg:grid-cols-2">
         {{-- عمود ١: الصورة لوحدها، والحاوية بعرض الصورة مش بعرض الشاشة --}}
-        <div class="tu-pmedia">
+        <div class="tu-pmedia max-lg:order-2">
             <div class="tu-art__frame">
                 <img class="tu-art__img tu-art__img--cover"
                      src="{{ \App\Support\StoreArt::brandUrl($product->platform) }}"
-                     alt="{{ $product->platform }} gift card" width="1200" height="1600" decoding="async">
+                     alt="بطاقة {{ $product->name }} رقمية من {{ $product->platform }}" width="1200" height="1600" decoding="async">
             </div>
         </div>
 
-        <section class="card p-7">
+        <section class="card p-7 tu-pdp__info">
             <div class="flex flex-wrap items-center gap-3">
                 <span class="badge bg-ink-50 text-ink-700">{{ $product->platform }}</span>
                 <span class="badge bg-ink-50 text-ink-700">منطقة {{ $product->region }}</span>
-                @if ($product->available_codes_count > 0)
+                @if ($product->isPlayerId())
+                    <span class="badge bg-brand-50 text-brand-700">شحن بالـID</span>
+                @elseif ($product->available_codes_count > 0)
                     <span class="badge bg-emerald-50 text-emerald-700">متاح {{ $product->available_codes_count }}</span>
                 @else
                     <span class="badge bg-ink-100 text-ink-500">خلص</span>
                 @endif
             </div>
 
-            <h1 class="mt-4 text-2xl font-bold">{{ $product->name }}</h1>
+            {{-- The stored name is the tier ("PlayStation 25"); the heading says what the
+             visitor is buying, so a first-time reader does not have to guess. --}}
+            <h1 class="mt-4 text-2xl font-bold">بطاقة {{ $product->name }}</h1>
 
             <div class="mt-4">
 
             <p class="text-xs text-ink-500">السعر</p>
-            <p class="mt-1 text-3xl font-bold"><x-price :minor="$product->price_minor" :currency="$product->currency" /></p>
+            <p class="mt-1 flex flex-wrap items-baseline gap-3">
+                <span class="text-3xl font-bold"><x-price :minor="$product->price_minor" :currency="$product->currency" /></span>
+                {{-- The compare-at price was stored and never drawn here either. --}}
+                @php $__off = \App\Support\PriceList::discountPercent($product->compare_at_price_minor, $product->price_minor); @endphp
+                @if ($__off !== null)
+                    <s class="text-base font-medium text-ink-400"><x-price :minor="$product->compare_at_price_minor" :currency="$product->currency" /></s>
+                    <span class="badge bg-brand-600 text-white">خصم {{ $__off }}%</span>
+                @endif
+            </p>
             <p class="mt-2 text-xs text-ink-500">شامل كل الرسوم.</p>
 
             <div class="mt-6 flex flex-col gap-2">
                 <button
                     type="button"
                     class="btn-primary w-full"
-                    @disabled($product->available_codes_count === 0)
+                    @disabled(! $product->inStock())
                     data-add-to-cart
                     data-id="{{ $product->id }}"
                     data-name="{{ $product->name }}"
                     data-platform="{{ $product->platform }}"
                     data-price-minor="{{ $product->price_minor }}"
+                    @if ($product->isPlayerId())
+                        data-fulfillment="player_id"
+                        data-id-label="{{ $product->player_id_label }}"
+                        data-id-min="{{ $product->player_id_min }}"
+                        data-id-max="{{ $product->player_id_max }}"
+                    @endif
                 >أضف للسلة</button>
                 <a href="{{ route('cart.index') }}" class="btn-ghost w-full">روح للسلة</a>
             </div>

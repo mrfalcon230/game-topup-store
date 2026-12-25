@@ -7,7 +7,7 @@
 
     <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="text-xl font-bold text-ink-900">شجرة الفئات</h1>
+            <h2 class="text-xl font-bold text-ink-900">شجرة الفئات</h2>
             <p class="mt-1 max-w-2xl text-sm text-ink-500">
                 فئة رئيسية وتحتها فئات فرعية. القائمة اللي بيشوفها الزائر في المتجر بتتبني من الشجرة دي،
                 مش من قايمة ثابتة في الكود.
@@ -48,6 +48,7 @@
                         <div class="flex flex-wrap items-center gap-2 px-3 py-2.5">
                             <span class="cursor-grab select-none rounded-lg border border-ink-100 px-2 py-1 text-ink-500" data-cat-handle title="اسحب للترتيب">⋮⋮</span>
                             <span class="grid h-8 w-8 place-items-center rounded-lg bg-ink-50 text-ink-700">
+                                {{-- Unescaped on purpose: Ui::icon() returns an <svg> from a whitelist of names, never user input. --}}
                                 {!! $ui::icon($root->icon ?? 'box', 18) !!}
                             </span>
                             @if ($root->image_path)
@@ -60,7 +61,8 @@
                             @endunless
                             <span class="ms-auto flex items-center gap-1">
                                 <a href="{{ route('admin.categories.index', ['edit' => $root->id]) }}" class="btn-ghost px-2 py-1 text-xs">تعديل</a>
-                                <form method="POST" action="{{ route('admin.categories.destroy', $root) }}">
+                                <form method="POST" action="{{ route('admin.categories.destroy', $root) }}"
+                                      data-confirm="تحذف فئة «{{ $root->name }}»؟ {{ $root->products_count }} منتج مربوط بيها.">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn-ghost px-2 py-1 text-xs text-rose-600">حذف</button>
@@ -74,6 +76,7 @@
                                     <li class="flex flex-wrap items-center gap-2 py-1.5 ps-4">
                                         <span class="text-ink-500">↳</span>
                                         <span class="grid h-6 w-6 place-items-center rounded-md bg-ink-50 text-ink-600">
+                                            {{-- Unescaped on purpose: whitelisted icon name, see Ui::icon(). --}}
                                             {!! $ui::icon($child->icon ?? 'tag', 14) !!}
                                         </span>
                                         <span class="min-w-0 truncate text-ink-700" title="{{ $child->name }}">{{ $child->name }}</span>
@@ -83,7 +86,8 @@
                                         @endunless
                                         <span class="ms-auto flex items-center gap-1">
                                             <a href="{{ route('admin.categories.index', ['edit' => $child->id]) }}" class="btn-ghost px-2 py-1 text-xs">تعديل</a>
-                                            <form method="POST" action="{{ route('admin.categories.destroy', $child) }}">
+                                            <form method="POST" action="{{ route('admin.categories.destroy', $child) }}"
+                                                  data-confirm="تحذف فئة «{{ $child->name }}»؟ {{ $child->products_count }} منتج مربوط بيها.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button class="btn-ghost px-2 py-1 text-xs text-rose-600">حذف</button>
@@ -139,6 +143,7 @@
                     <label class="label" for="icon">الأيقونة</label>
                     <div class="flex items-center gap-2">
                         <span id="icon-preview" class="grid h-10 w-10 place-items-center rounded-xl border border-ink-100 bg-ink-50 text-ink-700">
+                            {{-- Unescaped on purpose: whitelisted icon name, see Ui::icon(). --}}
                             {!! $ui::icon(old('icon', $editing->icon ?? 'box'), 20) !!}
                         </span>
                         <input class="input font-mono" id="icon" name="icon" value="{{ old('icon', $editing->icon ?? '') }}" placeholder="gamepad" readonly>
@@ -203,6 +208,7 @@
                             class="flex flex-col items-center gap-1 rounded-xl border border-ink-100 p-2 text-ink-700 hover:border-brand-500"
                             data-icon-pick="{{ $name }}"
                             data-icon-label="{{ $ui::ICON_LABELS[$name] ?? $name }}">
+                        {{-- Unescaped on purpose: whitelisted icon name, see Ui::icon(). --}}
                         {!! $ui::icon($name, 22) !!}
                         <span class="text-[10px] text-ink-500">{{ $ui::ICON_LABELS[$name] ?? $name }}</span>
                     </button>

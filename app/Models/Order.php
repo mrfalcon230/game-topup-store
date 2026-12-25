@@ -36,6 +36,7 @@ class Order extends Model
         'paid_at',
         'fulfilled_at',
         'cancelled_at',
+        'refunded_at',
     ];
 
     protected function casts(): array

@@ -1,6 +1,6 @@
 @extends('layouts.store')
 
-@section('title', 'السلة')
+@section('title', 'سلة المشتريات — بطاقاتك قبل الدفع')
 
 @section('content')
     <h1 class="text-2xl font-bold">السلة</h1>
@@ -21,6 +21,7 @@
                 <thead class="bg-ink-50 text-xs text-ink-500">
                     <tr>
                         <th class="px-5 py-3 text-start font-medium">المنتج</th>
+                        <th class="px-3 py-3 text-start font-medium" data-cart-id-head hidden>معرف اللاعب</th>
                         <th class="px-3 py-3 text-center font-medium">الكمية</th>
                         <th class="px-3 py-3 text-center font-medium">الإجمالي</th>
                         <th class="px-5 py-3"></th>

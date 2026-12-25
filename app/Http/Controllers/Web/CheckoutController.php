@@ -11,9 +11,11 @@ use App\Services\PaymentService;
 use App\Services\WalletService;
 use App\Support\Money;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
@@ -23,9 +25,25 @@ class CheckoutController extends Controller
         private readonly WalletService $wallets,
     ) {}
 
-    public function show(PaymentGatewayManager $gateways): View
+    public function show(Request $request, PaymentGatewayManager $gateways, WalletService $wallets): View
     {
-        return view('store.checkout', ['gateways' => $gateways->available()]);
+        // Store credit is only offered when there is some: a disabled checkbox
+        // reading 0.00 ج.م is noise.
+        // One token per checkout page, kept in the session rather than minted
+        // in the template: a token that is fresh on every page load lets two
+        // open tabs each buy the same cart.
+        if ($request->session()->get('checkout_consumed') === $request->session()->get('checkout_token')) {
+            $request->session()->forget('checkout_token');
+        }
+
+        $checkoutToken = $request->session()->get('checkout_token')
+            ?? tap((string) Str::uuid(), fn (string $token) => $request->session()->put('checkout_token', $token));
+
+        return view('store.checkout', [
+            'checkoutToken' => $checkoutToken,
+            'gateways' => $gateways->available(),
+            'walletBalance' => $wallets->balance($request->user()),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -35,6 +53,7 @@ class CheckoutController extends Controller
             'email' => ['required', 'email', 'max:255'],
             'items' => ['required', 'json'],
             'discount_code' => ['nullable', 'string', 'max:40'],
+            'checkout_key' => ['nullable', 'string', 'max:64'],
             'use_wallet' => ['nullable', 'boolean'],
         ]);
 
@@ -54,6 +73,10 @@ class CheckoutController extends Controller
                 'items' => ['required', 'array', 'min:1', 'max:20'],
                 'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
                 'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
+                // Only the player-ID products need one, and the service checks
+                // the digits and the length per product. Here it only has to be
+                // a string short enough to store.
+                'items.*.player_id' => ['nullable', 'string', 'max:32'],
             ],
         )->validate()['items'];
 
@@ -68,9 +91,40 @@ class CheckoutController extends Controller
             return back()->withErrors(['items' => 'مفيش بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
         }
 
+        // A double click, a back button or a resubmit sends the same token
+        // twice. The first submit owns the order; the second lands on it
+        // instead of charging the wallet again.
+        $checkoutKey = $validated['checkout_key'] ?? null;
+
+        // The session token is what stops a *second tab*: it carries the same
+        // token as the first, and once that token has bought something the
+        // order is done. Without this, two open checkouts made two orders and
+        // held two codes.
+        $sessionToken = $request->session()->get('checkout_token');
+
+        if ($sessionToken !== null && $checkoutKey !== null && $checkoutKey !== $sessionToken) {
+            return back()->withErrors(['items' => 'صفحة الدفع دي قديمة. افتح السلة من جديد وكمّل.'])->withInput();
+        }
+
+        if ($sessionToken !== null && $request->session()->get('checkout_consumed') === $sessionToken) {
+            return back()->withErrors(['items' => 'الطلب ده اتعمل خلاص. لو محتاج طلب تاني، افتح صفحة الدفع من جديد.'])->withInput();
+        }
+
+        if ($checkoutKey !== null) {
+            $existing = Order::query()
+                ->where('user_id', $request->user()->id)
+                ->where('checkout_key', $checkoutKey)
+                ->first();
+
+            if ($existing !== null) {
+                return redirect()->route('orders.show', $existing);
+            }
+        }
+
         try {
-            $order = DB::transaction(function () use ($lines, $request, $validated): Order {
+            $order = DB::transaction(function () use ($lines, $request, $validated, $checkoutKey): Order {
                 $order = $this->orders->create($request->user(), $lines, $validated['discount_code'] ?? null);
+                $order->forceFill(['checkout_key' => $checkoutKey])->save();
 
                 if ($request->boolean('use_wallet')) {
                     // Store credit covers as much of the bill as it can; the rest
@@ -78,19 +132,65 @@ class CheckoutController extends Controller
                     $due = Money::of($order->total_minor, $order->currency);
                     $covered = $this->wallets->charge($request->user(), $order, $due);
 
+                    // Two conversions rounded independently can leave a
+                    // negative remainder, which would turn a fully paid order
+                    // into a refund owed by the shop.
                     $order->forceFill([
                         'wallet_paid_minor' => $covered->minor,
-                        'total_minor' => $due->minor - $covered->minor,
+                        'total_minor' => max(0, $due->minor - $covered->minor),
                     ])->save();
                 }
 
                 return $order;
             });
+        } catch (UniqueConstraintViolationException $e) {
+            // Two submits of the same token raced past the check above. The
+            // second one lost the unique index, so it lands on the order the
+            // winner created instead of showing a 500.
+            $existing = Order::query()
+                ->where('user_id', $request->user()->id)
+                ->where('checkout_key', $checkoutKey)
+                ->first();
+
+            if ($existing !== null) {
+                return redirect()->route('orders.show', $existing);
+            }
+
+            throw $e;
+        } catch (\Illuminate\Database\QueryException $e) {
+            // SQLite allows one writer at a time. A burst of checkouts that
+            // outlives the busy timeout lands here: the shopper gets a sentence
+            // and their cart, not a 500 page.
+            if (str_contains($e->getMessage(), 'database is locked')) {
+                // A double click can also land here when the second submit
+                // loses the lock fight instead of the unique index. The order
+                // the first click created is the right answer for both.
+                $existing = $checkoutKey === null ? null : Order::query()
+                    ->where('user_id', $request->user()->id)
+                    ->where('checkout_key', $checkoutKey)
+                    ->first();
+
+                if ($existing !== null) {
+                    return redirect()->route('orders.show', $existing);
+                }
+
+                return back()->withErrors([
+                    'items' => 'المتجر مشغول دلوقتي من كتر الطلبات. جرّب تدفع تاني بعد ثانية.',
+                ])->withInput();
+            }
+
+            throw $e;
         } catch (DomainException $e) {
             // A rule refused the sale — the last code went to someone else, the
             // coupon is spent, the line is gone. The shopper gets the reason on
             // the form, with the cart still there, not a blank error page.
             return back()->withErrors(['items' => $e->getMessage()])->withInput();
+        }
+
+        // The token has bought its order. A second tab still holding it gets
+        // «الطلب ده اتعمل خلاص» instead of a duplicate charge.
+        if ($sessionToken !== null) {
+            $request->session()->put('checkout_consumed', $sessionToken);
         }
 
         if ($order->total_minor === 0) {

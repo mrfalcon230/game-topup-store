@@ -70,10 +70,16 @@ class PaymentGatewayManager
                 continue;
             }
 
-            // A gateway saved from the admin panel only goes live after its
-            // credentials passed the connection test. The demo gateway is
-            // exempt so a fresh install can take a payment immediately.
-            if ($key !== 'fakegateway' && ! in_array($key, $this->readyKeys, true)) {
+            // The demo gateway exists so a fresh install can take a payment
+            // without an account, and it is only ever offered outside
+            // production. In production it is not a gateway at all.
+            if ($key === 'fakegateway') {
+                if (app()->isProduction()) {
+                    continue;
+                }
+            } elseif (! in_array($key, $this->readyKeys, true)) {
+                // A gateway saved from the admin panel only goes live after its
+                // credentials passed the connection test.
                 continue;
             }
 

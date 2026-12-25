@@ -8,13 +8,26 @@
 # so the check is the data, not the presence of the file.
 set -e
 
+# A missing .env is a setup mistake, not something to paper over: copying the
+# example would boot the shop with the example database password and debug
+# settings. Only a local run may fall back to the example.
 if [ ! -f .env ]; then
+    if [ "${APP_ENV:-production}" = "production" ]; then
+        echo "refusing to boot: .env is missing and APP_ENV=production" >&2
+        exit 1
+    fi
     cp .env.example .env
 fi
 
-# A key has to exist before anything encrypts or signs. Prefer the platform's
-# value so sessions and encrypted columns survive a restart.
+# A key has to exist before anything encrypts or signs, and every replica must
+# share it: generating one here gave each container its own, so sessions and
+# encrypted columns broke on every restart. Generate it once at setup
+# (`php artisan key:generate`), pass it in, and refuse to boot without it.
 if [ -z "${APP_KEY:-}" ] && ! grep -q '^APP_KEY=base64' .env; then
+    if [ "${APP_ENV:-production}" = "production" ]; then
+        echo "refusing to boot: APP_KEY is empty. Generate one with 'php artisan key:generate' and set it for every replica." >&2
+        exit 1
+    fi
     php artisan key:generate --force
 fi
 
@@ -31,18 +44,44 @@ if [ ! -f database/database.sqlite ]; then
     : > database/database.sqlite
 fi
 
-php artisan migrate --force
+# The nginx config trusts exactly one edge address for X-Forwarded-*, and that
+# address comes from EDGE_PROXY_CIDR. Default: loopback, i.e. trust nobody but
+# this container's own nginx.
+if [ -f /etc/nginx/nginx.conf ]; then
+    edge_cidr="${EDGE_PROXY_CIDR:-127.0.0.1}"
+    sed -i "s|__EDGE_PROXY_CIDR__|${edge_cidr}|g" /etc/nginx/nginx.conf
+fi
 
-# Empty store (fresh disk) or a database that lost its rows: build it again.
-if ! php artisan store:seeded >/dev/null 2>&1; then
-    echo "seeding an empty store"
-    php artisan db:seed --force
+# The API reference is a static file, so nothing in Laravel can gate it. A shop
+# that does not need it should not serve it: the file is removed at boot unless
+# API_DOCS_ENABLED=true.
+if [ "${API_DOCS_ENABLED:-false}" != "true" ] && [ -d /var/www/html/public/api/docs ]; then
+    rm -rf /var/www/html/public/api/docs
+fi
+
+# Migrations and seeding belong to one container only. Every replica used to run
+# them: four concurrent `migrate --force` race on the migrations table on a first
+# deploy, and four seeders can each see an empty store and double the catalogue.
+# The compose file starts the app with RUN_MIGRATIONS=true and the workers with
+# false, and the seed itself takes a lock for the case where two apps overlap.
+if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+    php artisan migrate --force --isolated
+
+    if ! php artisan store:seeded >/dev/null 2>&1; then
+        echo "seeding an empty store"
+        php artisan db:seed --force
+    fi
 fi
 
 php artisan storage:link >/dev/null 2>&1 || true
-php artisan package:discover --ansi >/dev/null 2>&1 || true
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+
+# Frozen config for a production image. Done once, not twice: every extra run
+# costs boot time on every replica.
+if [ "${APP_ENV:-production}" = "production" ]; then
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+    php artisan event:cache
+fi
 
 exec "$@"

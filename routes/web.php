@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Web;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,6 +33,12 @@ Route::get('/refund-policy', [Web\PageController::class, 'show'])->defaults('pag
 Route::get('/terms', [Web\PageController::class, 'show'])->defaults('page', 'terms')->name('pages.terms');
 Route::get('/privacy', [Web\PageController::class, 'show'])->defaults('page', 'privacy')->name('pages.privacy');
 Route::get('/faq', [Web\PageController::class, 'show'])->defaults('page', 'faq')->name('pages.faq');
+Route::get('/security', [Web\PageController::class, 'show'])->defaults('page', 'security')->name('pages.security');
+
+// RFC 9116. Generated from config instead of stored as a file: a static
+// security.txt keeps pointing at whatever domain was typed the day it was
+// written, and a dead contact address is worse than none.
+Route::get('/.well-known/security.txt', Web\SecurityTxtController::class)->name('security.txt');
 
 // Public order tracking: an order number and the contact it was placed with.
 Route::get('/track', [Web\TrackController::class, 'show'])->name('track.show');
@@ -49,6 +57,17 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [Web\AuthController::class, 'register'])
         ->middleware('throttle:register')
         ->name('register.store');
+
+    // «نسيت الباسورد». Six an hour per address: the form sends mail, and mail
+    // to a stranger is the cheapest way to get a domain blacklisted.
+    Route::get('/forgot-password', [Web\PasswordResetController::class, 'showRequest'])->name('password.request');
+    Route::post('/forgot-password', [Web\PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:6,60')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [Web\PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [Web\PasswordResetController::class, 'reset'])
+        ->middleware('throttle:6,60')
+        ->name('password.update');
 });
 
 Route::post('/logout', [Web\AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -69,12 +88,32 @@ Route::middleware('auth')->prefix('account/security')->name('two-factor.')->grou
 Route::get('/auth/{provider}/redirect', [Web\SocialAuthController::class, 'redirect'])->name('social.redirect');
 Route::get('/auth/{provider}/callback', [Web\SocialAuthController::class, 'callback'])->name('social.callback');
 
+// The cart asks whether a player ID exists before the buyer reaches checkout.
+// It is a read against someone else's provider, so it is capped per address.
+Route::post('/player-id/verify', [Web\PlayerIdController::class, 'verify'])
+    ->middleware('throttle:player-id')
+    ->name('player-id.verify');
+
 Route::middleware('auth')->group(function (): void {
     Route::get('/checkout', [Web\CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout', [Web\CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     Route::get('/orders/{order:reference}', [Web\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order:reference}/cancel', [Web\OrderController::class, 'cancel'])
+        ->middleware('throttle:6,60')
+        ->name('orders.cancel');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
+
+    // «طلباتي» in the mobile bottom bar needs its own address: the order list
+    // lives inside the account page, and a link to a page with an anchor is
+    // not the same thing as a page.
+    Route::get('/account/orders', fn () => redirect()->to(route('account.show').'#orders'))
+        ->name('account.orders');
     Route::get('/account/wallet', [Web\AccountController::class, 'wallet'])->name('account.wallet');
+    // Five an hour per address: a stolen session guessing at the current
+    // password should not get unlimited tries.
+    Route::post('/account/password', [Web\AccountController::class, 'updatePassword'])
+        ->middleware('throttle:6,60')
+        ->name('account.password');
     Route::post('/products/{product}/reviews', [Web\ReviewController::class, 'store'])->name('reviews.store');
 });
 
@@ -92,6 +131,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('products', [Admin\ProductController::class, 'store'])->name('products.store');
     Route::get('products/{product}/edit', [Admin\ProductController::class, 'edit'])->name('products.edit');
     Route::put('products/{product}', [Admin\ProductController::class, 'update'])->name('products.update');
+    Route::delete('products/{product}', [Admin\ProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('products/{product}/restore', [Admin\ProductController::class, 'restore'])->name('products.restore');
 
     // The category tree. Two levels, an order, and a delete that refuses while
     // anything still hangs off the node.
@@ -145,5 +186,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::post('orders/{order}/items/{item}/verify-player', [Admin\OrderController::class, 'verifyPlayerId'])
+        ->name('orders.items.verify-player');
+    Route::post('orders/{order}/items/{item}/verify-player', [Admin\OrderController::class, 'verifyPlayerId'])
+        ->name('orders.items.verify-player');
     Route::post('orders/{order}/confirm', [Admin\OrderController::class, 'confirm'])->name('orders.confirm');
+    Route::post('orders/{order}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('orders/{order}/refund', [Admin\OrderController::class, 'refund'])->name('orders.refund');
 });
+
+/*
+ * What the load balancer asks. A controller, not a closure: route:cache cannot
+ * serialise a Closure and the container boot runs route:cache.
+ */
+Route::get('/healthz', HealthController::class)
+    ->withoutMiddleware(['web'])
+    ->name('health');

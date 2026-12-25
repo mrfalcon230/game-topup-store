@@ -78,7 +78,11 @@ class SupplierController extends Controller
         try {
             $result = $sync->preview($supplier, 5);
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage(), 'code' => 'preview_failed'], 422);
+            // The provider's exception text carries paths and response bodies.
+            // The admin gets a sentence; the detail goes to the log.
+            \Illuminate\Support\Facades\Log::warning('supplier preview failed', ['error' => $e->getMessage()]);
+
+            return response()->json(['message' => 'مقدرناش نجيب الأسعار من المورد. جرّب تاني أو راجع إعداداته.', 'code' => 'preview_failed'], 422);
         }
 
         return response()->json([

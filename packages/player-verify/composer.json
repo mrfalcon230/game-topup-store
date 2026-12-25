@@ -1,0 +1,24 @@
+{
+  "name": "mahmoud/player-verify",
+  "description": "Player ID to nickname verification for Free Fire and PUBG Mobile top-up stores, with a provider fallback chain.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*",
+    "ext-openssl": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "PlayerVerify\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "PlayerVerify\\Laravel\\PlayerVerifyServiceProvider"
+      ]
+    }
+  }
+}

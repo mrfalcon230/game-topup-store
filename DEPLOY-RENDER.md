@@ -7,6 +7,11 @@
 - `php:8.3-cli-alpine` + امتداد `pdo_sqlite`، والـvendor بيتجهّز في stage لوحده بـ`--no-dev`.
 - الـCSS والـJS بيتبنوا في stage تاني بـ`npm ci && npm run build`.
 - المتجر بيشتغل على **SQLite** في `database/database.sqlite` — مفيش خدمة قاعدة بيانات منفصلة.
+  **ده للتجربة على Render بس.** الإعداد الافتراضي في المشروع بقى **MySQL 8+**
+  (`docker compose up -d` بيقوم بالداتابيز والتطبيق والـworker والـscheduler مع
+  بعض). لو هتنشر على Render للإنتاج، اربط MySQL خارجي (PlanetScale أو RDS أو
+  أي مزوّد) واضبط `DB_HOST`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD`؛ الصورة
+  فيها `pdo_mysql` جاهز.
 
 ## إزاي البوت بيتصرف مع ديسك بيتمسح
 

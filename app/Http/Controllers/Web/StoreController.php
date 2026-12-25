@@ -29,6 +29,14 @@ class StoreController extends Controller
         // a search returns too much.
         $sort = $request->query('sort');
 
+        // The whole active catalogue, once: the shelves and the popular row are
+        // derived from this, not queried again.
+        $all = $catalogue()
+            ->with(['category.parent'])
+            ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
+            ->orderBy('price_minor')
+            ->get();
+
         $products = $catalogue()
             ->with(['category.parent'])
             ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
@@ -36,14 +44,17 @@ class StoreController extends Controller
             ->when($sort === 'price_asc', fn ($query) => $query->orderBy('price_minor'))
             ->when($sort === 'price_desc', fn ($query) => $query->orderByDesc('price_minor'))
             ->when($sort === 'newest', fn ($query) => $query->orderByDesc('id'))
-            // The default order mixes the platforms. Grouping by platform put
-            // every Apple card in a row, which reads as one product repeated
-            // rather than a shop with ten brands on the shelf.
+            // Brand first, then the amount: a shopper reading the shelf wants
+            // "PlayStation 25, 75, 300", not PlayStation 750 next to Apple 200
+            // next to Xbox 1000. The old order was `(id * 37) % 101`, which
+            // looked shuffled because it was.
             ->when(! in_array($sort, ['price_asc', 'price_desc', 'newest'], true), fn ($query) => $query
-                ->orderByRaw('(id * 37) % 101')
-                ->orderBy('price_minor'))
+                ->orderBy('platform')
+                ->orderBy('price_minor')
+                ->orderBy('id'))
             ->paginate(24)
             ->withQueryString();
+
 
         return view('store.index', [
             'products' => $products,
@@ -51,20 +62,30 @@ class StoreController extends Controller
             'categories' => Category::query()->orderBy('position')->get(),
             // One card per platform for the «الأكثر مبيعاً» row: ten brands on
             // the first screen, never the same artwork twice in a row.
-            'popular' => $catalogue()
+            // One read of the catalogue, used twice: the «الأكثر مبيعاً» row
+            // and the per-platform shelves used to run the same query, with the
+            // same two eager loads and the same stock count, back to back. The
+            // page paid for four copies of it before it rendered a single card.
+            'popular' => $all->unique('platform')->take(10)->values(),
+            'shelves' => $all->groupBy('platform'),
+            // «عروض النهاردة» used to be sliced out of the current page, so it
+            // showed nothing whenever the page had no discounted card on it.
+            // It is now a query over the whole active catalogue.
+            // Two offers from two different brands. Ordered by discount alone,
+            // both slots landed on the same platform and the row showed the
+            // same card twice.
+            'deals' => Product::query()
+                ->active()
+                ->whereNotNull('compare_at_price_minor')
+                ->whereColumn('compare_at_price_minor', '>', 'price_minor')
                 ->with(['category.parent'])
                 ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
-                ->orderBy('price_minor')
+                ->orderByDesc('compare_at_price_minor')
+                ->orderBy('id')
                 ->get()
                 ->unique('platform')
-                ->take(10)
+                ->take(2)
                 ->values(),
-            'shelves' => $catalogue()
-                ->with(['category.parent'])
-                ->withCount(['codes as available_codes_count' => fn ($query) => $query->where('status', 'available')])
-                ->orderBy('price_minor')
-                ->get()
-                ->groupBy('platform'),
             // The proof line under the trust bar: the same numbers the public
             // stats endpoint publishes, never a number written by hand.
             'stats' => $stats->snapshot(),
@@ -87,5 +108,35 @@ class StoreController extends Controller
                 ? Review::query()->where('product_id', $product->id)->where('user_id', $request->user()->id)->first()
                 : null,
         ]);
+    }
+
+    /**
+     * One card from each platform in turn, so a row never repeats a brand while
+     * another platform is still waiting.
+     *
+     * @param  \Illuminate\Support\Collection<int, Product>  $products
+     * @return \Illuminate\Support\Collection<int, Product>
+     */
+    private function interleaveByPlatform(\Illuminate\Support\Collection $products): \Illuminate\Support\Collection
+    {
+        $queues = $products->groupBy('platform')->map(fn ($group) => $group->values())->all();
+
+        $ordered = [];
+        $left = count($queues);
+
+        while ($left > 0) {
+            $left = 0;
+
+            foreach ($queues as $platform => $queue) {
+                if ($queue->isEmpty()) {
+                    continue;
+                }
+
+                $ordered[] = $queue->shift();
+                $left += $queues[$platform]->count() > 0 ? 1 : 0;
+            }
+        }
+
+        return collect($ordered);
     }
 }

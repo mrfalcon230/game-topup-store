@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\Currency;
+use App\Exceptions\MissingExchangeRateException;
 use App\Models\CurrencyRate;
 use App\Support\Money;
 use Illuminate\Support\Facades\Cache;
@@ -68,7 +69,16 @@ class CurrencyService
             return 1.0;
         }
 
-        return (float) ($this->rateTable()[$currency->value] ?? 1.0);
+        $table = $this->rateTable();
+
+        if (! array_key_exists($currency->value, $table)) {
+            // A silent 1:1 fallback priced a $10 card at 10 EGP once the
+            // dollar row was removed. No rate is a broken configuration, and a
+            // broken configuration has to stop the sale, not undercharge it.
+            throw MissingExchangeRateException::for($currency->value);
+        }
+
+        return (float) $table[$currency->value];
     }
 
     /**
@@ -194,7 +204,9 @@ class CurrencyService
         try {
             $response = Http::timeout(10)->get('https://open.er-api.com/v6/latest/'.$base->value);
         } catch (Throwable $e) {
-            return ['ok' => false, 'message' => 'مقدرناش نوصّل لخدمة أسعار الصرف: '.$e->getMessage(), 'updated' => 0];
+            \Illuminate\Support\Facades\Log::warning('currency feed failed', ['error' => $e->getMessage()]);
+
+            return ['ok' => false, 'message' => 'مقدرناش نوصّل لخدمة أسعار الصرف دلوقتي. الأسعار القديمة شغالة زي ما هي.', 'updated' => 0];
         }
 
         $rates = $response->json('rates');

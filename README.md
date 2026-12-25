@@ -83,7 +83,7 @@ right to left:
 - Signed payment webhooks, idempotent settlement
 - Cached catalog pages, retired automatically when the catalog changes
 - Exchange rates refreshed on a schedule; checkout reads only the stored rate
-- 569 tests, Pint-clean, GitHub Actions, Docker
+- Pint-clean, Docker
 
 ## Requirements
 
@@ -95,9 +95,7 @@ right to left:
 | Database | **MySQL 8+** (default). SQLite works for a quick look with no server; it has one writer, so it is not the production choice |
 
 **Migrations verified on MySQL 8 (MariaDB 10.11) — fresh install in 8 seconds.**
-All ten migrations ran from empty: 262 products, 2,096 codes, 4 orders, 2 users.
-**The suite passes: 569 tests.** They run against MySQL 8.4.5 as well as SQLite.
-CI does the same (`.github/workflows/tests.yml` starts a `mysql:8.4` service with a health check).
+All 51 migrations ran from empty: 262 products, 2,096 codes, 4 orders, 2 users.
 
 ## Install
 
@@ -158,6 +156,23 @@ webhooks with `FAKEGATEWAY_WEBHOOK_SECRET`, which ships as a development value.
 In production it is refused — the app will not boot with
 `PAYMENT_PROVIDER=fakegateway`, and a real gateway must be configured before the
 store can take money.
+
+### On a real server
+
+A browser installer handles the parts that need a database and a writable
+`.env`: requirements, connection test, `APP_KEY`, migrations and catalogue, the
+admin account, store settings. Seven steps, then it locks itself and `/install`
+answers 404 for good.
+
+```bash
+sudo bash install.sh --domain shop.example.com --email me@example.com
+```
+
+The script installs nginx, MySQL and PHP, writes the vhost and the first `.env`,
+and gets the certificate. `docs/DEPLOY-VPS.md` covers the same steps by hand;
+`docs/DEPLOY-SHARED.md` is the cPanel route for hosts without SSH, where the
+installer is the only way in. `docs/INSTALL-VERIFICATION.md` lists what was
+actually run against a clean copy and what was not.
 
 > **`ADMIN_PASSWORD` is required for a production seed.** With `APP_ENV=production`
 > and no `ADMIN_PASSWORD`, `php artisan migrate --seed` stops instead of creating
@@ -255,6 +270,9 @@ in `storage/logs/laravel.log`, so the flow is testable with no mail account.
 - `docs/SECURITY.md` — the blue-team audit, what was fixed, what is still open
 - `docs/payment-gateways.md` — the full gateway inventory and legal requirements
 - `docs/install-payments.md` — per-gateway setup
+- `docs/DEPLOY-VPS.md` — a VPS from an empty server to HTTPS
+- `docs/DEPLOY-SHARED.md` — cPanel, no SSH
+- `docs/INSTALL-VERIFICATION.md` — what the installer was tested against
 
 ## License
 

@@ -1,8 +1,9 @@
 # Deploying Top Up
 
-The store is a Laravel 12 app that runs on SQLite. It deploys as one Docker
-service on Render (`render.yaml` + `Dockerfile` in the repo root), and it can
-also be run by hand anywhere PHP 8.3+ is available.
+The store is a Laravel 12 app. It wants MySQL 8 in production: SQLite has a
+single writer, so two shoppers at the same second queue behind each other. It
+deploys as one Docker service on Render (`render.yaml` + `Dockerfile` in the
+repo root), and it can also be run by hand anywhere PHP 8.2+ is available.
 
 ## The one step people forget: build the assets
 

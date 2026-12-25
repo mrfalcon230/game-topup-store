@@ -1,0 +1,28 @@
+# تعليمات .htaccess للمشروع
+#
+# الملف ده بيحمي المشروع لو الاستضافة خلّت جذر الموقع على مجلد المشروع نفسه
+# (يعني الدومين بيفتح المجلد اللي فيه artisan، مش مجلد public).
+#
+# الأفضل دايمًا: خلّي Document Root على public/, وقتها الملف ده ملوش لازمة،
+# بس مش بيضر. على cPanel: Domains ← Document Root ← public.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # كل حاجة تتوجه لـ public/ ما عدا المجلد نفسه
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# اللي تحت ده بيشتغل لو مفيش rewrite (أو لو المستضيف قافله):
+# ملفات المشروع الداخلية مش بتتقرا من المتصفح.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|\.env.*|.*\.(md|sh|yml|yaml|sqlite|log))$">
+    Require all denied
+</FilesMatch>
+
+# مجلدات مش المفروض تتفتح من برّه
+RedirectMatch 404 ^/(app|bootstrap|config|database|resources|routes|storage|tests|vendor|docs|specs|scripts|load)(/|$)

@@ -104,10 +104,7 @@ keys are valid.
 # 1. the gateway appears at checkout
 php artisan tinker --execute="print_r(app(App\Payments\PaymentGatewayManager::class)->available());"
 
-# 2. a signed test webhook settles the order
-php artisan test --filter=PaymentWebhookTest
-
-# 3. the provider's sandbox: one real test payment, then check
+# 2. the provider's sandbox: one real test payment, then check
 php artisan tinker --execute="echo App\Models\Payment::latest()->first()->toJson();"
 ```
 

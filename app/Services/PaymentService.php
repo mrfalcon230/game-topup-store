@@ -162,8 +162,8 @@ class PaymentService
                     // human has to hear about it now, not discover it in a report.
                     app(AlertService::class)->raise(
                         AdminAlert::TYPE_PAID_AFTER_CANCEL,
-                        'دفعة نجحت على أوردر مش قابل للدفع: '.$order->reference,
-                        'البوابة '.$provider.' أكدت الدفع والأوردر حالته '.$order->status->value.'. محتاج استرداد أو إعادة فتح.',
+                        'دفعة نجحت على طلب غير قابل للدفع: '.$order->reference,
+                        'البوابة '.$provider.' أكدت الدفع وحالة الطلب '.$order->status->value.'. يحتاج استردادًا أو إعادة فتح.',
                         ['order_id' => $order->id, 'provider' => $provider, 'amount_minor' => $payment->amount_minor],
                     );
                 }
@@ -173,7 +173,7 @@ class PaymentService
                 app(AlertService::class)->raise(
                     AdminAlert::TYPE_PAYMENT_FAILED,
                     'دفعة فشلت: '.$order->reference,
-                    'البوابة '.$provider.' رجّعت فشل.',
+                    'أعادت البوابة '.$provider.' فشلًا.',
                     ['order_id' => $order->id, 'provider' => $provider],
                 );
             }
@@ -207,7 +207,7 @@ class PaymentService
         // and 250.00 EGP both arrive as 25000 minor units. A gateway that names
         // a different currency has not paid this order, whatever the digits say.
         if ($event->currency !== null && strtoupper($event->currency) !== $order->currency->value) {
-            $this->recordMismatch($order, $event, $expected, $received, 'العملة غلط: البوابة قالت '.$event->currency.' والمطلوب '.$order->currency->value);
+            $this->recordMismatch($order, $event, $expected, $received, 'العملة غير مطابقة: قالت البوابة '.$event->currency.' والمطلوب '.$order->currency->value);
 
             throw new PaymentAmountMismatchException($expected, (int) ($received ?? 0));
         }
@@ -241,7 +241,7 @@ class PaymentService
         app(AlertService::class)->raise(
             AdminAlert::TYPE_PAYMENT_FAILED,
             'دفعة بمبلغ مختلف: '.$order->reference,
-            $reason ?? ('البوابة '.$event->gateway.' قالت '.(string) ($received ?? 'بدون مبلغ').' قرش والمطلوب '.$expected.' قرش. الأوردر لسه منتظر.'),
+            $reason ?? ('البوابة '.$event->gateway.' قالت '.(string) ($received ?? 'بدون مبلغ').' قرش والمطلوب '.$expected.' قرش. الطلب ما زال منتظرًا.'),
             ['order_id' => $order->id, 'expected_minor' => $expected, 'received_minor' => $received],
         );
     }

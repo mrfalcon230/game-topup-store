@@ -32,11 +32,8 @@ only; from a server they return DataDome 403 and risk-verify 1101. That is why
 the default is `manual` and why the code is written to work when the answer is
 "we do not know".
 
-## Testing it
+## What to check before you switch the driver
 
-```bash
-php artisan test --filter=PlayerIdFulfillmentTest
-```
-
-The tests pin the three states: verified, not found, and the one that matters —
-unknown, which must not block a purchase.
+Verify one real player ID, then try an ID that does not exist, then try a request
+while the provider is unreachable. The third one matters most: an unknown answer
+must never block a purchase, and the order waits for a human instead.

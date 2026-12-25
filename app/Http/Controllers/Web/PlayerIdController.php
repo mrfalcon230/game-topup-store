@@ -77,10 +77,10 @@ final class PlayerIdController extends Controller
     {
         return match ($code) {
             'SUCCESS' => $nickname !== null ? 'الاسم في اللعبة: '.$nickname : 'الـID موجود.',
-            'NOT_FOUND' => 'مفيش حساب بالـID ده. اتأكد منه قبل الدفع.',
-            'INVALID_INPUT' => 'الـID أرقام بس، من ٦ لـ١٥ رقم.',
-            'UNVERIFIED', 'RATE_LIMITED', 'BLOCKED', 'ALL_PROVIDERS_FAILED' => 'مش قادرين نتأكد من الـID دلوقتي. كمّل عادي وهنراجعه قبل التنفيذ.',
-            default => $fallback !== '' ? $fallback : 'مش قادرين نتأكد من الـID دلوقتي.',
+            'NOT_FOUND' => 'لا يوجد حساب بهذا المعرّف. تأكد منه قبل الدفع.',
+            'INVALID_INPUT' => 'المعرّف أرقام فقط، من ٦ إلى ١٥ رقمًا.',
+            'UNVERIFIED', 'RATE_LIMITED', 'BLOCKED', 'ALL_PROVIDERS_FAILED' => 'لا يمكننا التحقق من المعرّف الآن. أكمل عاديًا وسنراجعه قبل التنفيذ.',
+            default => $fallback !== '' ? $fallback : 'لا يمكننا التحقق من المعرّف الآن.',
         };
     }
 }

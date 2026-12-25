@@ -62,7 +62,7 @@ class AuthController extends Controller
                 $seconds = RateLimiter::availableIn($limiterKey);
 
                 throw new ThrottleRequestsException(
-                    'محاولات دخول كتير من نفس المكان. جرّب تاني بعد '.max(1, (int) ceil($seconds / 60)).' دقيقة.',
+                    'محاولات دخول كثيرة من المكان نفسه. أعد المحاولة بعد '.max(1, (int) ceil($seconds / 60)).' دقيقة.',
                     headers: ['Retry-After' => $seconds],
                 );
             }
@@ -73,7 +73,7 @@ class AuthController extends Controller
             RateLimiter::hit($addressKey, self::LOGIN_DECAY_SECONDS);
 
             return back()
-                ->withErrors(['email' => 'البيانات مش مطابقة.'])
+                ->withErrors(['email' => 'البيانات غير مطابقة.'])
                 ->onlyInput('email');
         }
 
@@ -111,7 +111,7 @@ class AuthController extends Controller
      */
     public function throttledRegister(Request $request): Response
     {
-        $errors = $this->flashError($request, 'email', 'حاولت تسجل حسابات كتير من نفس الجهاز. استنى ساعة وجرب تاني.');
+        $errors = $this->flashError($request, 'email', 'جرى تسجيل حسابات كثيرة من الجهاز نفسه. انتظر ساعة ثم أعد المحاولة.');
 
         return response()->view('auth.register', ['errors' => $errors], 429);
     }
@@ -130,11 +130,11 @@ class AuthController extends Controller
             // Tell the owner, not the visitor. The page says the same thing
             // either way, so the form reveals nothing.
             Mail::raw(
-                'حد حاول يعمل حساب بالإيميل ده، وهو مسجل عندنا بالفعل. لو ده إنت، ادخل من صفحة الدخول أو اطلب استعادة الباسورد.',
-                fn ($message) => $message->to($validated['email'])->subject('عندك حساب عندنا بالفعل')
+                'جرى محاولة إنشاء حساب بهذا البريد، وهو مسجل لدينا بالفعل. إن كان هذا أنت، فادخل من صفحة تسجيل الدخول أو اطلب استعادة كلمة المرور.',
+                fn ($message) => $message->to($validated['email'])->subject('لديك حساب لدينا بالفعل')
             );
 
-            return redirect()->route('login')->with('status', 'بعتنالك إيميل. لو الإيميل ده مسجل عندنا هتلاقي فيه الخطوة الجاية.');
+            return redirect()->route('login')->with('status', 'أرسلنا إليك بريدًا. إن كان هذا البريد مسجلًا لدينا فستجد فيه الخطوة التالية.');
         }
 
         $user = User::create($validated);

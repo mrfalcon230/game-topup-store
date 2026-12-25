@@ -94,10 +94,3 @@ the API from a single server will hit 60/minute quickly — issue it an API key
 (`/api/v1/reseller`) or raise the limit for that key, rather than opening the
 address up.
 
-## Tests
-
-```bash
-php artisan test
-```
-
-409 tests, 2233 assertions. The suite needs no network.

@@ -43,7 +43,7 @@ class SocialAuthController extends Controller
         $setting = $this->ready($provider);
 
         if ($request->filled('error')) {
-            return redirect()->route('login')->withErrors(['social' => 'الدخول اتلغى من ناحية '.$setting->label().'.']);
+            return redirect()->route('login')->withErrors(['social' => 'أُلغي الدخول من جانب '.$setting->label().'.']);
         }
 
         $social->configure($setting);
@@ -53,7 +53,7 @@ class SocialAuthController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return redirect()->route('login')->withErrors(['social' => 'الدخول بـ'.$setting->label().' مكملش. جرّب تاني أو ادخل بالإيميل.']);
+            return redirect()->route('login')->withErrors(['social' => 'الدخول بـ'.$setting->label().' لم يكتمل. أعد المحاولة أو ادخل بالبريد.']);
         }
 
         $identity = SocialIdentity::query()
@@ -78,7 +78,7 @@ class SocialAuthController extends Controller
         if ($linkUserId && ($owner = User::query()->find($linkUserId))) {
             if (! $verified) {
                 return redirect()->route('account.show')
-                    ->withErrors(['social' => $setting->label().' مش مأكد إنك مالك الإيميل ده، فمش هنربطه بالحساب.']);
+                    ->withErrors(['social' => $setting->label().' لم يؤكد أنك مالك هذا البريد، فلن نربطه بالحساب.']);
             }
 
             SocialIdentity::query()->create([
@@ -90,12 +90,12 @@ class SocialAuthController extends Controller
             ]);
 
             return redirect()->route('account.show')
-                ->with('status', 'اتربط حساب '.$setting->label().' بحسابك. تقدر تدخل بيه من دلوقتي.');
+                ->with('status', 'تم ربط حساب '.$setting->label().' بحسابك. يمكنك الدخول به من الآن.');
         }
 
         if (! $verified) {
             return redirect()->route('login')->withErrors([
-                'social' => 'المزوّد مش مأكد إنك مالك الإيميل ده، فمش هنستخدمه للدخول. ادخل بكلمة المرور.',
+                'social' => 'لم يؤكد المزوّد أنك مالك هذا البريد، فلن نستخدمه للدخول. ادخل بكلمة المرور.',
             ]);
         }
 
@@ -115,7 +115,7 @@ class SocialAuthController extends Controller
             $request->session()->regenerate();
 
             return redirect()->intended(route('account.show'))
-                ->with('status', 'ربطنا دخول '.$setting->label().' بحسابك الموجود.');
+                ->with('status', 'ربطنا الدخول بـ'.$setting->label().' بحسابك الموجود.');
         }
 
         $user = User::query()->create([

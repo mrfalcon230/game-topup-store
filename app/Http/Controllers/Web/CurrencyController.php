@@ -20,7 +20,7 @@ class CurrencyController extends Controller
         $currency = Currency::from($validated['code']);
 
         if (! $currencies->isEnabled($currency)) {
-            return back()->withErrors(['currency' => 'العملة دي مش متاحة في المتجر دلوقتي.']);
+            return back()->withErrors(['currency' => 'هذه العملة غير متاحة في المتجر الآن.']);
         }
 
         $currencies->setCurrent($currency);

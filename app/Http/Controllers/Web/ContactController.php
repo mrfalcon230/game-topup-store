@@ -33,7 +33,7 @@ class ContactController extends Controller
      */
     public function throttled(Request $request): Response
     {
-        $errors = $this->flashError($request, 'message', 'بعتنلنا رسايل كتير من نفس الجهاز. استنى شوية وجرب تاني.');
+        $errors = $this->flashError($request, 'message', 'وصلتنا رسائل كثيرة من الجهاز نفسه. انتظر قليلًا ثم أعد المحاولة.');
 
         return response()->view('pages.contact', [
             'whatsapp' => $this->whatsappNumber(),
@@ -55,8 +55,8 @@ class ContactController extends Controller
             'message' => ['required', 'string', 'min:10', 'max:2000'],
         ], [], [
             'name' => 'الاسم',
-            'email' => 'الإيميل',
-            'order_reference' => 'رقم الأوردر',
+            'email' => 'البريد الإلكتروني',
+            'order_reference' => 'رقم الطلب',
             'message' => 'الرسالة',
         ]);
 
@@ -77,7 +77,7 @@ class ContactController extends Controller
     {
         return redirect()
             ->route('pages.contact')
-            ->with('status', 'وصلتنا رسالتك. هنرد على الإيميل اللي كتبته في نفس يوم العمل.');
+            ->with('status', 'وصلتنا رسالتك. سنرد على البريد الذي كتبته في يوم العمل نفسه.');
     }
 
     private function whatsappNumber(): ?string

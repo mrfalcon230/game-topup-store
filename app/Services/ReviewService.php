@@ -44,17 +44,17 @@ class ReviewService
     public function submit(User $user, Product $product, int $rating, ?string $body): Review
     {
         if ($rating < 1 || $rating > 5) {
-            throw ValidationException::withMessages(['rating' => 'التقييم من ١ لـ٥ نجوم.']);
+            throw ValidationException::withMessages(['rating' => 'التقييم من ١ إلى ٥ نجوم.']);
         }
 
         if (Review::query()->where('product_id', $product->id)->where('user_id', $user->id)->exists()) {
-            throw ValidationException::withMessages(['rating' => 'انت قيّمت المنتج ده قبل كده.']);
+            throw ValidationException::withMessages(['rating' => 'قيّمت هذا المنتج من قبل.']);
         }
 
         $order = $this->qualifyingOrder($user, $product);
 
         if ($order === null) {
-            throw ValidationException::withMessages(['rating' => 'التقييم متاح بس للي اشترى المنتج ده.']);
+            throw ValidationException::withMessages(['rating' => 'التقييم متاح لمن اشترى هذا المنتج فقط.']);
         }
 
         return Review::query()->create([

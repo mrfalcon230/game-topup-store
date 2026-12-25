@@ -68,7 +68,7 @@ class ImageService
             if ($saved === false) {
                 imagedestroy($image);
 
-                throw ValidationException::withMessages([$field => 'مقدرناش نحفظ الصورة.']);
+                throw ValidationException::withMessages([$field => 'تعذّر حفظ الصورة.']);
             }
 
             $variants[$name] = [
@@ -92,25 +92,25 @@ class ImageService
     public function store(UploadedFile $file, string $directory = 'uploads', string $field = 'file'): string
     {
         if ($file->getSize() > self::MAX_BYTES) {
-            throw ValidationException::withMessages([$field => 'أقصى حجم للصورة ٤ ميجا.']);
+            throw ValidationException::withMessages([$field => 'أقصى حجم للصورة ٤ ميجابايت.']);
         }
 
         $path = $file->getRealPath();
 
         if ($path === false) {
-            throw ValidationException::withMessages([$field => 'الملف مش مقروء.']);
+            throw ValidationException::withMessages([$field => 'الملف غير مقروء.']);
         }
 
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path);
 
         if (! isset(self::ALLOWED[$mime])) {
-            throw ValidationException::withMessages([$field => 'الصور المسموحة: JPG أو PNG أو WebP بس.']);
+            throw ValidationException::withMessages([$field => 'الصور المسموحة: JPG أو PNG أو WebP فقط.']);
         }
 
         $size = @getimagesize($path);
 
         if ($size === false || $size[0] < 1 || $size[1] < 1) {
-            throw ValidationException::withMessages([$field => 'الملف ده مش صورة صالحة.']);
+            throw ValidationException::withMessages([$field => 'هذا الملف ليس صورة صالحة.']);
         }
 
         if ($size[0] > self::MAX_DIMENSION || $size[1] > self::MAX_DIMENSION) {
@@ -121,7 +121,7 @@ class ImageService
         $image = @imagecreatefromstring($contents);
 
         if ($image === false) {
-            throw ValidationException::withMessages([$field => 'مقدرناش نقرا الصورة.']);
+            throw ValidationException::withMessages([$field => 'تعذّرت قراءة الصورة.']);
         }
 
         // Re-encode: a fresh file with only pixels in it.
@@ -142,7 +142,7 @@ class ImageService
         imagedestroy($image);
 
         if ($saved === false) {
-            throw ValidationException::withMessages([$field => 'مقدرناش نحفظ الصورة.']);
+            throw ValidationException::withMessages([$field => 'تعذّر حفظ الصورة.']);
         }
 
         return $relative;
@@ -154,25 +154,25 @@ class ImageService
     private function open(UploadedFile $file, string $field): \GdImage
     {
         if ($file->getSize() > self::MAX_BYTES) {
-            throw ValidationException::withMessages([$field => 'أقصى حجم للصورة ٤ ميجا.']);
+            throw ValidationException::withMessages([$field => 'أقصى حجم للصورة ٤ ميجابايت.']);
         }
 
         $path = $file->getRealPath();
 
         if ($path === false) {
-            throw ValidationException::withMessages([$field => 'الملف مش مقروء.']);
+            throw ValidationException::withMessages([$field => 'الملف غير مقروء.']);
         }
 
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path);
 
         if (! isset(self::ALLOWED[$mime])) {
-            throw ValidationException::withMessages([$field => 'الصور المسموحة: JPG أو PNG أو WebP بس.']);
+            throw ValidationException::withMessages([$field => 'الصور المسموحة: JPG أو PNG أو WebP فقط.']);
         }
 
         $size = @getimagesize($path);
 
         if ($size === false || $size[0] < 1 || $size[1] < 1) {
-            throw ValidationException::withMessages([$field => 'الملف ده مش صورة صالحة.']);
+            throw ValidationException::withMessages([$field => 'هذا الملف ليس صورة صالحة.']);
         }
 
         if ($size[0] > self::MAX_DIMENSION || $size[1] > self::MAX_DIMENSION) {
@@ -182,7 +182,7 @@ class ImageService
         $image = @imagecreatefromstring((string) file_get_contents($path));
 
         if ($image === false) {
-            throw ValidationException::withMessages([$field => 'مقدرناش نقرا الصورة.']);
+            throw ValidationException::withMessages([$field => 'تعذّرت قراءة الصورة.']);
         }
 
         return $image;

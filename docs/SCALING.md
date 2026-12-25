@@ -5,12 +5,6 @@
 box. The numbers below say why, and at what point.
 
 
-> **Note on the test suite (repo16):** the runs below were taken before the suite
-> was executed against MySQL. It has since been: **517 tests / 3,037 assertions
-> green on MySQL 8.4.5** (`php artisan test` with `DB_CONNECTION=mysql`, from the
-> extracted release archive), and `migrate --seed` on a fresh `topup` database
-> takes 4.8 s. The load numbers below are unchanged by that.
-
 **One-line answer:** order throughput tops out at **≈1.8 orders/sec** on the box I
 measured on. On **SQLite that ceiling shows up as lost orders** (4 of 20 buyers got
 a 500 with `database is locked`). On **MySQL the same load loses nothing** — buyers
@@ -28,8 +22,8 @@ Where a number is an extrapolation, it says so.
 | PHP | 8.3.32 static (static-php-cli), **no OPcache in this build** |
 | Web server | PHP built-in server, `PHP_CLI_SERVER_WORKERS=4` (not nginx + php-fpm) |
 | Load tool | k6 v2.4.0 |
-| SQLite runs | build `repo12d`, database file on tmpfs (`/dev/shm`) |
-| MySQL runs | build `repo13`, **MariaDB 10.11.20**, datadir on tmpfs, `innodb_buffer_pool_size=256M` |
+| SQLite runs | database file on tmpfs (`/dev/shm`) |
+| MySQL runs | **MariaDB 10.11.20**, datadir on tmpfs, `innodb_buffer_pool_size=256M` |
 | Data | 262 products · 20 000 codes on product 1 · 18–500 codes on products 2–51 · 202 users |
 | Buyers | each virtual buyer is a **separate account** and a **separate `X-Forwarded-For`**, so no two share a rate-limit bucket |
 
@@ -44,7 +38,7 @@ them **up**:
 3. **4 workers.** A real box runs 8–16 per vCPU.
 4. (upward) **tmpfs for both databases.** Real disk is slower, especially for SQLite.
 
-## Table 1 — SQLite (build `repo12d`)
+## Table 1 — SQLite
 
 | Scenario | Concurrency | Throughput | p95 | Outcome |
 | --- | --- | --- | --- | --- |
@@ -57,7 +51,7 @@ them **up**:
 | **50 buyers, 50 different products** | 50 | **1.87 orders/s** | 13.9 s | 44/50 created · 12 `database is locked` |
 
 † The 429s are the old rate limiter (60/min per IP), not the database. See the
-rate-limit section; it was fixed in `repo12e`.
+rate-limit section; the fix is in the rate limiter.
 
 **Why 50 products performed the same as one product on SQLite:** SQLite has a
 single writer for the whole database. `lockForUpdate()` in
@@ -69,7 +63,7 @@ products changes nothing.
 for the SQLite message `database is locked`. At 20 concurrent buyers that budget
 is already exhausted for 4 of them: the shopper gets a 500, not "out of stock".
 
-## Table 2 — MySQL (build `repo13`, MariaDB 10.11.20)
+## Table 2 — MySQL (MariaDB 10.11.20)
 
 | Scenario | Concurrency | Throughput | p95 | Outcome | InnoDB row lock waits |
 | --- | --- | --- | --- | --- | --- |
@@ -103,7 +97,7 @@ would show it in throughput as well.
 concurrent buyers means the limit is the 4 PHP workers on one core, not the
 database. Latency absorbs the difference: p95 10.8 s → 16.0 s → 30.6 s.
 
-## Rate limit (fixed in `repo12e`, measured here on `repo13`)
+## Rate limit (after the fix)
 
 `AppServiceProvider` before the fix keyed anonymous API traffic on the IP alone at
 60 requests/minute, and API routes carry no session, so the intended per-visitor
@@ -113,7 +107,7 @@ of subscribers behind one address, that throttled whole networks.
 Current code: `perMinute(1000)->by('ip:')` for everyone, plus `perMinute(60)` per
 signed-in user and per session.
 
-Measured on `repo13` + MySQL, from one IP:
+Measured on MySQL, from one IP:
 
 | Test | Result |
 | --- | --- |
@@ -184,13 +178,10 @@ code update. Two standard fixes, in order of effort:
   this box; the run budget ran out before larger levels.
 - **Lock wait at the statement level.** The counters used are
   `Innodb_row_lock_waits` and `Innodb_row_lock_time_avg` (global, cumulative).
-- **The test suite.** I tried to install the dev dependencies to run it on MySQL.
-  The packages downloaded, but `composer dump-autoload` kept failing with
-  `file_get_contents(): Read of N bytes failed with errno=5 I/O error` on this
-  sandbox's filesystem, so PHPUnit's classes never made it into the autoloader and
-  the suite did not run. **No test run backs these numbers.** No application code
-  was changed by this work — the only schema change is the index migration that was
-  already in the repo.
+- **No automated run backs these numbers.** Every figure comes from the scripts in
+  `load/`, run by hand against a server started with `artisan serve`. No application
+  code was changed by this work — the only schema change is the index migration that
+  was already in the repo.
 - **MySQL migrations:** `php artisan migrate:fresh --seed` on a clean MariaDB
   10.11.20 database passes end to end in **8 s**, all migrations, 262 products /
   2 096 codes / 2 users seeded. No SQLite-specific statement broke.

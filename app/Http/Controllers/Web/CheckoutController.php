@@ -62,7 +62,7 @@ class CheckoutController extends Controller
         $lines = json_decode($validated['items'], true);
 
         if (! is_array($lines) || $lines === []) {
-            return back()->withErrors(['items' => 'السلة فاضية.'])->withInput();
+            return back()->withErrors(['items' => 'السلة فارغة.'])->withInput();
         }
 
         // The cart arrives as JSON from the browser, so every line is checked
@@ -90,7 +90,7 @@ class CheckoutController extends Controller
         }
 
         if ($gateway === '') {
-            return back()->withErrors(['items' => 'مفيش بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
+            return back()->withErrors(['items' => 'لا توجد بوابة دفع متاحة. اضبط بوابات الدفع من لوحة التحكم.'])->withInput();
         }
 
         // A double click, a back button or a resubmit sends the same token
@@ -113,7 +113,7 @@ class CheckoutController extends Controller
         }
 
         if ($sessionToken !== null && $request->session()->get('checkout_consumed') === $sessionToken) {
-            return back()->withErrors(['items' => 'الطلب ده اتعمل خلاص. لو محتاج طلب تاني، افتح صفحة الدفع من جديد.'])->withInput();
+            return back()->withErrors(['items' => 'تم إنشاء هذا الطلب بالفعل. إن كنت تحتاج طلبًا آخر، فافتح صفحة الدفع من جديد.'])->withInput();
         }
 
         if ($checkoutKey !== null) {
@@ -181,7 +181,7 @@ class CheckoutController extends Controller
                 }
 
                 return back()->withErrors([
-                    'items' => 'المتجر مشغول دلوقتي من كتر الطلبات. جرّب تدفع تاني بعد ثانية.',
+                    'items' => 'المتجر مشغول الآن لكثرة الطلبات. أعد المحاولة بعد لحظة.',
                 ])->withInput();
             }
 

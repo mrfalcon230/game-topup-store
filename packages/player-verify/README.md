@@ -28,10 +28,7 @@ player-verify/
 │   ├── Support/Http.php          cURL + cookies + timeout
 │   ├── Support/ArrayCache.php
 │   └── Laravel/                  ServiceProvider + Laravel cache
-├── examples/PlayerVerifyController.php
-└── tests/
-    ├── unit.php                  offline checks
-    └── run.php                   a real check against the live source
+└── examples/PlayerVerifyController.php
 ```
 
 ## 2. Installing into Laravel
@@ -150,12 +147,9 @@ Both worked in a real browser. The same requests from a server (PHP/cURL) were r
 
 If the store sells in Egypt, the best fit: a paid source for PUBG ($4.99) plus a managed browser for Free Fire on your own server, or a paid source for both and one less thing to worry about.
 
-## 7. Testing
+## 7. Checking it on your server
 
-```bash
-php tests/unit.php                                   # chain and cache logic, offline
-php tests/run.php freefire 608823917                 # live
-php tests/run.php pubgmobile 5920831844 midasbuy     # live
-```
-
-`run.php` prints every provider it tried and why it failed, which is what shows you exactly what works on your own server.
+Ask the resolver for one real ID per game from `php artisan tinker`, then the same
+call with the network blocked. The first tells you which provider answers from
+your IP; the second tells you the chain degrades to `unknown` instead of throwing,
+which is what keeps checkout alive when a provider goes down.

@@ -38,7 +38,7 @@ class TwoFactorController extends Controller
         abort_unless($request->session()->has('two_factor_user_id'), 404);
 
         return response()->json([
-            'message' => 'الحساب ده عليه تحقق بخطوتين. ابعت الكود على POST '.route('two-factor.verify'),
+            'message' => 'هذا الحساب عليه تحقق بخطوتين. أرسل الكود إلى POST '.route('two-factor.verify'),
         ]);
     }
 
@@ -51,7 +51,7 @@ class TwoFactorController extends Controller
         $userId = $request->session()->get('two_factor_user_id');
 
         if ($userId === null) {
-            return redirect()->route('login')->withErrors(['code' => 'ابدأ تسجيل الدخول من الأول.']);
+            return redirect()->route('login')->withErrors(['code' => 'ابدأ تسجيل الدخول من جديد.']);
         }
 
         $user = User::query()->findOrFail($userId);
@@ -63,7 +63,7 @@ class TwoFactorController extends Controller
         if (! $this->codeIsValid($user, $validated['code'])) {
             RateLimiter::hit($key, self::CODE_DECAY_SECONDS);
 
-            throw ValidationException::withMessages(['code' => 'الكود غلط أو انتهت صلاحيته.']);
+            throw ValidationException::withMessages(['code' => 'الكود غير صحيح أو انتهت صلاحيته.']);
         }
 
         RateLimiter::clear($key);
@@ -90,7 +90,7 @@ class TwoFactorController extends Controller
         return response()->json([
             'secret' => $secret,
             'otpauth_uri' => Totp::provisioningUri($secret, $user->email, (string) config('app.name')),
-            'message' => 'امسح الكود بتطبيق المصادقة، وبعدين أكّد بكود من التطبيق.',
+            'message' => 'امسح الكود بتطبيق المصادقة، ثم أكّد بكود من التطبيق.',
         ]);
     }
 
@@ -101,7 +101,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         if (blank($user->two_factor_secret)) {
-            throw ValidationException::withMessages(['code' => 'ابدأ التفعيل الأول.']);
+            throw ValidationException::withMessages(['code' => 'ابدأ التفعيل أولًا.']);
         }
 
         $key = $this->codeKey($user->id, $request, 'confirm');
@@ -111,7 +111,7 @@ class TwoFactorController extends Controller
         if (! Totp::verify($user->two_factor_secret, $validated['code'])) {
             RateLimiter::hit($key, self::CODE_DECAY_SECONDS);
 
-            throw ValidationException::withMessages(['code' => 'الكود غلط. تأكد إن ساعة الموبايل مضبوطة.']);
+            throw ValidationException::withMessages(['code' => 'الكود غير صحيح. تأكد من ضبط ساعة الهاتف.']);
         }
 
         RateLimiter::clear($key);
@@ -125,7 +125,7 @@ class TwoFactorController extends Controller
 
         return response()->json([
             'recovery_codes' => $codes,
-            'message' => 'التحقق بخطوتين اتفعّل. احفظ أكواد الاسترجاع دي — مش هتظهر تاني.',
+            'message' => 'تم تفعيل التحقق بخطوتين. احفظ أكواد الاسترجاع هذه — لن تظهر مرة أخرى.',
         ]);
     }
 
@@ -139,7 +139,7 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => null,
         ])->save();
 
-        return response()->json(['message' => 'التحقق بخطوتين اتقفل.']);
+        return response()->json(['message' => 'تم إيقاف التحقق بخطوتين.']);
     }
 
     public function regenerateRecoveryCodes(Request $request): JsonResponse
@@ -149,7 +149,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         if (! $user->hasTwoFactorEnabled()) {
-            throw ValidationException::withMessages(['code' => 'التحقق بخطوتين مش مفعّل.']);
+            throw ValidationException::withMessages(['code' => 'التحقق بخطوتين غير مفعّل.']);
         }
 
         $codes = Totp::recoveryCodes();
@@ -184,7 +184,7 @@ class TwoFactorController extends Controller
         $request->validate(['password' => ['required', 'string']]);
 
         if (! Hash::check((string) $request->input('password'), (string) $request->user()->password)) {
-            throw ValidationException::withMessages(['password' => 'كلمة المرور غلط.']);
+            throw ValidationException::withMessages(['password' => 'كلمة المرور غير صحيحة.']);
         }
     }
 
@@ -202,7 +202,7 @@ class TwoFactorController extends Controller
         $seconds = RateLimiter::availableIn($key);
 
         throw new ThrottleRequestsException(
-            'محاولات كتير على كود التحقق. جرّب تاني بعد '.max(1, (int) ceil($seconds / 60)).' دقيقة.',
+            'محاولات كثيرة على كود التحقق. أعد المحاولة بعد '.max(1, (int) ceil($seconds / 60)).' دقيقة.',
             headers: ['Retry-After' => $seconds],
         );
     }

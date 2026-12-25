@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  */
 class TrackController extends Controller
 {
-    private const NOT_FOUND = 'مفيش أوردر بالبيانات دي. راجع رقم الأوردر والإيميل أو التليفون.';
+    private const NOT_FOUND = 'لا يوجد طلب بهذه البيانات. راجع رقم الطلب والبريد أو الهاتف.';
 
     public function show(): View
     {

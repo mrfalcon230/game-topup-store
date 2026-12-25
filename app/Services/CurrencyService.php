@@ -206,13 +206,13 @@ class CurrencyService
         } catch (Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('currency feed failed', ['error' => $e->getMessage()]);
 
-            return ['ok' => false, 'message' => 'مقدرناش نوصّل لخدمة أسعار الصرف دلوقتي. الأسعار القديمة شغالة زي ما هي.', 'updated' => 0];
+            return ['ok' => false, 'message' => 'تعذّر الوصول إلى خدمة أسعار الصرف الآن. الأسعار القديمة سارية كما هي.', 'updated' => 0];
         }
 
         $rates = $response->json('rates');
 
         if (! $response->successful() || ! is_array($rates)) {
-            return ['ok' => false, 'message' => 'خدمة أسعار الصرف رجّعت رد غير مفهوم.', 'updated' => 0];
+            return ['ok' => false, 'message' => 'أعادت خدمة أسعار الصرف ردًّا غير مفهوم.', 'updated' => 0];
         }
 
         $updated = 0;
@@ -236,7 +236,7 @@ class CurrencyService
         Cache::forget(self::CACHE_KEY.'.map');
         Cache::forget(self::CACHE_KEY);
 
-        return ['ok' => true, 'message' => 'اتحدّثت أسعار '.count($rates).' عملة من المصدر.', 'updated' => $updated];
+        return ['ok' => true, 'message' => 'حُدّثت أسعار '.count($rates).' عملة من المصدر.', 'updated' => $updated];
     }
 
     /**

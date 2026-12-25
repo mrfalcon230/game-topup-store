@@ -21,9 +21,22 @@ credit in the advisory if you want it.
 account. In production it is refused three times over: the app does not boot
 with it as the active gateway, `isConfigured()` answers false, and
 `parseWebhook()` rejects every event. It never signs with a value published in
-this repository. `tests/Feature/ProductionGatewayGuardTest.php` replays the
-attack — a hand-signed webhook using the value from `.env.example` — and expects
-a 404 with the order still pending.
+this repository. Replay it yourself: sign a webhook by hand with the value from
+`.env.example` and post it at a pending order — the app answers 404 and the order
+stays pending.
+
+## Dependencies
+
+`composer audit` runs on every build and fails it when a published advisory
+matches anything in `composer.lock`. The check is the source of truth: this
+section is a note, not a promise.
+
+At the time of writing the audit is clean. `nesbot/carbon` sits on 3.16.1,
+which is the newest published release; no fixed version has been released for
+the advisory that names older branches. Pinning an older release would ship
+worse code, so the package stays where it is and the audit keeps watching.
+Nothing here is a substitute for reading the advisory yourself before you
+deploy.
 
 ## What is already covered
 

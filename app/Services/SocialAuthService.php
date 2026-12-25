@@ -68,7 +68,7 @@ class SocialAuthService
 
         foreach (array_keys(SocialProvider::FIELDS[$setting->provider] ?? []) as $field) {
             if (blank($credentials[$field] ?? null)) {
-                return ['ok' => false, 'message' => 'مش كل الحقول متعبّية — ناقص '.$field];
+                return ['ok' => false, 'message' => 'ليست كل الحقول مكتملة — ناقص '.$field];
             }
         }
 
@@ -77,10 +77,10 @@ class SocialAuthService
                 'google' => $this->testGoogle($setting, $credentials),
                 'facebook' => $this->testFacebook($credentials),
                 'apple' => $this->testApple($setting, $credentials),
-                default => ['ok' => false, 'message' => 'مزوّد مش مدعوم'],
+                default => ['ok' => false, 'message' => 'مزوّد غير مدعوم'],
             };
         } catch (Throwable $e) {
-            return ['ok' => false, 'message' => 'مقدرناش نوصّل لخدمة '.$setting->label().': '.$e->getMessage()];
+            return ['ok' => false, 'message' => 'تعذّر الوصول إلى خدمة '.$setting->label().': '.$e->getMessage()];
         }
     }
 
@@ -162,7 +162,7 @@ class SocialAuthService
         }
 
         if ($error === null && isset($body['access_token'])) {
-            return ['ok' => true, 'message' => $label.' رجّع توكن — المفاتيح صحيحة.'];
+            return ['ok' => true, 'message' => $label.' أعاد توكن — المفاتيح صحيحة.'];
         }
 
         $detail = $body['error_description'] ?? $body['error'] ?? 'رد غير متوقع';
@@ -181,7 +181,7 @@ class SocialAuthService
         $key = openssl_pkey_get_private($credentials['private_key']);
 
         if ($key === false) {
-            throw new RuntimeException('مفتاح .p8 مش صالح — تأكد إنك لصقت الملف كامل بأسطره.');
+            throw new RuntimeException('مفتاح .p8 غير صالح — تأكد من لصق الملف كاملًا بأسطره.');
         }
 
         $header = ['alg' => 'ES256', 'kid' => $credentials['key_id']];
@@ -196,7 +196,7 @@ class SocialAuthService
         $input = $this->base64Url(json_encode($header)).'.'.$this->base64Url(json_encode($payload));
 
         if (! openssl_sign($input, $der, $key, OPENSSL_ALGO_SHA256)) {
-            throw new RuntimeException('مقدرناش نوقّع بالـ .p8 على السيرفر ده.');
+            throw new RuntimeException('تعذّر التوقيع بـ .p8 على هذا الخادم.');
         }
 
         return $input.'.'.$this->base64Url($this->derToRaw($der));

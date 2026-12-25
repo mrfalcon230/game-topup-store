@@ -58,7 +58,7 @@ class WalletService
     public function charge(User $user, Order $order, Money $wanted): Money
     {
         if ($order->user_id !== $user->id) {
-            throw ValidationException::withMessages(['wallet' => 'الأوردر ده مش بتاعك.']);
+            throw ValidationException::withMessages(['wallet' => 'هذا الطلب ليس لك.']);
         }
 
         return DB::transaction(function () use ($user, $order, $wanted): Money {
@@ -78,14 +78,14 @@ class WalletService
                 ->exists();
 
             if ($alreadyCharged) {
-                throw ValidationException::withMessages(['wallet' => 'الأوردر ده اتخصم من المحفظة قبل كده.']);
+                throw ValidationException::withMessages(['wallet' => 'خُصم هذا الطلب من المحفظة من قبل.']);
             }
 
             $wantedInBase = $this->currencies->convert($wanted, $wallet->currency);
             $spendable = min($wantedInBase->minor, $wallet->balance_minor);
 
             if ($spendable <= 0) {
-                throw ValidationException::withMessages(['wallet' => 'مفيش رصيد كافي في المحفظة.']);
+                throw ValidationException::withMessages(['wallet' => 'لا يوجد رصيد كافٍ في المحفظة.']);
             }
 
             // Conditional decrement: the balance only moves while it still
@@ -97,7 +97,7 @@ class WalletService
                 ->decrement('balance_minor', $spendable);
 
             if ($taken !== 1) {
-                throw ValidationException::withMessages(['wallet' => 'مفيش رصيد كافي في المحفظة.']);
+                throw ValidationException::withMessages(['wallet' => 'لا يوجد رصيد كافٍ في المحفظة.']);
             }
 
             $wallet->refresh();
@@ -145,7 +145,7 @@ class WalletService
 
         $amount = Money::of(abs($charged->amount_minor), Currency::from($charged->currency));
 
-        $this->move($order->user, WalletTransaction::TYPE_REFUND, $amount->minor, $order, 'استرجاع أوردر '.$order->reference);
+        $this->move($order->user, WalletTransaction::TYPE_REFUND, $amount->minor, $order, 'استرجاع طلب '.$order->reference);
 
         return $amount;
     }
@@ -167,7 +167,7 @@ class WalletService
                     ->decrement('balance_minor', -$signedAmount);
 
                 if ($moved !== 1) {
-                    throw ValidationException::withMessages(['wallet' => 'الرصيد مش كافي.']);
+                    throw ValidationException::withMessages(['wallet' => 'الرصيد غير كافٍ.']);
                 }
             } else {
                 Wallet::query()->whereKey($wallet->id)->increment('balance_minor', $signedAmount);

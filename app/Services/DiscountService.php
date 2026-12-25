@@ -39,25 +39,25 @@ class DiscountService
             ->first();
 
         if ($discount === null) {
-            throw $this->reject('كود الخصم مش موجود.');
+            throw $this->reject('كود الخصم غير موجود.');
         }
 
         if (! $discount->is_active) {
-            throw $this->reject('كود الخصم متوقف.');
+            throw $this->reject('كود الخصم موقوف.');
         }
 
         $now = now();
 
         if ($discount->starts_at !== null && $now->lt($discount->starts_at)) {
-            throw $this->reject('كود الخصم لسه مابدأش.');
+            throw $this->reject('لم يبدأ سريان كود الخصم بعد.');
         }
 
         if ($discount->ends_at !== null && $now->gt($discount->ends_at)) {
-            throw $this->reject('كود الخصم انتهت صلاحيته.');
+            throw $this->reject('انتهت صلاحية كود الخصم.');
         }
 
         if ($discount->usage_limit !== null && $discount->used_count >= $discount->usage_limit) {
-            throw $this->reject('كود الخصم خلص عدد مرات استخدامه.');
+            throw $this->reject('استُهلك عدد مرات استخدام كود الخصم.');
         }
 
         $usedByCustomer = DiscountRedemption::query()
@@ -66,13 +66,13 @@ class DiscountService
             ->count();
 
         if ($discount->per_customer_limit !== null && $usedByCustomer >= $discount->per_customer_limit) {
-            throw $this->reject('انت استخدمت الكود ده قبل كده.');
+            throw $this->reject('استخدمت هذا الكود من قبل.');
         }
 
         $eligible = $this->eligibleSubtotal($discount, $subtotal, $lines);
 
         if ($eligible->minor === 0) {
-            throw $this->reject('كود الخصم مش بيطبق على المنتجات اللي في سلتك.');
+            throw $this->reject('كود الخصم لا ينطبق على المنتجات التي في سلتك.');
         }
 
         if ($discount->min_subtotal_minor !== null) {
@@ -82,7 +82,7 @@ class DiscountService
             );
 
             if ($eligible->minor < $minimum->minor) {
-                throw $this->reject('كود الخصم بيتطلب شراء بحد أدنى.');
+                throw $this->reject('كود الخصم يتطلب شراء بحد أدنى.');
             }
         }
 

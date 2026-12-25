@@ -13,7 +13,7 @@ catalog, cart, checkout, payment gateways, automatic code delivery, an admin
 panel, and a JSON API for anything else you want to build on top.
 
 Built with Laravel 12, PHP 8.2+ (tested on 8.3), Blade + Tailwind + plain
-JavaScript, and PHPUnit. No Alpine: the cart and checkout are hand-written JS,
+JavaScript. No Alpine: the cart and checkout are hand-written JS,
 so the Content-Security-Policy needs no `'unsafe-eval'`. Ships in demo mode so
 you can run it in two minutes, then switch on a real payment gateway when you
 are ready.

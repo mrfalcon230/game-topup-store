@@ -37,7 +37,7 @@ final class PasswordResetController extends Controller
 
         // Whatever the broker answered — sent, throttled, or no such user —
         // the visitor reads the same line.
-        return back()->with('status', 'لو الإيميل ده مسجل عندنا، هتلاقي فيه لينك لتغيير الباسورد. اللينك شغال ساعة.');
+        return back()->with('status', 'إن كان هذا البريد مسجلًا لدينا فستجد فيه رابطًا لتغيير كلمة المرور. الرابط صالح لمدة ساعة.');
     }
 
     public function showReset(Request $request, string $token): View
@@ -74,14 +74,14 @@ final class PasswordResetController extends Controller
         });
 
         if ($status === Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('status', 'اتغير الباسورد. ادخل بالباسورد الجديد.');
+            return redirect()->route('login')->with('status', 'تم تغيير كلمة المرور. ادخل بكلمة المرور الجديدة.');
         }
 
         return back()->withErrors([
             'email' => match ($status) {
-                Password::INVALID_TOKEN => 'اللينك ده انتهت صلاحيته أو اتستخدم قبل كده. اطلب لينك جديد.',
-                Password::INVALID_USER => 'البيانات مش مظبوطة. اطلب لينك جديد.',
-                default => 'مش قادرين نغيّر الباسورد دلوقتي. جرّب تاني.',
+                Password::INVALID_TOKEN => 'انتهت صلاحية هذا الرابط أو استُخدم من قبل. اطلب رابطًا جديدًا.',
+                Password::INVALID_USER => 'البيانات غير صحيحة. اطلب رابطًا جديدًا.',
+                default => 'لا يمكننا تغيير كلمة المرور الآن. أعد المحاولة.',
             },
         ])->withInput($request->only('email'));
     }

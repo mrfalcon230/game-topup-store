@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The catalogue used to write the price into the product name
- * (the product name carried the price), while every screen already renders it from
+ * ("PlayStation 5500 ج.م"), while every screen already renders the price from
  * price_minor. On a product page that put the currency in the heading and
  * again in the price line right under it.
  *

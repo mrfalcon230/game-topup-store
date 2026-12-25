@@ -19,6 +19,14 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
+// `expose_php = Off` in docker/php.ini does this for the container, but a host
+// that runs its own php.ini would still announce the PHP version in every
+// response. Removing the header here costs nothing and does not depend on a
+// file the deploy may not install.
+if (! headers_sent()) {
+    header_remove('X-Powered-By');
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',

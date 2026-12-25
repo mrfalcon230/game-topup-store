@@ -1,4 +1,4 @@
-# Deploying Top Up
+# Deploying توب أب
 
 The store is a Laravel 12 app that runs on SQLite. It deploys as one Docker
 service on Render (`render.yaml` + `Dockerfile` in the repo root), and it can

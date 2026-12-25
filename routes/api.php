@@ -39,6 +39,11 @@ Route::prefix('v1')->group(function (): void {
     });
 
     // Called by the payment gateway, never by a user.
+    // Telegram delivers the bot's updates here. The URL is registered with
+    // Telegram from the admin notifications screen.
+    Route::post('webhooks/telegram', \App\Http\Controllers\Api\V1\TelegramWebhookController::class)
+        ->name('webhooks.telegram');
+
     Route::post('webhooks/payments/{provider}', PaymentWebhookController::class)
         ->middleware('throttle:webhooks')
         ->name('webhooks.payments');

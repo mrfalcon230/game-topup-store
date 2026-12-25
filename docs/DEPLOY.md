@@ -1,80 +1,80 @@
-# Deployment
+# النشر
 
-## What happens on every deploy
+## اللي بيحصل في كل deploy
 
-1. **Image build** (`Dockerfile`, `runtime` stage): PHP-FPM + nginx, `composer install --no-dev --optimize-autoloader`, and the Vite assets built in a separate stage.
-2. **Boot** (`docker/entrypoint.sh`):
-   - `cache:clear` — **before anything else**. The store caches whole pages (`CacheStorefrontPage`), so a deploy without clearing the cache means visitors get the previous build's HTML: old favicon, old title, old price. That happened for real while the review tooling was running.
+1. **بناء الصورة** (`Dockerfile`, stage `runtime`): PHP-FPM + nginx، `composer install --no-dev --optimize-autoloader`، وأصول Vite مبنية في stage منفصل.
+2. **الإقلاع** (`docker/entrypoint.sh`):
+   - `cache:clear` — **قبل أي حاجة**. المتجر بيكاش صفحات كاملة (`CacheStorefrontPage`)، وdeploy من غير مسح كاش معناها إن الزوار هيشوفوا HTML النسخة القديمة: favicon قديم، عنوان قديم، سعر قديم. ده حصل فعلًا وأنا بشغّل أدوات النقد.
    - `config:cache` + `route:cache` + `view:cache` + `event:cache`.
    - `storage:link`.
-   - `migrate --force` (once, from the app container, before traffic arrives).
-3. **Containers**: `app` (nginx + php-fpm), `queue` (2 replicas), `scheduler` (1 replica, `schedule:run` every minute), `db` (MySQL 8.4, with a healthcheck and `depends_on: service_healthy`), `redis`.
+   - `migrate --force` (مرة واحدة، من حاوية التطبيق، قبل ما الترافيك يوصل).
+3. **الحاويات**: `app` (nginx + php-fpm)، `queue` (٢ نسخة)، `scheduler` (نسخة واحدة، `schedule:run` كل دقيقة)، `db` (MySQL 8.4، مع healthcheck و`depends_on: service_healthy`)، `redis`.
 
-## Before any build
+## قبل أي بناء
 
 ```bash
-composer install --no-dev --optimize-autoloader   # required before any run or build
+composer install --no-dev --optimize-autoloader   # لازم قبل أي تشغيل أو بناء
 ```
 
-The generated assets and where they come from:
+الأصول اللي بتتولّد مش بتتكومت نصها:
 
-| Asset | Where it is produced |
+| الأصل | بيتولّد فين |
 |---|---|
-| `public/build` (CSS/JS) | the `assets` stage in `Dockerfile` (`npm ci && npm run build`) — also committed, for anyone running without Docker |
-| `public/vendor/swagger-ui/*` | committed in the repository (2 MB): the `/docs` page has to work without internet, so it is not loaded from a CDN |
-| `public/api/openapi.yaml` | committed; `ApiDocsTest` checks that it exists and that the page loads nothing from another host |
+| `public/build` (CSS/JS) | stage `assets` في `Dockerfile` (`npm ci && npm run build`) — ومتكومت كمان عشان اللي بيشغّل من غير Docker |
+| `public/vendor/swagger-ui/*` | متكومتة في الريبو (٢ ميجا): صفحة `/docs` لازم تشتغل من غير إنترنت، فمش بتتحمّل من CDN |
+| `public/api/openapi.yaml` | متكومت، و`ApiDocsTest` بيتأكد إنه موجود وإن الصفحة مش بتحمّل من هوست تاني |
 
-## Run commands
+## أوامر التشغيل
 
 ```bash
-cp .env.example .env      # and fill in the values
+cp .env.example .env      # واملا القيم
 docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
 ```
 
 ## APP_KEY
 
-Generated **once** during setup: `php artisan key:generate`, then placed in `.env` / the secrets of every replica.
-The entrypoint **refuses to boot** in production when `APP_KEY` is empty or `.env` is missing — generating a key inside the container gives every replica a different one, and sessions plus encrypted data are lost on every restart.
+يتولّد **مرة واحدة** وقت الإعداد: `php artisan key:generate`، وبيتحط في `.env`/الأسرار لكل الـreplicas.
+الـentrypoint **بيرفض يقلع** في الإنتاج لو `APP_KEY` فاضي أو `.env` مش موجود — لأن توليد مفتاح جوّه الكونتاينر بيدي كل replica مفتاح مختلف، والجلسات والبيانات المشفّرة بتضيع مع كل إعادة تشغيل.
 
-## Backups
+## النسخ الاحتياطي
 
-> **Actual state: there is no scheduled script and no tested backup.** The commands below are documented manual steps — a backup that was never restored and verified is not a backup.
+> **الحالة الحقيقية: مفيش سكربت مجدول ولا نسخ احتياطي متجرّب.** اللي تحت أوامر يدوية موثّقة — النسخة اللي متعملتش ومتجرّبتش مش نسخة.
 
-- **Database**: a daily `pg_dump` from the `db` container, stored **off the server** (S3 or another bucket). Ready-made command:
+- **قاعدة البيانات**: `pg_dump` يومي من حاوية `db`، محفوظ **برّه السيرفر** (S3 أو bucket تاني). أمر جاهز:
   `docker compose -f docker-compose.prod.yml exec -T db pg_dump -U "$DB_USERNAME" "$DB_DATABASE" | gzip > backup-$(date +%F).sql.gz`
-- **Files**: on S3 (`FILESYSTEM_DISK=s3`), so nothing needs copying out of the container.
-- **Restore drill**: once a month into an empty database — an untested backup is not a backup.
+- **الملفات**: على S3 (`FILESYSTEM_DISK=s3`)، فمش محتاجة نسخ من الحاوية.
+- **تمرين الاسترجاع**: مرة كل شهر على قاعدة فاضية — النسخة اللي متجربتش مش نسخة.
 
-## Logs
+## اللوج
 
-`LOG_CHANNEL=stderr` in production: any collector (Loki/CloudWatch/Datadog) reads stdout. nginx writes one JSON line per request with `status` and `duration`. If files are required: `LOG_CHANNEL=daily` and `LOG_DAILY_DAYS=14`.
+`LOG_CHANNEL=stderr` في الإنتاج: أي منصة تجميع (Loki/CloudWatch/Datadog) بتقرا stdout. nginx بيكتب JSON سطر لكل طلب فيه `status` و`duration`. لو الملفات مطلوبة: `LOG_CHANNEL=daily` و`LOG_DAILY_DAYS=14`.
 
-## Monitoring
+## المراقبة
 
-- `GET /healthz` → 200 and `{"ok":true,"checks":{"database":true,"cache":true}}`, or 503 when either one is down.
-- `php artisan health:check` runs the same check for Docker's `HEALTHCHECK`.
-- Admin alerts land in the `admin_alerts` table: a payment failed, a payment succeeded on a cancelled order, a fulfilment failed permanently.
+- `GET /healthz` → 200 و`{"ok":true,"checks":{"database":true,"cache":true}}`، و503 لو أي واحدة وقعت.
+- `php artisan health:check` نفس الفحص للـ`HEALTHCHECK` بتاع Docker.
+- تنبيهات الأدمن في الجدول `admin_alerts`: دفعة فشلت، دفعة نجحت على أوردر ملغي، تنفيذ فشل نهائيًا.
 
-## Resource limits
+## حدود الموارد
 
-`docker/php.ini`: `memory_limit=256M`, `max_execution_time=30`, `post_max_size=4M`. Containers: 512M for `app` and for the worker. `QUEUE_TIMEOUT=60` and `REDIS_QUEUE_RETRY_AFTER=120` — the rule is that `retry_after` must be larger than `timeout`, otherwise a job that is still running is handed to a second worker.
+`docker/php.ini`: `memory_limit=256M`, `max_execution_time=30`, `post_max_size=4M`. الحاويات: 512M للـapp وللـworker. `QUEUE_TIMEOUT=60` و`REDIS_QUEUE_RETRY_AFTER=120` — الشرط إن `retry_after` أكبر من `timeout`، وإلا الـjob اللي لسه شغال بيتسلم لعامل تاني.
 
-## Log ceiling
+## حدّ اللوج
 
-Every service in `docker-compose.prod.yml` has `max-size: 10m` and `max-file: 5` — a 50 MB ceiling per service. Without that ceiling the json-file driver grows until the disk fills and the site goes down.
+كل خدمة في `docker-compose.prod.yml` عندها `max-size: 10m` و`max-file: 5` — سقف ٥٠ ميجا للخدمة. من غير السقف ده الـjson-file بيكبر لحد ما القرص يتملى والموقع بيقع.
 
-## Managed platforms (Render and others)
+## المنصّات المُدارة (Render وغيره)
 
-`TRUSTED_PROXIES=172.16.0.0/12` is the container network range in docker-compose. On Render the platform proxy is outside that range, so you must set the platform's own value (or its ingress CIDR), otherwise `X-Forwarded-Proto` is ignored, `$request->isSecure()` stays false, and no HSTS is sent.
+`TRUSTED_PROXIES=172.16.0.0/12` هو نطاق شبكة الـcontainers في docker-compose. على Render بروكسي المنصة مش في النطاق ده، فلازم تحدد قيمة المنصة (أو CIDR الـingress بتاعها) وإلا `X-Forwarded-Proto` بيتجاهل و`$request->isSecure()` تفضل false، ومفيش HSTS.
 
-## The trusted proxy on Render (and any managed platform)
+## البروكسي الموثوق على Render (وأي منصة مُدارة)
 
-`TRUSTED_PROXIES=127.0.0.1` is correct for `docker-compose.prod.yml` only: nginx and php-fpm share a container, and nginx writes `X-Forwarded-For` with `$proxy_add_x_forwarded_for`, so the visitor's IP arrives.
+`TRUSTED_PROXIES=127.0.0.1` صح لـ`docker-compose.prod.yml` فقط: nginx وphp-fpm في نفس الكونتاينر، وnginx بيكتب `X-Forwarded-For` بـ`$proxy_add_x_forwarded_for` فيوصل IP الزائر.
 
-On Render the platform terminates TLS, so `REMOTE_ADDR` is a Render proxy IP, not 127.0.0.1. If you leave the value as it is:
-- `ip()` returns the same address for every visitor.
-- Rate limits apply to the whole store instead of per visitor: `auth` 5 attempts/minute, `register` 5/hour, `contact` 5/hour, `checkout` 40/minute, `webhooks` 120/minute.
-- HSTS is never sent, because `$request->isSecure()` stays false.
+على Render المنصة بتوقف TLS عندها، فـ`REMOTE_ADDR` هو IP بروكسي Render مش 127.0.0.1. لو سبت القيمة زي ما هي:
+- `ip()` بترجّع نفس العنوان لكل الزوار.
+- حدود المعدل بتبقى على المتجر كله مش على الزائر: `auth` ٥ محاولات/دقيقة، `register` ٥/ساعة، `contact` ٥/ساعة، `checkout` ٤٠/دقيقة، `webhooks` ١٢٠/دقيقة.
+- HSTS عمره ما بيتبعت لأن `$request->isSecure()` بتفضل false.
 
-**The fix:** set the platform's real proxy range in `TRUSTED_PROXIES` (CIDR). Once you do, both values correct themselves together: `ip()` returns the visitor's address, and the edge's `X-Forwarded-Proto` is trusted so the `map $http_x_forwarded_proto $fwd_proto` in `docker/nginx.conf` passes it through, `$request->isSecure()` becomes true, and HSTS is sent. If the platform does not publish a fixed range, that limitation belongs here explicitly — the only stopgap is `*` with `$proxy_add_x_forwarded_for`, which means the first value in the chain (the one the client writes) is the one taken, i.e. spoofable. **Not recommended.**
+**الحل:** حدد نطاق بروكسي المنصة الفعلي في `TRUSTED_PROXIES` (CIDR). لما تعمل كده، القيمتين بيتصلحوا مع بعض: `ip()` بترجّع عنوان الزائر، و`X-Forwarded-Proto` بتاعة الحافة بقت موثوقة فالـ`map $http_x_forwarded_proto $fwd_proto` في `docker/nginx.conf` بتمرّرها، و`$request->isSecure()` بتبقى true وHSTS بيتبعت. لو المنصة مش بتنشر نطاق ثابت، ده قيد لازم يتكتب هنا صريح — الحل المؤقت الوحيد هو `*` مع `$proxy_add_x_forwarded_for`، وده معناه إن أول قيمة في السلسلة (اللي العميل بيكتبها) هي اللي تتاخد، يعني تزوير. **مش مستحسن.**

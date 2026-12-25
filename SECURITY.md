@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Write to the address in `config/security.php` (`SECURITY_CONTACT`), or open a
-private security advisory on GitHub. Please do not open a public issue for a
+Write to the address set in `SECURITY_CONTACT` (read in `config/app.php` as
+`app.security_contact`), or open a private security advisory on GitHub. Please do not open a public issue for a
 vulnerability that could take money or data from a running shop.
 
 What helps:
@@ -14,6 +14,16 @@ What helps:
 
 You will get an answer within a few days. There is no bug bounty; there is
 credit in the advisory if you want it.
+
+## The demo gateway
+
+`fakegateway` exists so a fresh checkout can complete without a merchant
+account. In production it is refused three times over: the app does not boot
+with it as the active gateway, `isConfigured()` answers false, and
+`parseWebhook()` rejects every event. It never signs with a value published in
+this repository. `tests/Feature/ProductionGatewayGuardTest.php` replays the
+attack — a hand-signed webhook using the value from `.env.example` — and expects
+a 404 with the order still pending.
 
 ## What is already covered
 

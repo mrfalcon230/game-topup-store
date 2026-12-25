@@ -1,80 +1,80 @@
-# Blue-team report — Top Up store
+# تقرير الفريق الأزرق — متجر توب اب
 
-Version measured: **repo12c, commit `14bcd54`** (after repo12b, repo12, repo11 and repo10), PHP 8.4.11, SQLite, `composer install` from the lock file, `migrate --seed`, measured against a running server (`artisan serve`), not on paper.
-Measured on 25 December 2026.
+النسخة المقاس عليها: **repo12c، كوميت `14bcd54`** (وقبلها repo12b وrepo12 وrepo11 وrepo10)، PHP 8.4.11، sqlite، `composer install` من الـlock، `migrate --seed`، والقياس على سيرفر شغال (`artisan serve`) مش على ورق.
+تاريخ القياس: ٢٥ ديسمبر ٢٠٢٦.
 
-**Report rule:** nothing is called "secure" without a number. Every row in the table below carries evidence: a command that was run, or a test that failed first and passed afterwards.
+**قاعدة التقرير:** مفيش «مؤمّن» من غير رقم. كل صف في الجدول تحته دليل: أمر اتشغّل، أو تست اتفشل قبل ونجح بعد.
 
 ---
 
-## The table
+## الجدول
 
-| # | Control | State | Measured evidence | File |
+| # | الضابط | الحالة | الدليل بالقياس | الملف |
 |---|---|---|---|---|
-| 1 | Secret detection across code, assets and logs | **Applied** | `secret-scan.sh` over **463 files** → `clean` (exit 0). Self-test with planted keys (AWS + `sk_live` + private key + `dd()`) → **exit 1** with masked output. Runtime **1.2 seconds** | `scripts/secret-scan.sh`, `scripts/install-hooks.sh`, `.secretsignore` |
-| 2 | Keeping secrets out of the repository | **Applied** | pre-commit + commit-msg hooks | `scripts/install-hooks.sh` |
-| 3 | `.env.example` without real values | **Applied** | every key empty; `FAKEGATEWAY_WEBHOOK_SECRET` empty, and `EnvExampleTest` guards that file | `.env.example` |
-| 4 | `.gitignore` covers `.env`, logs, sqlite | **Applied** | `.env` ✓, `*.log` ✓, `database/*.sqlite` present ✓ | `.gitignore` |
-| 5 | No `dd()/dump()/var_dump()` in application code | **Applied** | the scanner looks for `^\s*(dd\|dump\|var_dump\|print_r\|ray)\(` → zero hits | `secret-scan.sh` |
-| 6 | `getMessage()` never reaches the user | **Applied** | the three places were fixed; the rest (`DomainException` in checkout) is deliberate | `CheckoutController`, `SupplierController`, `CurrencyService` |
-| 7 | Security headers on every page | **Applied** | `measure-headers.sh`: **16/16 pages** carry every header (home, product, cart, 6 content pages, track, login, register, sitemap, robots, /up, **404**, API) | `app/Http/Middleware/SecurityHeaders.php`, `security/measure-headers.sh` |
-| 8 | CSP without `unsafe-eval`, with a real nonce | **Applied** | the test compares the header nonce with the nonce in the HTML: **8/8 green, 322 assertions**; every inline `<script>` carries the nonce | `tests/Feature/SecurityHeadersTest.php` |
-| 9 | HSTS + `upgrade-insecure-requests` on https only | **Applied** | test on `https://` → both headers present; on `http://` → absent (so local development is not broken) | same file |
-| 10 | A 500 does not leak details | **Applied** | a test forces a 500: no exception message, no `RuntimeException`, no file paths | same file |
-| 11 | Headers on static files (`/build`, `/vendor`, `/api/docs`) | **Missing — measured** | `curl -sI` on the three → **no CSP, no nosniff, no CORP** (nginx serves them, they never reach Laravel). The block is written but **not measured** (no nginx in my environment) | `security/nginx-security-headers.conf` |
-| 12 | Sign-in rate limit | **Applied — measured** | attempts **6 and 7 → 429** on a running server | `AppServiceProvider`, `AuthController` |
-| 13 | Order tracking rate limit | **Applied — measured** | attempts **6 and 7 → 429** | `routes/web.php` |
-| 14 | Registration rate limit | **Applied — measured** | `RateLimitTest` (3 tests / 79 assertions) green; 5 sign-ups per hour per IP | `tests/Feature/RateLimitTest.php` |
-| 14-b | Contact rate limit | **Applied — measured live** | on a running server: 5 messages pass, **the sixth → 429** with a "you have sent too many" message, and `contact_messages` holds only 5 rows | `tests/Feature/ContactThrottleTest.php` |
-| 15 | API rate limit | **Applied** | 60/minute per user + 600/minute per IP + a per-key ceiling | `AppServiceProvider`, `ApiKeyServiceProvider` |
-| 16 | Audit log: sign-in / sign-out / failed sign-in | **Applied — measured live** | 6 wrong attempts → **5 `login_failed` rows** with IP and time in `activity_logs` | `app/Providers/AuditServiceProvider.php` |
-| 17 | Audit log: password / role / order / product / coupon | **Applied** | 10/10 tests green: password change (password and hash **not** in the log), role change (before/after plus who did it), order edit, product edit | `tests/Feature/AuditTrailTest.php` |
-| 18 | Audit log: wallet | **Applied — measured** | the defect that blocked it is fixed (`AuditContext` + `scoped(ApiKeyContext)`): the trait on `Wallet` works and `ResellerAccountTest` is **green**. Whole suite **483 tests / 2794 assertions, zero failures** | `app/Support/AuditContext.php`, `LogsActivity.php`, `AUDIT-APPLY.md` |
-| 19 | Alert: repeated failed sign-ins | **Applied — measured live** | 5 failures → **one** `login_burst` alert in `admin_alerts` (not one alert per attempt) | `AuditServiceProvider` |
-| 20 | Alert: repeated 500s | **Applied — measured by test** | 5 errors in 5 minutes → **one** alert, and the response itself does not change | `app/Http/Middleware/AlertOnServerErrors.php` |
-| 21 | Alert: price edit | **Applied — measured by test** | changing `price_minor` → a `price_changed` row (before/after) plus an alert | `AuditServiceProvider` |
-| 22 | A sound backup | **Applied — measured** | `backup.sh` on a 1.5 MB database: **0.05 s**; on 26 MB: **0.16 s**. It reads the backup back after writing it (`integrity_check`) | `scripts/backup.sh` |
-| 23 | A real restore into a clean copy | **Applied — measured** | `DRILL PASSED`: checksums ok, every migration present, 7 tables matching the manifest. **1 s** (1.5 MB) / **0.39 s** (26 MB) | `scripts/restore-drill.sh` |
-| 24 | The drill catches a corrupted backup | **Applied — measured** | flipped bytes → the drill **refused** on the checksum. It does not report "done" when it is not | same file |
-| 25 | Incident runbook | **Applied** | 3 scenarios (keys / breach / database loss) + an active attack + responsibilities + a pre-incident table | `security/incident-runbook.md` |
-| 26 | `security.txt` | **Applied — measured live** | `/.well-known/security.txt` → **200 `text/plain`**, with `Expires: 2027-11-01T00:00:00Z` **fixed** from config. In development `Contact` resolves to `security@localhost`, but **production refuses to boot** that way (row 32) | `SecurityTxtController`, `config/app.php` |
-| 27 | Security policy page | **Applied — measured live** | `/security` → **200**, and the email comes from `config('app.security_contact')` | `PageController`, `resources/views/pages/security.blade.php` |
-| 28 | `composer audit` | **Applied — measured** | `No security vulnerability advisories found` | — |
-| 29 | `npm audit --omit=dev` | **Applied — measured** | 0 critical / 0 high / 0 moderate / 0 low | — |
-| 30 | API key isolation between partners | **Applied — measured** | a key with the `stock:read` scope, then a key without it → **403**, and another partner's key does not answer with the first one's data (2 tests / 5 assertions, green on repo12c) | `tests/Feature/ApiKeyScopeIsolationTest.php` |
-| 31 | `X-Powered-By` removed | **Applied — measured** | running with `expose_php=0` (as in `docker/php.ini`): **no header**, and the other security headers are still there | `SecurityHeaders.php`, `docker/php.ini` |
-| 32 | Production refuses to boot with a wrong security address | **Applied — measured** | 3 cases: empty `SECURITY_CONTACT` → **exit 1** with the right message; `security@localhost` + `APP_URL=http://localhost` → **exit 1**; a real domain + a valid address → **exit 0** | `AppServiceProvider` |
-| 33 | API key isolation (`scoped`) | **Applied — measured** | `scoped(ApiKeyContext::class)` in the code + `ApiKeyScopeIsolationTest` merged and green (2 tests / 5 assertions) | `ApiKeyServiceProvider`, `tests/Feature/ApiKeyScopeIsolationTest.php` |
+| ١ | كشف الأسرار في الكود والأصول واللوج | **مطبق** | `secret-scan.sh` على **٤٦٣ ملف** → `clean` (exit 0). Self-test بمفاتيح مزروعة (AWS + `sk_live` + private key + `dd()`) → **exit 1** والطباعة مقنّعة. وقت التشغيل **١.٢ ثانية** | `scripts/secret-scan.sh`, `scripts/install-hooks.sh`, `.secretsignore` |
+| ٢ | منع الأسرار من الدخول للريبو | **مطبق** | pre-commit + commit-msg hooks | `scripts/install-hooks.sh` |
+| ٣ | `.env.example` بلا قيم حقيقية | **مطبق** | كل المفاتيح فاضية؛ `FAKEGATEWAY_WEBHOOK_SECRET` فاضي، و`EnvExampleTest` بيحرس الملف ده | `.env.example` |
+| ٤ | `.gitignore` يغطي `.env` / اللوجات / sqlite | **مطبق** | `.env` ✓، `*.log` ✓، `database/*.sqlite` موجود ✓ | `.gitignore` |
+| ٥ | مفيش `dd()/dump()/var_dump()` في كود التطبيق | **مطبق** | السكانر بيدوّر على `^\s*(dd|dump|var_dump|print_r|ray)\(` → صفر | `secret-scan.sh` |
+| ٦ | `getMessage()` ما يوصلش للمستخدم | **مطبق** | الـ٣ مواضع اتصلحت؛ الباقي (`DomainException` في التشيك أوت) مقصود | `CheckoutController`, `SupplierController`, `CurrencyService` |
+| ٧ | هيدرز الأمان على كل صفحة | **مطبق** | `measure-headers.sh`: **١٦/١٦ صفحة** فيها كل الهيدرز (الرئيسية، منتج، كارت، ٦ صفحات محتوى، track، login، register، sitemap، robots، /up، **٤٠٤**، API) | `app/Http/Middleware/SecurityHeaders.php`, `security/measure-headers.sh` |
+| ٨ | CSP بلا `unsafe-eval` وبـnonce حقيقي | **مطبق** | التست بيقارن nonce الهيدر بـnonce اللي في الـHTML: **٨/٨ أخضر، ٣٢٢ assertion**؛ كل `<script>` inline بيطلع بالـnonce | `tests/Feature/SecurityHeadersTest.php` |
+| ٩ | HSTS + `upgrade-insecure-requests` على https بس | **مطبق** | تست على `https://` → الهيدرين موجودين؛ على `http://` → مش موجودين (عشان التطوير المحلي ما يتكسرش) | نفس الملف |
+| ١٠ | ٥٠٠ ما تسرّبش تفاصيل | **مطبق** | تست بيولّد ٥٠٠ عمدًا: مفيش رسالة الاستثناء، مفيش `RuntimeException`، مفيش مسار ملفات | نفس الملف |
+| ١١ | هيدرز الملفات الساكنة (`/build`, `/vendor`, `/api/docs`) | **ناقص — مقاس** | `curl -sI` على التلاتة → **مفيش CSP ولا nosniff ولا CORP** (nginx بيقدمهم، مش بيعدّوا على لارافيل). البلوك جاهز بس **مش مقاس** (مفيش nginx في بيئتي) | `security/nginx-security-headers.conf` |
+| ١٢ | Rate limit الدخول | **مطبق — مقاس** | المحاولة **٦ و٧ → 429** على سيرفر شغال | `AppServiceProvider`, `AuthController` |
+| ١٣ | Rate limit تتبع الأوردر | **مطبق — مقاس** | المحاولة **٦ و٧ → 429** | `routes/web.php` |
+| ١٤ | Rate limit التسجيل | **مطبق — مقاس** | `RateLimitTest` (٣ تستات / ٧٩ assertion) أخضر؛ ٥ تسجيلات/ساعة لكل IP | `tests/Feature/RateLimitTest.php` |
+| ١٤-ب | Rate limit الكونتاكت | **مطبق — مقاس live** | على سيرفر شغال: ٥ رسايل بتعدي، **السادسة → 429** وفيه نص «بعتنلنا رسايل كتير»، و`contact_messages` فيها ٥ صفوف بس | `tests/Feature/ContactThrottleTest.php` |
+| ١٥ | Rate limit الـAPI | **مطبق** | ٦٠/دقيقة لكل مستخدم + ٦٠٠/دقيقة لكل IP + سقف لكل مفتاح | `AppServiceProvider`, `ApiKeyServiceProvider` |
+| ١٦ | سجل تدقيق: دخول/خروج/فشل دخول | **مطبق — مقاس live** | ٦ محاولات غلط → **٥ صفوف `login_failed`** بالـIP والوقت في `activity_logs` | `app/Providers/AuditServiceProvider.php` |
+| ١٧ | سجل تدقيق: باسورد/صلاحية/أوردر/منتج/كوبون | **مطبق** | ١٠/١٠ تست أخضر: تغيير باسورد (والباسورد والهاش **مش** في اللوج)، تغيير صلاحية (قبل/بعد + مين عملها)، تعديل أوردر، تعديل منتج | `tests/Feature/AuditTrailTest.php` |
+| ١٨ | سجل تدقيق: محفظة | **مطبق — مقاس** | العيب اللي كان بيمنعها اتصلح (`AuditContext` + `scoped(ApiKeyContext)`): الـtrait على `Wallet` شغال و`ResellerAccountTest` **أخضر**. السويت كله **٤٨٣ تست / ٢٧٩٤ assertion، صفر فشل** | `app/Support/AuditContext.php`, `LogsActivity.php`, `AUDIT-APPLY.md` |
+| ١٩ | تنبيه: محاولات دخول فاشلة متكررة | **مطبق — مقاس live** | ٥ فشل → **تنبيه واحد** `login_burst` في `admin_alerts` (مش تنبيه لكل محاولة) | `AuditServiceProvider` |
+| ٢٠ | تنبيه: أخطاء ٥٠٠ متكررة | **مطبق — مقاس بالتيست** | ٥ أخطاء في ٥ دقايق → **تنبيه واحد**، والرد نفسه ما بيتغيرش | `app/Http/Middleware/AlertOnServerErrors.php` |
+| ٢١ | تنبيه: تعديل سعر | **مطبق — مقاس بالتيست** | تغيير `price_minor` → صف `price_changed` (قبل/بعد) + تنبيه | `AuditServiceProvider` |
+| ٢٢ | نسخة احتياطية سليمة | **مطبق — مقاس** | `backup.sh` على داتابيز ١.٥ ميجا: **٠.٠٥ ثانية**؛ على ٢٦ ميجا: **٠.١٦ ثانية**. بيقرا النسخة بعد كتابتها (`integrity_check`) | `scripts/backup.sh` |
+| ٢٣ | استعادة حقيقية على نسخة نضيفة | **مطبق — مقاس** | `DRILL PASSED`: checksums ok، كل الميجريشنز موجودة، ٧ جداول مطابقة للـmanifest. **١ ثانية** (١.٥ ميجا) / **٠.٣٩ ثانية** (٢٦ ميجا) | `scripts/restore-drill.sh` |
+| ٢٤ | الدرل بيكشف النسخة التالفة | **مطبق — مقاس** | خرّبت بايتات → الدرل **رفض** بالـchecksum. مش بيقول «تم» وهو كذاب | نفس الملف |
+| ٢٥ | دليل الحوادث | **مطبق** | ٣ سيناريوهات (مفاتيح / اختراق / ضياع داتابيز) + هجوم نشط + مسؤوليات + جدول قبل الحادثة | `security/incident-runbook.md` |
+| ٢٦ | `security.txt` | **مطبق — مقاس live** | `/.well-known/security.txt` → **200 `text/plain`**، و`Expires: 2027-11-01T00:00:00Z` **تاريخ ثابت** من الكونفيج. وفي التطوير `Contact` بيطلع `security@localhost`، بس **الإنتاج بيرفض يقلع** كده (صف ٣٢) | `SecurityTxtController`, `config/app.php` |
+| ٢٧ | صفحة سياسة أمنية | **مطبق — مقاس live** | `/security` → **200**، والإيميل بياخده من `config('app.security_contact')` | `PageController`, `resources/views/pages/security.blade.php` |
+| ٢٨ | `composer audit` | **مطبق — مقاس** | `No security vulnerability advisories found` | — |
+| ٢٩ | `npm audit --omit=dev` | **مطبق — مقاس** | ٠ critical / ٠ high / ٠ moderate / ٠ low | — |
+| ٣٠ | عزل مفاتيح الـAPI بين الشركاء | **مطبق — مقاس** | مفتاح بمجال `stock:read` ثم مفتاح بدونه → **403**، ومفتاح شريك تاني مش بيرد ببيانات الأول (٢ تست / ٥ assertion، أخضر على repo12c) | `tests/Feature/ApiKeyScopeIsolationTest.php` |
+| ٣١ | `X-Powered-By` بيتشال | **مطبق — مقاس** | تشغيل بـ`expose_php=0` (زي `docker/php.ini`): **مفيش هيدر**، وباقي هيدرز الأمان موجودة | `SecurityHeaders.php`, `docker/php.ini` |
+| ٣٢ | الإنتاج يرفض يقلع بعنوان أمان غلط | **مطبق — مقاس** | ٣ حالات: `SECURITY_CONTACT` فاضي → **exit 1** بالرسالة الصح؛ `security@localhost` + `APP_URL=http://localhost` → **exit 1**؛ دومين حقيقي + بريد صحيح → **exit 0** | `AppServiceProvider` |
+| ٣٣ | عزل مفاتيح الـAPI (`scoped`) | **مطبق — مقاس** | `scoped(ApiKeyContext::class)` في الكود + `ApiKeyScopeIsolationTest` مدموج وأخضر (٢ تست / ٥ assertion) | `ApiKeyServiceProvider`, `tests/Feature/ApiKeyScopeIsolationTest.php` |
 
 ---
 
-## Regressions — from found to closed
+## الانحدارات — من الفتح للإقفال
 
-| Regression | Caught in | State in repo12c |
+| الانحدار | اتلقط في | الحالة في repo12c |
 |---|---|---|
-| `ApiKeyContext` as a `singleton` → one request's key leaking into the next under a long-lived process | measurement on repo12 | **Fixed**: `scoped()` + `ApiKeyScopeIsolationTest` merged and green |
-| `security.txt` publishing `security@localhost` in production | measurement on repo12b | **Fixed**: a boot guard refuses production with that address (3 measured cases) |
-| `Expires` computed per request → the file could never look stale | measurement on repo12b | **Fixed**: `2027-11-01T00:00:00Z` fixed from config |
-| `AuditContext::actorId()` leaking identity between tenants | found during assembly | **Fixed**: `Auth::hasResolvedGuards()` + a regression test |
-| `AlertOnServerErrors` was global and never saw 500s | found during assembly | **Fixed**: moved to `web` and `api` + `try/catch` |
-| Static files without headers | measurement on repo8/repo9 | **Open**: nginx work, **not measured by me** |
+| `ApiKeyContext` `singleton` → مفتاح ريكوست بيسرب للريكوست اللي بعده تحت عملية طويلة العمر | قياس على repo12 | **اتصلح**: `scoped()` + `ApiKeyScopeIsolationTest` مدموج وأخضر |
+| `security.txt` بينشر `security@localhost` في الإنتاج | قياس على repo12b | **اتصلح**: حارس إقلاع بيرفض الإنتاج بالعنوان ده (٣ حالات مقاسة) |
+| `Expires` بيتحسب كل ريكوست → الملف عمره ما يبقى «قديم» | قياس على repo12b | **اتصلح**: `2027-11-01T00:00:00Z` ثابت من الكونفيج |
+| `AuditContext::actorId()` بيسرّب هوية بين tenants | الباني لقطها في التركيب | **اتصلح**: `Auth::hasResolvedGuards()` + تست انحدار |
+| `AlertOnServerErrors` كان global وما بيشوفش ٥٠٠ | الباني لقطها في التركيب | **اتصلح**: اتنقل لـ`web` و`api` + `try/catch` |
+| الملفات الساكنة بلا هيدرز | قياس على repo8/repo9 | **مفتوح**: شغل nginx، **مش مقاس بيدي** |
 
-## What the builder has to do in the code (in order)
+## اللي الباني لازم يعمله في الكود (بالترتيب)
 
-1. **`scoped(ApiKeyContext::class)` + `AuditContext`** — fixes actor logging in the queue and opens the door to wallet logging (row 18). The most important one.
-2. **Add `LogsActivity` to `Wallet`** after item 1.
-3. **An nginx block** for static files, then `curl -sI` on `/api/docs/index.html` and `/build/assets/*.js` to confirm.
-4. **Registration and contact**: if automated detection is wanted, return **429** instead of 302 with the Arabic message (the monitor looks for 429).
-5. **A `/security` page** and update `security.txt` with the real domain and address.
+1. **`scoped(ApiKeyContext::class)` + `AuditContext`** — يصلح تسجيل الفاعل في الـqueue، ويفتح الباب لتسجيل المحفظة (صف ١٨). ده أهم واحد.
+2. **إضافة `LogsActivity` على `Wallet`** بعد رقم ١.
+3. **بلوك nginx** للملفات الساكنة، وبعده `curl -sI` على `/api/docs/index.html` و`/build/assets/*.js` للتأكيد.
+4. **التسجيل والكونتاكت**: لو عايزين رصد آلي، رجّعوا **429** بدل 302 مع الرسالة العربية (المونيتور بيدوّر على 429).
+5. **صفحة `/security`** + تحديث `security.txt` بالدومين والبريد الحقيقيين.
 
-## What needs a decision from the owner
+## اللي محتاج قرار من محمود
 
-1. The final domain and a real security address.
-2. How long audit records are kept (proposal: 12 months).
-3. Whether to enable `HSTS preload` once every subdomain is https (not now, which is right).
+1. الدومين النهائي + بريد أمني حقيقي.
+2. مدة الاحتفاظ بسجلات التدقيق (مقترح ١٢ شهر).
+3. هل نفعّل `HSTS preload` بعد ما كل الساب-دومينات تبقى https (دلوقتي لأ، صح).
 
-## Also worth stating
+## حاجات مقاسة برضه لازم تتقال
 
-- **`AdminCategoryTest:148` fails in my environment** (file upload) on a **clean copy of repo10 with no changes from me** — so it is not from my work; most likely a difference in my test environment (images/GD), not in the code.
-- The suite on **repo12**: **502 tests / 2916 assertions, zero failures**, and the single error is the environment one above.
-- `/.well-known/security.txt` and `/security` are both **200** on repo12 (measured with a real request).
+- **`AdminCategoryTest:148` بيفشل في بيئتي** (رفع ملف) على **نسخة نضيفة من repo10 من غير أي تعديل مني** — يعني مش من شغلي؛ الأغلب فرق في بيئة الاختبار عندي (صور/GD) مش في الكود.
+- السويت على **repo12**: **٥٠٢ تست / ٢٩١٦ assertion، صفر فشل**، وerror واحد هو اللي فوق (بيئة).
+- `/.well-known/security.txt` و`/security` بقوا **200** على repo12 (اتقاسوا بطلب حقيقي).

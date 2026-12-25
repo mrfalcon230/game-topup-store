@@ -2,13 +2,13 @@
 
 Some products are topped up by the buyer's player ID rather than a code. The ID
 is what a stranger's account gets credited to if it is wrong, so the cart has a
-"Check the ID" button.
+«اتأكد من الـID» button.
 
 ## What it needs
 
 Nothing, by default. `PLAYER_VERIFY_DRIVER=manual` means "we cannot check this
 now": the ID is stored, the order is marked unverified, and a person looks at it
-before the top-up. The buyer sees "we will check before fulfilling", never a refusal.
+before the top-up. The buyer sees «هنراجعه قبل التنفيذ», never a refusal.
 
 With a provider:
 
@@ -22,7 +22,7 @@ PLAYER_VERIFY_URL=
 
 ## The rule that matters
 
-**A provider that is unsure must never say "account not found".** Only a provider
+**A provider that is unsure must never say «الحساب مش موجود».** Only a provider
 whose `trustsNegative()` is true can produce a NOT_FOUND. Everything else —
 rate limit, captcha, 403, timeout — becomes `UNVERIFIED`, and the order still
 goes through.

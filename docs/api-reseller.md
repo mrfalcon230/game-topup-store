@@ -32,7 +32,7 @@ curl -X POST https://your-store.example/api/v1/admin/api-keys \
 {
   "key": { "id": 7, "prefix": "top_9Xa2…", "scopes": ["catalog:read", "…"], "rate_limit_per_minute": 300 },
   "plain_key": "top_9Xa2c9b0…",
-  "message": "Save this key — it will not be shown again."
+  "message": "احفظ المفتاح ده — مش هيظهر تاني."
 }
 ```
 
@@ -93,8 +93,8 @@ KWD, BHD, OMR):
     "price_minor": 10000,
     "currency": "EGP",
     "prices": [
-      { "currency": "EGP", "amount_minor": 10000, "decimals": 2, "formatted": "100.00 EGP" },
-      { "currency": "KWD", "amount_minor": 620,   "decimals": 3, "formatted": "0.620 KWD" }
+      { "currency": "EGP", "amount_minor": 10000, "decimals": 2, "formatted": "100.00 ج.م" },
+      { "currency": "KWD", "amount_minor": 620,   "decimals": 3, "formatted": "0.620 د.ك" }
     ],
     "images": {
       "thumb":  { "url": "https://…/thumb-…png",  "width": 200, "height": 200, "size_bytes": 8211 },

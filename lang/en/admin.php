@@ -1,0 +1,38 @@
+<?php
+
+/** Same keys as lang/ar/admin.php. */
+return [
+    'notifications' => [
+        'title' => 'Notification settings',
+        'subtitle' => 'The Telegram bot that sends the store alerts.',
+        'bot_section' => 'Bot credentials',
+        'bot_token' => 'Bot token',
+        'bot_token_hint' => 'Stored encrypted. Leave empty to keep the current token.',
+        'chat_id' => 'Chat ID',
+        'chat_id_hint' => 'The chat that receives the messages. Leave empty to keep the current one.',
+        'stored' => 'saved',
+        'not_stored' => 'not saved',
+        'master_switch' => 'Enable notifications',
+        'master_switch_hint' => 'While off, no message is sent whatever its type.',
+        'types' => 'Message types',
+        'types_hint' => 'Choose what to send.',
+        'select_all' => 'All',
+        'save' => 'Save settings',
+        'send_test' => 'Send a test message',
+        'webhook' => 'Webhook',
+        'webhook_hint' => 'Registers the receiving URL with Telegram.',
+        'register_webhook' => 'Register the webhook',
+        'delete_webhook' => 'Delete the webhook',
+        'log' => 'Last 20 attempts',
+        'log_empty' => 'No attempts yet.',
+        'col_time' => 'Time',
+        'col_type' => 'Type',
+        'col_result' => 'Result',
+        'col_error' => 'Error',
+        'sent' => 'Sent',
+        'failed' => 'Failed',
+        'status_ok' => 'Connected',
+        'status_failed' => 'Connection failed',
+        'status_untested' => 'Not tested',
+    ],
+];

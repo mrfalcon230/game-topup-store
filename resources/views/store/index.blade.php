@@ -15,28 +15,28 @@
 
 @section('content')
     @php
-        // The price a visitor sees is their currency row from prices[], exactly as the backend sends it.
-        // No discount maths here: the badge comes from discount_percent and the strike-through from
-        // compare_at_price_formatted, and both disappear when null.
+        // السعر المعروض للزائر = صف عملته من prices[] زي ما الباك اند بيبعته.
+        // مفيش حساب خصم هنا: البادج من discount_percent والشطب من
+        // compare_at_price_formatted، والاتنين بيختفوا لو null.
         $__cur = app(\App\Services\CurrencyService::class)->current()->value;
         $__items = collect($products->items());
-        // Today's deals come from the whole catalogue (one query in the controller), not from
-        // the current page. They must be known before the price rows so they get a price.
+        // عروض النهاردة بتيجي من الكتالوج كله (استعلام في الكنترولر)، مش من
+        // الصفحة الحالية. لازم تتعرف قبل صفوف السعر عشان يبقى ليها سعر.
         $__dealItems = collect($deals ?? []);
 
-        // One price row per product. PriceList::for queries per product, so we call it once
-        // per product and reuse the same row for the cards and the deals.
-        // The shelves come from the whole catalogue, not the current page, so the price row
-        // is built for every product on the page and in the shelves before anything renders.
+        // صف سعر واحد لكل منتج. PriceList::for بيستعلم عن المنتج، فبننده مرة
+        // واحدة لكل منتج ونستخدم نفس الصف في الكروت والعروض.
+        // الرفوف بتيجي من الكتالوج كله مش من الصفحة الحالية، فبنبني صف السعر
+        // لكل منتج في الصفحة وفي الرفوف قبل ما نرسم أي حاجة.
         $__shelves = collect($shelves ?? []);
         $__priceRows = [];
         foreach ($__items->concat($__shelves->flatten(1))->concat($__dealItems) as $__it) {
             $__priceRows[$__it->id] = collect(\App\Support\PriceList::for($__it))->firstWhere('currency', $__cur);
         }
 
-        // The proof line comes from /api/v1/stats/deliveries: last delivery time + what is in stock now.
-        // There is no average time (payment and delivery share one transaction), and when recent is empty
-        // the line disappears entirely instead of us inventing a number.
+        // سطر الإثبات من /api/v1/stats/deliveries: وقت آخر تسليم + المتاح دلوقتي.
+        // مفيش متوسط زمن (الدفع والتسليم في نفس الترانساكشن)، ولو recent فاضي
+        // السطر بيختفي بالكامل بدل ما نكتب رقم من دماغنا.
         $__stats = $stats ?? [];
         $__recent = $__stats['recent'] ?? [];
         $__lastAt = $__recent[0]['fulfilled_at'] ?? null;
@@ -51,12 +51,12 @@
         // eight prices of the same one.
         $__popular = collect($popular ?? [])->take(10);
 
-        // Banner slides: the first three products in the catalogue, each priced from the same
-        // currency row. No number is written by hand.
+        // شرائح البانر: أول ٣ منتجات في الكتالوج، كل واحدة بسعرها من نفس صف
+        // العملة. مفيش رقم مكتوب بإيدنا.
         //
-        // Slide art: we prefer the wide hero-{id}.jpg because it carries no printed text
-        // inside the image. The normal header image has the game logo on it and competes
-        // with the slide title — the art here is a background, not a second advert.
+        // أرت الشريحة: بنفضّل النسخة العريضة hero-{id}.jpg لأنها من غير أي كتابة
+        // مطبوعة جوه الصورة. صورة الـheader العادية فيها لوجو اللعبة، وبينافس
+        // عنوان الشريحة — الأرت هنا خلفية، مش إعلان تاني.
         $__slideItems = $__items->take(3);
         $__slideNames = [];
         $__slidePlats = [];
@@ -90,10 +90,20 @@
              and fetchpriority="high" so it is not queued behind the CSS. --}}
         <section class="tu-hero">
             <picture>
-                <source media="(max-width: 640px)" type="image/webp" srcset="/images/hero-games-mobile.webp">
-                <source media="(max-width: 640px)" srcset="/images/hero-games-mobile.png">
-                <source type="image/webp" srcset="/images/hero-games.webp">
+                {{-- Each source carries the size of its own file: the phone
+                     composition is 390x520, and a 1440x600 declaration made the
+                     browser reserve the wrong box and score the image as
+                     undersized. --}}
+                <source media="(max-width: 640px)" type="image/webp"
+                        srcset="/images/hero-games-mobile.webp 1x, /images/hero-games-mobile@2x.webp 2x"
+                        width="390" height="520" sizes="100vw">
+                <source media="(max-width: 640px)"
+                        srcset="/images/hero-games-mobile.png 1x, /images/hero-games-mobile@2x.png 2x"
+                        width="390" height="520" sizes="100vw">
+                <source type="image/webp" srcset="/images/hero-games.webp 1x, /images/hero-games@2x.webp 2x"
+                        width="1440" height="600" sizes="100vw">
                 <img class="tu-hero__img" src="/images/hero-games.png"
+                     srcset="/images/hero-games.png 1x, /images/hero-games@2x.png 2x"
                      alt="ثلاث بطاقات شحن من PlayStation وXbox وSteam على سطح دافي بإضاءة ستوديو"
                      width="1440" height="600" fetchpriority="high" decoding="async">
             </picture>

@@ -7,7 +7,7 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/** The Arabic / English switch. It remembers the choice and returns where it was. */
+/** The عربي / English switch. It remembers the choice and returns where it was. */
 final class LocaleController extends Controller
 {
     public function update(Request $request, string $locale): RedirectResponse

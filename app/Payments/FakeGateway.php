@@ -33,14 +33,16 @@ class FakeGateway implements PaymentGateway
         $secret = $this->config['secret'] ?? null;
         $secret = is_string($secret) ? trim($secret) : '';
 
-        if ($secret !== '' && ! $this->isPublished($secret) && strlen($secret) >= 32) {
-            return $secret;
+        // In production this gateway has no secret at all. Returning the
+        // configured one here was the hole: a shop that copied .env.example
+        // kept the published value and signed webhooks with it, so anyone
+        // could mark their own order paid.
+        if (app()->isProduction()) {
+            return null;
         }
 
-        // Production has no generated-key path: a shop taking money must set
-        // a real one, and the boot guard refuses fakegateway there anyway.
-        if (app()->isProduction()) {
-            return $secret === '' ? null : $secret;
+        if ($secret !== '' && ! $this->isPublished($secret) && strlen($secret) >= 32) {
+            return $secret;
         }
 
         return $this->generatedSecret();
@@ -154,10 +156,17 @@ class FakeGateway implements PaymentGateway
 
     public function parseWebhook(Request $request): PaymentEvent
     {
+        // A demo gateway must not settle a real order, whatever the signature
+        // says. This is checked before anything is parsed.
+        if (app()->isProduction() || ! $this->isConfigured()) {
+            throw new InvalidWebhookSignatureException;
+        }
+
         $body = $request->getContent();
         $signature = (string) $request->header('X-Signature', '');
+        $secret = $this->secret();
 
-        if ($this->secret() === null || ! hash_equals(hash_hmac('sha256', $body, (string) $this->secret()), $signature)) {
+        if ($secret === null || ! hash_equals(hash_hmac('sha256', $body, $secret), $signature)) {
             throw new InvalidWebhookSignatureException;
         }
 

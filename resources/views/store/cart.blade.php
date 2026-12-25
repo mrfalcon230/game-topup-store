@@ -32,7 +32,7 @@
             </div>
         </section>
 
-        <aside class="card h-fit p-6">
+        <aside class="card h-fit p-6 tu-cart__aside">
             <h2 class="text-base font-bold">{{ __('shop.cart.summary') }}</h2>
             <dl class="mt-4 space-y-2 text-sm">
                 <div class="flex justify-between"><dt class="text-ink-500">{{ __('shop.cart.items') }}</dt><dd data-cart-lines>0</dd></div>

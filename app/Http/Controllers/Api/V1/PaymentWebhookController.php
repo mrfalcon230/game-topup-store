@@ -16,6 +16,11 @@ class PaymentWebhookController extends Controller
         abort_unless(is_array(json_decode($request->getContent(), true)), 400, 'The webhook body must be JSON.');
         abort_unless($gateways->has($provider), 404, 'Unknown payment gateway.');
 
+        // A gateway that is not configured must not even be reachable: 404, the
+        // same answer an unknown provider gets. Anything else tells a prober
+        // that this path exists and is worth attacking.
+        abort_unless($gateways->driver($provider)->isConfigured(), 404, 'Unknown payment gateway.');
+
         $event = $gateways->driver($provider)->parseWebhook($request);
 
         try {

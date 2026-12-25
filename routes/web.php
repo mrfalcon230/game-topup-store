@@ -45,7 +45,7 @@ Route::get('/track', [Web\TrackController::class, 'show'])->name('track.show');
 Route::post('/track', [Web\TrackController::class, 'lookup'])->middleware('throttle:auth')->name('track.lookup');
 Route::post('/currency', [Web\CurrencyController::class, 'update'])->name('currency.update');
 
-// Arabic / English. A GET so it can also be a plain link when the script has not
+// عربي / English. A GET so it can also be a plain link when the script has not
 // run, and a POST from the header switch.
 Route::get('/language/{locale}', [Web\LocaleController::class, 'update'])->name('locale.update');
 
@@ -62,7 +62,7 @@ Route::middleware('guest')->group(function (): void {
         ->middleware('throttle:register')
         ->name('register.store');
 
-    // "Forgot password". Six an hour per address: the form sends mail, and mail
+    // «نسيت الباسورد». Six an hour per address: the form sends mail, and mail
     // to a stranger is the cheapest way to get a domain blacklisted.
     Route::get('/forgot-password', [Web\PasswordResetController::class, 'showRequest'])->name('password.request');
     Route::post('/forgot-password', [Web\PasswordResetController::class, 'sendLink'])
@@ -107,7 +107,7 @@ Route::middleware('auth')->group(function (): void {
         ->name('orders.cancel');
     Route::get('/account', [Web\AccountController::class, 'show'])->name('account.show');
 
-    // "My orders" in the mobile bottom bar needs its own address: the order list
+    // «طلباتي» in the mobile bottom bar needs its own address: the order list
     // lives inside the account page, and a link to a page with an anchor is
     // not the same thing as a page.
     Route::get('/account/orders', fn () => redirect()->to(route('account.show').'#orders'))
@@ -185,6 +185,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('wallets', [Admin\WalletController::class, 'index'])->name('wallets.index');
     Route::post('wallets/{user}/adjust', [Admin\WalletController::class, 'adjust'])->name('wallets.adjust');
 
+    Route::get('notifications', [Admin\NotificationSettingController::class, 'edit'])->name('notifications.edit');
+    Route::put('notifications', [Admin\NotificationSettingController::class, 'update'])->name('notifications.update');
+    Route::post('notifications/test', [Admin\NotificationSettingController::class, 'test'])->name('notifications.test');
+    Route::post('notifications/webhook', [Admin\NotificationSettingController::class, 'registerWebhook'])->name('notifications.webhook');
+    Route::delete('notifications/webhook', [Admin\NotificationSettingController::class, 'deleteWebhook'])->name('notifications.webhook.delete');
+
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 
@@ -194,8 +200,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         ->name('orders.items.verify-player');
     Route::post('orders/{order}/shipped', [Admin\OrderController::class, 'markShipped'])->name('orders.shipped');
     Route::post('orders/{order}/failed', [Admin\OrderController::class, 'markFailed'])->name('orders.failed');
-    Route::post('orders/{order}/items/{item}/verify-player', [Admin\OrderController::class, 'verifyPlayerId'])
-        ->name('orders.items.verify-player');
     Route::post('orders/{order}/shipped', [Admin\OrderController::class, 'markShipped'])->name('orders.shipped');
     Route::post('orders/{order}/failed', [Admin\OrderController::class, 'markFailed'])->name('orders.failed');
     Route::post('orders/{order}/confirm', [Admin\OrderController::class, 'confirm'])->name('orders.confirm');

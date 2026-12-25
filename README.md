@@ -6,6 +6,7 @@ The storefront is **bilingual — Arabic (RTL) and English (LTR)** — with a la
 
 <p align="center"><img src="docs/brand/logo.svg" width="96" alt="Topup Store logo"></p>
 
+
 **Writing:** [mrfalcon230.github.io](https://mrfalcon230.github.io) — notes from building this store: the bugs that showed up in production, the numbers measured, and the decisions I took back.
 
 A complete storefront for selling game top-ups, gift cards and digital codes:

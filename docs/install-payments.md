@@ -7,9 +7,9 @@ minutes. To take real money, configure a gateway — from the admin panel or fro
 
 ## Option A — from the admin panel (no server access needed)
 
-1. Log in as an admin → **Payment gateways**.
-2. Paste the keys for your provider → **Save keys**.
-3. Press **Test connection**. The gateway stays invisible at checkout until this
+1. Log in as an admin → **بوابات الدفع** (Payment gateways).
+2. Paste the keys for your provider → **حفظ المفاتيح**.
+3. Press **اختبار الاتصال**. The gateway stays invisible at checkout until this
    passes.
 4. Point the provider's webhook at
    `https://your-domain/api/v1/webhooks/payments/{gateway}`.

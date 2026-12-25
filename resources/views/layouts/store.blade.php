@@ -52,6 +52,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- The saved theme is applied before the first paint by a file the CSP
          allows (script-src 'self'), not by an inline script it would block. --}}
+    {{-- Stays a file: the project's own test refuses inline scripts, and a
+         CSP that allows them by nonce is a habit worth not having. --}}
     <script src="/theme-init.js"></script>
     {{-- Who the shop is and how to search it, once per page: the same two blocks
          on every URL, so a crawler never has to guess the site name. --}}

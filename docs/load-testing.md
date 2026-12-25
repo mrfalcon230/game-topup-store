@@ -7,7 +7,7 @@ in `load/`. Nothing is estimated.
 
 - PHP 8.3.9 (static build, **no opcache**), Laravel 12.78, SQLite in WAL mode.
 - Server: the PHP built-in server with 8 worker processes.
-- Generator: `load/http-load.mjs` (Node 22, keep-alive agent), on the same
+- Generator: `load/http-load.mjs` (Node 22, keep-alive connections), on the same
   single-core sandbox as the server.
 - Sandbox: one vCPU shared with the load generator.
 

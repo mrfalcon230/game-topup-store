@@ -4,6 +4,14 @@
  * نصوص لوحة التحكم. كل مفتاح هنا موجود أيضاً في lang/en/admin.php.
  */
 return [
+    'status' => [
+        'pending' => 'بانتظار الدفع',
+        'paid' => 'مدفوع',
+        'processing' => 'قيد التنفيذ',
+        'fulfilled' => 'تم التسليم',
+        'cancelled' => 'ملغي',
+        'refunded' => 'مسترد',
+    ],
     'notifications' => [
         'title' => 'إعدادات الإشعارات',
         'subtitle' => 'بوت تيليجرام الذي يرسل تنبيهات المتجر.',

@@ -2,6 +2,14 @@
 
 /** Same keys as lang/ar/admin.php. */
 return [
+    'status' => [
+        'pending' => 'Awaiting payment',
+        'paid' => 'Paid',
+        'processing' => 'In progress',
+        'fulfilled' => 'Delivered',
+        'cancelled' => 'Cancelled',
+        'refunded' => 'Refunded',
+    ],
     'notifications' => [
         'title' => 'Notification settings',
         'subtitle' => 'The Telegram bot that sends the store alerts.',

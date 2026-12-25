@@ -1,8 +1,3 @@
----
-name: topup-store-design
-description: Design system and build rules for the Top Up store — an Egyptian digital gift-card and game top-up storefront (PlayStation, Xbox, Steam, Google Play, Apple, Nintendo) with per-currency pricing (EGP + GCC + USD), mobile-first, Arabic RTL with English numerals. Use whenever building, restyling or reviewing any screen of the Top Up store (home, category, product, cart, checkout, account).
----
-
 # Top Up store design system
 
 Every number in this file is either **measured from a live storefront** or **copied from an official design-system source**. Each one is traceable in `references/evidence.md`. Nothing here is an opinion about what "looks nice".
@@ -155,7 +150,7 @@ On the dark theme use `shadow-400` only for sticky bars and sheets; cards get a 
 - Hover/press: 120–150ms `ease-out`.
 - Sheet/accordion: 200ms `cubic-bezier(.2,0,0,1)`.
 - Never animate price, never animate layout on scroll, respect `prefers-reduced-motion`.
-- Micro-interactions worth having (all seen on the good stores): add-to-cart → button becomes a 2s "added ✓" state; discount badge pulses once on load, not looping; sticky bar slides up only after the buy box scrolls out.
+- Micro-interactions worth having (all seen on the good stores): add-to-cart → button becomes a 2s "added" state; discount badge pulses once on load, not looping; sticky bar slides up only after the buy box scrolls out.
 
 ---
 

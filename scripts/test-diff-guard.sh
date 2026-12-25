@@ -4,7 +4,7 @@
 #   scripts/test-diff-guard.sh [base-ref]     default base: origin/main
 #
 # What it catches: removed test bodies, newly skipped tests, and the common
-# suppressions an agent adds to turn CI green. It is a tripwire, not a proof.
+# suppressions that turn CI green without fixing anything. A tripwire, not a proof.
 # Read the diff yourself for anything it flags.
 
 set -uo pipefail

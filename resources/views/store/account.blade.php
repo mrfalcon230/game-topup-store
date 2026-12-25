@@ -95,7 +95,7 @@
                                         <button type="button"
                                                 class="btn-ghost shrink-0 px-2.5 py-1 text-[11px]"
                                                 data-copy="{{ $row['code'] }}"
-                                                data-copied="اتنسخ ✓">نسخ</button>
+                                                data-copied="اتنسخ">نسخ</button>
                                     </li>
                                 @endforeach
                             </ul>

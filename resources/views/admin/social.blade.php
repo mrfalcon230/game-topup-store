@@ -17,7 +17,7 @@
 
                     <div class="ms-auto flex flex-wrap items-center gap-2">
                         @if ($setting?->status === 'ok')
-                            <span class="badge bg-emerald-50 text-emerald-700">متصل ✓</span>
+                            <span class="badge bg-emerald-50 text-emerald-700">متصل</span>
                         @elseif ($setting?->status === 'failed')
                             <span class="badge bg-rose-50 text-rose-700">فشل الاتصال</span>
                         @elseif ($setting)
@@ -81,7 +81,7 @@
                                     type="button"
                                     class="btn-ghost shrink-0 px-3 text-xs"
                                     data-copy="{{ $row['redirect_uri'] }}"
-                                    data-copied="اتنسخ ✓"
+                                    data-copied="اتنسخ"
                                 >نسخ</button>
                             </div>
                         </div>

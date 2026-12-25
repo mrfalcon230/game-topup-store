@@ -2624,6 +2624,12 @@ html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
 
 /* 10px at #8d97a7 on white is 2.95:1 — below AA and it was the admin's
    smallest text. 12px and a darker grey. */
+
+/* ink-400 is the muted grey the panel uses for timestamps and secondary
+   lines: #8d97a7 on white is 2.95:1, and 12px text needs 4.5:1. #5b6472 is
+   the same hue at 5.9:1. Only the panel is darkened: the storefront's
+   ink-400 sits on tinted cards, not on white. */
+.ad .text-ink-400 { color: #5b6472; }
 .ad .text-\[10px\], .ad .text-\[11px\] {
     font-size: 12px !important;
     line-height: 16px !important;

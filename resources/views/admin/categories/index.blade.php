@@ -159,7 +159,7 @@
                         <div class="flex flex-wrap items-center gap-3">
                             <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only" data-file-input>
                             <label for="image" class="btn-ghost cursor-pointer">
-                                <span aria-hidden="true">📷</span> اختار صورة
+                                اختيار صورة
                             </label>
                             <span class="text-xs text-ink-500" data-file-name>مفيش صورة مختارة</span>
                         </div>

@@ -14,7 +14,7 @@ Measured on 25 December 2026.
 | 1 | Secret detection across code, assets and logs | **Applied** | `secret-scan.sh` over **463 files** → `clean` (exit 0). Self-test with planted keys (AWS + `sk_live` + private key + `dd()`) → **exit 1** with masked output. Runtime **1.2 seconds** | `scripts/secret-scan.sh`, `scripts/install-hooks.sh`, `.secretsignore` |
 | 2 | Keeping secrets out of the repository | **Applied** | pre-commit + commit-msg hooks | `scripts/install-hooks.sh` |
 | 3 | `.env.example` without real values | **Applied** | every key empty; `FAKEGATEWAY_WEBHOOK_SECRET` empty, and `EnvExampleTest` guards that file | `.env.example` |
-| 4 | `.gitignore` covers `.env`, logs, sqlite | **Applied** | `.env` ✓, `*.log` ✓, `database/*.sqlite` present ✓ | `.gitignore` |
+| 4 | `.gitignore` covers `.env`, logs, sqlite | **Applied** | `.env` covered, `*.log` covered, `database/*.sqlite` present | `.gitignore` |
 | 5 | No `dd()/dump()/var_dump()` in application code | **Applied** | the scanner looks for `^\s*(dd\|dump\|var_dump\|print_r\|ray)\(` → zero hits | `secret-scan.sh` |
 | 6 | `getMessage()` never reaches the user | **Applied** | the three places were fixed; the rest (`DomainException` in checkout) is deliberate | `CheckoutController`, `SupplierController`, `CurrencyService` |
 | 7 | Security headers on every page | **Applied** | `measure-headers.sh`: **16/16 pages** carry every header (home, product, cart, 6 content pages, track, login, register, sitemap, robots, /up, **404**, API) | `app/Http/Middleware/SecurityHeaders.php`, `security/measure-headers.sh` |

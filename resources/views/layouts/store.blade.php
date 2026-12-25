@@ -52,9 +52,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- The saved theme is applied before the first paint by a file the CSP
          allows (script-src 'self'), not by an inline script it would block. --}}
-    {{-- Stays a file: the project's own test refuses inline scripts, and a
-         CSP that allows them by nonce is a habit worth not having. --}}
-    <script src="/theme-init.js"></script>
+    {{-- Inline, with the page's own nonce: a 619-byte file still costs a
+         round trip before the first paint, and this has to run before it. --}}
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">try{var t=localStorage.getItem('tu.theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}}catch(e){}</script>
     {{-- Who the shop is and how to search it, once per page: the same two blocks
          on every URL, so a crawler never has to guess the site name. --}}
     <script type="application/ld+json" nonce="{{ request()->attributes->get('csp_nonce') }}">{{-- Unescaped on purpose: json_encode with JSON_HEX_TAG|JSON_HEX_AMP escapes < > & --}} {!! json_encode([

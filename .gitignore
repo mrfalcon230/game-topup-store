@@ -36,3 +36,11 @@ Thumbs.db
 /storage/backups
 
 /storage/framework/sessions
+
+# Game assets never ship with the source
+safari-assets/
+public/game/
+*.atlas
+lang/*.json
+!lang/ar.json
+!lang/en.json

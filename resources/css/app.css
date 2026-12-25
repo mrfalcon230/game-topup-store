@@ -2570,6 +2570,11 @@ button.is-busy[disabled] { opacity: .9; }
     flex-wrap: nowrap;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    /* A flex item is min-width: auto by default, so a scrolling strip still
+       grew to the width of its content and pushed the row past the screen.
+       Scrolling only happens once the strip is allowed to be narrower. */
+    min-width: 0;
+    max-width: 100%;
 }
 .tu-hd__cats::-webkit-scrollbar,
 .tu-catbar::-webkit-scrollbar { display: none; }
@@ -2629,30 +2634,65 @@ label.label {
     .tu-pmedia { max-width: 480px; }
 }
 
-/* Arabic / English switch in the header. */
+/* The language switch. It used to print all 22 names in the header row, which
+   made the page wider than the screen at every size. It shows the language you
+   are reading now, and the rest open under it in a scrollable list. */
 .tu-locale {
+    position: relative;
+    flex: none;
+    font-size: var(--s-12);
+    font-weight: 600;
+    color: var(--fg-mid);
+}
+.tu-locale__now {
     display: inline-flex;
     align-items: center;
+    gap: var(--s-6);
     height: var(--s-32);
     padding: 0 var(--s-3);
     border: var(--s-1) solid var(--border);
     border-radius: var(--s-999);
-    font-size: var(--s-12);
-    font-weight: 600;
-    color: var(--fg-mid);
-    flex: none;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+}
+.tu-locale__now::-webkit-details-marker { display: none; }
+.tu-locale__now svg { width: var(--s-14); height: var(--s-14); flex: none; }
+.tu-locale__now b { font-weight: 600; color: var(--fg); }
+.tu-locale[open] .tu-locale__now { border-color: var(--border-strong); color: var(--fg); }
+.tu-locale__list {
+    position: absolute;
+    z-index: 50;
+    inset-block-start: calc(100% + var(--s-6));
+    inset-inline-end: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    gap: var(--s-2);
+    width: max-content;
+    max-width: min(92vw, 420px);
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: var(--sp-2);
+    background: var(--card);
+    border: var(--s-1) solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--card-shadow);
 }
 .tu-locale__opt {
-    padding: 0 var(--s-6);
+    padding: var(--s-6) var(--s-8);
     line-height: var(--s-24);
-    border-radius: var(--s-999);
+    border-radius: var(--s-6);
     color: inherit;
     text-decoration: none;
+    white-space: nowrap;
 }
 .tu-locale__opt.is-on { background: var(--brand-500); color: var(--on-brand); }
-.tu-locale__opt:hover { color: var(--fg); }
+.tu-locale__opt:hover { color: var(--fg); background: var(--panel); }
+.tu-locale__opt.is-on:hover { color: var(--on-brand); background: var(--brand-600); }
 @media (max-width: 640px) {
-    .tu-locale { height: var(--s-28); font-size: var(--s-11); }
+    .tu-locale { font-size: var(--s-11); }
+    .tu-locale__now { height: var(--s-28); }
+    .tu-locale__list { grid-template-columns: 1fr; }
 }
 
 /* English reads in the Latin face; the Arabic face keeps its own. */
@@ -2693,11 +2733,12 @@ html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
 .tu-credit__dev:focus-visible { text-decoration: underline; }
 
 /* ==========================================================================
-   أزواج السطح والنص
-   كل ثيم بيعرّف نفس الأسماء، فالمكوّن بيسأل عن الدور مش عن اللون. الـink ramp
-   هنا بيقلب اتجاهه في الثيمات الغامقة: ٥٠ أقرب لون للسطح و٩٥٠ أقوى تباين،
-   فالـutilities زي text-ink-500 وbg-ink-50 بتفضل صح في الثيمين.
-   النسب محسوبة على أسطح الثيم نفسه (docs/themes.md).
+   Surface and text pairs
+   Every theme defines the same names, so a component asks for a role rather than
+   a colour. The ink ramp flips direction in the dark themes: 50 is the closest
+   to the surface and 950 the strongest contrast, so utilities such as
+   text-ink-500 and bg-ink-50 stay correct in both. The ratios are computed
+   against the theme's own surfaces.
    ========================================================================== */
 :root,
 [data-theme="classic"],
@@ -2758,4 +2799,16 @@ html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
     --on-surface-3: var(--fg);
     --on-surface-muted: var(--fg-mid);
     --on-surface-faint: var(--fg-low);
+}
+
+/* The six platform tiles were a grid wider than the phone, so the page scrolled
+   sideways and the right edge of every row was cut. On a phone they scroll
+   inside their own row instead, and never widen the page. */
+@media (max-width: 719px) {
+    .tu-quick {
+        grid-auto-columns: minmax(var(--s-56), 1fr);
+        overflow-x: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
 }

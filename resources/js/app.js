@@ -140,20 +140,6 @@ document.addEventListener('click', (event) => {
         menuLink.closest('.ad-shell').classList.remove('is-menu-open');
     }
 
-    const toggle = event.target.closest('[data-theme-toggle]');
-
-    if (toggle) {
-        const root = document.documentElement;
-        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-
-        root.dataset.theme = next;
-
-        try {
-            localStorage.setItem('tu.theme', next);
-        } catch {
-            // A browser with storage disabled keeps the theme for this page only.
-        }
-    }
 });
 
 /* ---------------------------------------------------------------- drawer */

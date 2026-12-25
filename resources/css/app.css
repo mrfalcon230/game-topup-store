@@ -2812,3 +2812,45 @@ html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
         mask-image: none;
     }
 }
+
+/* Five 44px buttons plus gaps did not fit beside the brand on a phone, so the
+   block pushed itself off the screen. The same controls at 32px do fit. */
+@media (max-width: 639px) {
+    .tu-hd__side .tu-ic { width: var(--s-32); height: var(--s-32); }
+    .tu-hd__side .tu-ic svg { width: var(--s-18); height: var(--s-18); }
+}
+
+/* On a phone the header had five 44px controls plus the brand, which is 73px
+   more than a 390 screen has. The theme switch and the language list move into
+   the menu drawer, where they are just as reachable and cost the header
+   nothing. Touch targets stay 44px; nothing is left hanging off the edge. */
+.tu-cats__extra { display: none; }
+
+@media (max-width: 1023px) {
+    .tu-hd__side > .tu-theme,
+    .tu-hd__side > .tu-locale { display: none; }
+
+    .tu-cats__extra {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--s-2);
+        margin-top: var(--s-8);
+        padding-top: var(--s-8);
+        border-top: var(--s-1) solid var(--border);
+    }
+
+    .tu-cats__theme {
+        display: flex;
+        align-items: center;
+        gap: var(--s-8);
+        min-height: var(--s-44);
+        padding-inline: var(--s-4);
+        color: var(--fg-mid);
+        font-size: var(--s-14);
+        font-weight: 600;
+    }
+    .tu-cats__theme svg { width: var(--s-20); height: var(--s-20); }
+    .tu-cats__extra .tu-locale { align-self: flex-start; }
+    .tu-cats__extra .tu-locale__list { inset-inline-start: 0; inset-inline-end: auto; }
+}

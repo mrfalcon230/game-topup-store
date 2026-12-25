@@ -1,0 +1,13 @@
+{
+    "name": "Example Badge",
+    "slug": "example-badge",
+    "version": "1.0.0",
+    "author": "Topup",
+    "description": "Puts a small badge on a product card when the product is on offer, and the stylesheet it needs.",
+    "requires": "1.0.0",
+    "provides": ["storefront.head", "product.price", "theme.tokens"],
+    "permissions": [],
+    "autoload": {
+        "Addons\\ExampleBadge\\": "src"
+    }
+}

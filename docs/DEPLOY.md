@@ -41,10 +41,12 @@ The entrypoint **refuses to boot** in production when `APP_KEY` is empty or `.en
 
 > **Actual state: there is no scheduled script and no tested backup.** The commands below are documented manual steps — a backup that was never restored and verified is not a backup.
 
-- **Database**: a daily `pg_dump` from the `db` container, stored **off the server** (S3 or another bucket). Ready-made command:
-  `docker compose -f docker-compose.prod.yml exec -T db pg_dump -U "$DB_USERNAME" "$DB_DATABASE" | gzip > backup-$(date +%F).sql.gz`
+- **Database**: a daily `mysqldump` (the store runs MySQL, not Postgres), kept **off the server** (S3 or another bucket). The ready-made command is the script in the repo:
+  `./scripts/backup.sh /path/outside/the/server`
+  And from inside the container: `docker compose -f docker-compose.prod.yml exec -T app ./scripts/backup.sh`
+- **Test the restore, not just the copy**: `./scripts/restore-drill.sh <backup file>` restores into a temporary place and compares the tables, and exits non-zero when the backup is corrupt.
 - **Files**: on S3 (`FILESYSTEM_DISK=s3`), so nothing needs copying out of the container.
-- **Restore drill**: once a month into an empty database — an untested backup is not a backup.
+- **Restore drill**: once a month into an empty database. An untested backup is not a backup.
 
 ## Logs
 

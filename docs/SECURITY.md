@@ -1,7 +1,7 @@
 # Blue-team report — Top Up store
 
-Version measured: commit `14bcd54`, PHP 8.4.11, SQLite, `composer install` from the lock file, `migrate --seed`, measured against a running server (`artisan serve`), not on paper.
-Measured on 25 December 2026.
+Version measured: the current tree at each measurement, PHP 8.4, SQLite, `composer install` from the lock file, `migrate --seed`, measured against a running server (`artisan serve`) rather than on paper. The numbers here are re-measured every round, so no fixed commit id goes stale.
+Date measured: 25 December 2026.
 
 **Report rule:** nothing is called "secure" without a number. Every row in the table below carries evidence: a command that was run, or a test that failed first and passed afterwards.
 

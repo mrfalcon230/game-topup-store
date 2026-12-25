@@ -191,6 +191,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('notifications/webhook', [Admin\NotificationSettingController::class, 'registerWebhook'])->name('notifications.webhook');
     Route::delete('notifications/webhook', [Admin\NotificationSettingController::class, 'deleteWebhook'])->name('notifications.webhook.delete');
 
+    Route::get('addons', [Admin\AddonController::class, 'index'])->name('addons.index');
+    Route::post('addons', [Admin\AddonController::class, 'store'])->name('addons.store');
+    Route::post('addons/{slug}/toggle', [Admin\AddonController::class, 'toggle'])->name('addons.toggle');
+    Route::delete('addons/{slug}', [Admin\AddonController::class, 'destroy'])->name('addons.destroy');
+
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::get('settings/theme/{theme}', [Admin\SettingController::class, 'preview'])->name('settings.theme-preview');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');

@@ -34,6 +34,14 @@
                     </div>
                 </div>
 
+                {{-- The step nobody guesses: keys saved from this screen are not
+                     offered at checkout until they pass a connection test. --}}
+                @if ($row['implemented'] && $setting && $setting->status !== 'ok')
+                    <p class="border-b border-amber-100 bg-amber-50 px-5 py-3 text-xs text-amber-800">
+                        البوابة لا تظهر في صفحة الدفع قبل اختبار الاتصال. اضغط «اختبار الاتصال» بعد حفظ المفاتيح.
+                    </p>
+                @endif
+
                 @if ($row['implemented'] && $row['fields'] !== [])
                     <div class="grid gap-5 px-5 py-4 lg:grid-cols-[1.6fr_1fr]">
                         <form method="POST" action="{{ route('admin.payments.update', $row['key']) }}" class="space-y-3">

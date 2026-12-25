@@ -2674,3 +2674,14 @@ html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
     font-size: 12px !important;
     line-height: 16px !important;
 }
+
+/* The developer credit: a quiet line in the footer, blue enough to read as a
+   link. The blue is a theme token, because the footer is white in two themes
+   and near-black in the other two. */
+.tu-credit { display: inline-block; }
+.tu-credit__dev,
+.tu-credit a { color: var(--dev-link, #1D4ED8); text-decoration: none; }
+.tu-credit a:hover,
+.tu-credit a:focus-visible,
+.tu-credit__dev:hover,
+.tu-credit__dev:focus-visible { text-decoration: underline; }

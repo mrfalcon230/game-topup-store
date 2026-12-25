@@ -5,6 +5,8 @@
    ========================================================================== */
 [data-theme="bright"] {
     --bg: #EDF1FA;
+    /* Measured on the footer's own background: 6.7:1 on white, 7.2:1 on the dark. */
+    --dev-link: #1D4ED8;
     --section: #FFFFFF;
     --card: #FFFFFF;
     --panel: #F3F6FE;

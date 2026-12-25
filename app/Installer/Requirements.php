@@ -6,7 +6,8 @@ namespace App\Installer;
  * What the server has to provide before the installer will touch anything.
  *
  * Every failing row carries the command or the panel screen that fixes it: a
- * person on shared hosting has no SSH, so "حدث خطأ" would leave them stuck.
+ * person on shared hosting has no SSH, so a bare "something went wrong" would
+ * leave them stuck.
  */
 final class Requirements
 {
@@ -38,6 +39,15 @@ final class Requirements
         'exif' => 'بتقرا بيانات الصور',
     ];
 
+    /**
+     * An extension can be loaded and still miss the encoder the shop calls:
+     * gd without WebP installs cleanly and fails on the first product image.
+     */
+    public const REQUIRED_FUNCTIONS = [
+        'imagewebp' => 'صور المنتجات بصيغة WebP',
+        'imagecreatefromwebp' => 'قراءة صور WebP المرفوعة',
+    ];
+
     private const MIN_PHP = '8.2.0';
 
     /**
@@ -57,6 +67,10 @@ final class Requirements
             [
                 'title' => 'الإضافات المطلوبة',
                 'rows' => self::extensionRows(self::REQUIRED_EXTENSIONS, true),
+            ],
+            [
+                'title' => 'قدرات الصور',
+                'rows' => self::functionRows(self::REQUIRED_FUNCTIONS),
             ],
             [
                 'title' => 'إضافات مستحسنة (بتساعد، مش شرط)',
@@ -86,6 +100,32 @@ final class Requirements
         }
 
         return ['blockers' => $blockers, 'warnings' => $warnings, 'groups' => $groups];
+    }
+
+    /**
+     * A function, not an extension name: gd can be loaded without WebP.
+     *
+     * @param  array<string, string>  $functions
+     * @return list<array<string, mixed>>
+     */
+    private static function functionRows(array $functions): array
+    {
+        $rows = [];
+
+        foreach ($functions as $function => $label) {
+            $ok = function_exists($function);
+
+            $rows[] = [
+                'key' => $function,
+                'label' => $label,
+                'value' => $ok ? $function.'() متاحة' : $function.'() غير متاحة',
+                'ok' => $ok,
+                'required' => true,
+                'fix' => 'ثبّت gd بدعم WebP (على Debian: apt install php8.4-gd) وأعد تشغيل PHP.',
+            ];
+        }
+
+        return $rows;
     }
 
     /**

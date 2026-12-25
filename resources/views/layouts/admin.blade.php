@@ -43,6 +43,7 @@
                             ['admin.currencies.index', 'العملات', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'],
                             ['admin.social.index', 'الدخول الاجتماعي', 'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 21v-1a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v1'],
                             ['admin.activity.index', 'سجل العمليات', 'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
+                            ['admin.addons.index', 'الإضافات', 'M10 3v4M14 3v4M6 7h12l-1 6a5 5 0 0 1-10 0zM12 18v3'],
                             ['admin.notifications.edit', 'الإشعارات', 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0'],
                             ['admin.settings.edit', 'الإعدادات', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a7.9 7.9 0 0 0 0-6l2-1-2-3.4-2 1a8 8 0 0 0-5.2-3l-.2-2h-4l-.2 2a8 8 0 0 0-5.2 3l-2-1L0 8l2 1a7.9 7.9 0 0 0 0 6l-2 1 2 3.4 2-1a8 8 0 0 0 5.2 3l.2 2h4l.2-2a8 8 0 0 0 5.2-3l2 1 2-3.4z'],
                         ],
@@ -108,6 +109,11 @@
 
                 @yield('content')
             </main>
+
+            <footer class="border-t border-ink-100 px-5 py-3 text-xs text-ink-500">
+                <a href="https://wa.me/201060685176" target="_blank" rel="noopener noreferrer"
+                   class="tu-credit__dev" aria-label="{{ __('shop.footer.developer_aria') }}">Developed by Mahmoud Gamal</a>
+            </footer>
         </div>
     </div>
     <button type="button" class="tu-totop" data-to-top hidden aria-hidden="true" aria-label="ارجع لفوق">

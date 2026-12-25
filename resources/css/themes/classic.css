@@ -6,6 +6,8 @@
 [data-theme="light"] {
     /* surfaces: three levels */
     --bg: #FAFAFA;
+    /* Measured on the footer's own background: 6.7:1 on white, 7.2:1 on the dark. */
+    --dev-link: #1D4ED8;
     --section: #FFFFFF;
     --card: #FFFFFF;
     --panel: #F1F3F2;

@@ -144,7 +144,7 @@
                     <span class="tu-lang"><b>EGP</b></span>
                 @endif
 
-                {{-- عربي / English. A real link, so it works before any script
+                {{-- Arabic / English. A real link, so it works before any script
                      and can be opened in a new tab. --}}
                 <div class="tu-locale" role="group" aria-label="{{ __('shop.nav.language') }}">
                     @foreach (['ar' => __('pages.layout.locale_ar'), 'en' => __('pages.layout.locale_en')] as $__code => $__label)
@@ -274,7 +274,14 @@
             @endphp
 
             <div class="tu-ft__bar">
-                <p>{{ __('pages.layout.rights_line', ['year' => date('Y'), 'brand' => __('shop.brand')]) }}</p>
+                <p>
+                    {{ __('pages.layout.rights_line', ['year' => date('Y'), 'brand' => __('shop.brand')]) }}
+                    {{-- The name stays in Latin letters in every language: a name is a name. --}}
+                    <span class="tu-credit">
+                        <a href="https://wa.me/201060685176" target="_blank" rel="noopener noreferrer"
+                           aria-label="{{ __('shop.footer.developer_aria') }}">Developed by Mahmoud Gamal</a>
+                    </span>
+                </p>
 
                 @if ($__liveGateways !== [])
                     <div class="tu-ft__pay">

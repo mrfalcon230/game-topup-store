@@ -17,3 +17,4 @@
 @if (function_exists('apply_filters'))
     {!! apply_filters('theme.tokens', '') !!}
 @endif
+{!! app(\App\Addons\AddonManager::class)->apply('theme.tokens', '') !!}

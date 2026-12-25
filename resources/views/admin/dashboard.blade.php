@@ -5,9 +5,9 @@
 @section('subheading', now()->translatedFormat('l، j F Y'))
 
 @section('content')
-    {{-- الشكل الأول: كارت إحصائية. تسمية + رقم + دلتا مقابل الفترة اللي فاتت،
-         وسباركلاين ٧ أيام في الركن. أربع كروت مش نسخة من بعضها: واحد بس فيه
-         رسم، وواحد فيه لينك. --}}
+    {{-- First shape: a stat card. A label, a number, a delta against the previous
+         period, and a seven-day sparkline in the corner. The four cards are not
+         copies of each other: only one carries a chart, only one carries a link. --}}
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         @foreach (array_slice($stats, 0, 4) as $stat)
             @php($inner = view('admin.partials.stat', ['stat' => $stat]))
@@ -34,7 +34,7 @@
         </a>
     @endif
 
-    {{-- الشكل الثاني: بلوك الرسم + بلوك الحالة. --}}
+    {{-- Second shape: the chart block plus the status block. --}}
     <div class="mt-6 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <section class="block flex flex-col p-5 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -81,7 +81,7 @@
         </section>
     </div>
 
-    {{-- الشكل الثالث: صف في جدول، برأس فيه فلتر وبحث. --}}
+    {{-- Third shape: a table row, under a header that carries a filter and a search. --}}
     <section class="block mt-6">
         <div class="block__head">
             <div>

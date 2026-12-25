@@ -27,6 +27,7 @@ use PlayerVerify\Support\ProviderResult;
 final class Shop2GameProvider implements GameProvider
 {
     private const ENDPOINT = 'https://shop2game.com/api/auth/player_id_login';
+
     private const LOGIN_PAGE = 'https://shop2game.com/app/100067/idlogin';
 
     public function __construct(
@@ -34,8 +35,7 @@ final class Shop2GameProvider implements GameProvider
         private readonly string $cookie = '',
         private readonly string $clientId = '',
         private readonly int $appId = 100067,
-    ) {
-    }
+    ) {}
 
     public function name(): string
     {
@@ -54,7 +54,7 @@ final class Shop2GameProvider implements GameProvider
 
     public function lookup(string $game, string $playerId): array
     {
-        if (!ctype_digit($playerId) || strlen($playerId) < 8 || strlen($playerId) > 12) {
+        if (! ctype_digit($playerId) || strlen($playerId) < 8 || strlen($playerId) > 12) {
             return ProviderResult::fail('INVALID_INPUT', 'Free Fire UID must be 8 to 12 digits.');
         }
 
@@ -100,7 +100,7 @@ final class Shop2GameProvider implements GameProvider
         ];
 
         if ($response['error'] !== null) {
-            return ProviderResult::fail('PROVIDER_ERROR', 'shop2game: ' . $response['error'], $meta);
+            return ProviderResult::fail('PROVIDER_ERROR', 'shop2game: '.$response['error'], $meta);
         }
 
         if ($response['status'] === 429) {
@@ -115,10 +115,10 @@ final class Shop2GameProvider implements GameProvider
             );
         }
 
-        if ($response['status'] !== 200 || !is_array($response['json'])) {
+        if ($response['status'] !== 200 || ! is_array($response['json'])) {
             return ProviderResult::fail(
                 'PROVIDER_ERROR',
-                'shop2game returned HTTP ' . $response['status'] . ' without usable JSON.',
+                'shop2game returned HTTP '.$response['status'].' without usable JSON.',
                 $meta
             );
         }
@@ -153,7 +153,7 @@ final class Shop2GameProvider implements GameProvider
         foreach ($paths as $path) {
             $value = $data;
             foreach (explode('.', $path) as $segment) {
-                if (!is_array($value) || !array_key_exists($segment, $value)) {
+                if (! is_array($value) || ! array_key_exists($segment, $value)) {
                     continue 2;
                 }
                 $value = $value[$segment];

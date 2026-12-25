@@ -10,6 +10,7 @@ use App\Services\DeliveryStats;
 use App\Services\ReviewService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class StoreController extends Controller
 {
@@ -54,7 +55,6 @@ class StoreController extends Controller
                 ->orderBy('id'))
             ->paginate(24)
             ->withQueryString();
-
 
         return view('store.index', [
             'products' => $products,
@@ -114,10 +114,10 @@ class StoreController extends Controller
      * One card from each platform in turn, so a row never repeats a brand while
      * another platform is still waiting.
      *
-     * @param  \Illuminate\Support\Collection<int, Product>  $products
-     * @return \Illuminate\Support\Collection<int, Product>
+     * @param  Collection<int, Product>  $products
+     * @return Collection<int, Product>
      */
-    private function interleaveByPlatform(\Illuminate\Support\Collection $products): \Illuminate\Support\Collection
+    private function interleaveByPlatform(Collection $products): Collection
     {
         $queues = $products->groupBy('platform')->map(fn ($group) => $group->values())->all();
 

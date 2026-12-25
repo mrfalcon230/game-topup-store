@@ -36,7 +36,7 @@ final class Factory
 
         return new PlayerVerifyManager(
             $providers,
-            $cache ?? new ArrayCache(),
+            $cache ?? new ArrayCache,
             (int) ($config['cache_ttl'] ?? 600),
             (int) ($config['negative_ttl'] ?? 300),
             (string) ($config['cache_prefix'] ?? 'player_verify'),

@@ -14,7 +14,7 @@ final class ArrayCache implements CacheStore
 
     public function get(string $key): mixed
     {
-        if (!isset($this->items[$key])) {
+        if (! isset($this->items[$key])) {
             return null;
         }
 

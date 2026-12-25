@@ -1,23 +1,26 @@
 <?php
 
 use App\Exceptions\DomainException;
+use App\Http\Middleware\AlertOnServerErrors;
 use App\Http\Middleware\CacheStorefrontPage;
+use App\Http\Middleware\CaptureAuditContext;
 use App\Http\Middleware\EnsureApiScope;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\MaintenanceMode;
-use App\Http\Middleware\AlertOnServerErrors;
-use App\Http\Middleware\CaptureAuditContext;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackVisit;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 // `expose_php = Off` in docker/php.ini does this for the container, but a host
 // that runs its own php.ini would still announce the PHP version in every
@@ -46,7 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // stack: an exception thrown in a route is rendered to a 500 response
         // by the routing pipeline, so a global middleware never sees it.
         $middleware->web(append: [
-            \App\Http\Middleware\SetLocale::class,
+            SetLocale::class,
             MaintenanceMode::class,
             CaptureAuditContext::class,
             AlertOnServerErrors::class,
@@ -68,6 +71,42 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A screen of the installer must never come back as a white page or a
+        // stack trace. Whatever breaks, the person gets one sentence and the
+        // path of the log with the details.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! $request->is('install', 'install/*')) {
+                return null;
+            }
+
+            if ($e instanceof ValidationException
+                || $e instanceof HttpResponseException) {
+                return null;
+            }
+
+            if ($e instanceof HttpExceptionInterface
+                && $e->getStatusCode() < 500) {
+                return null;
+            }
+
+            report($e);
+
+            $message = config('app.debug')
+                ? get_class($e).': '.$e->getMessage()
+                : 'حصلت مشكلة مش متوقعة أثناء التثبيت. التفاصيل الكاملة في storage/logs/laravel.log.';
+
+            try {
+                return response()->view('install.error', ['message' => $message], 500);
+            } catch (Throwable) {
+                return response(
+                    '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'
+                    .'<body style="font-family:Tahoma;padding:32px"><h1>التثبيت وقف</h1><p>'
+                    .e($message).'</p><p>التفاصيل في storage/logs/laravel.log</p></body></html>',
+                    500
+                );
+            }
+        });
+
         // Every API error comes back in one shape: {message, errors?}.
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
 

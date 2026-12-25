@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\OrderStatus;
+use App\Exceptions\InvalidOrderTransitionException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Services\OrderService;
 use App\Services\PaymentService;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
@@ -58,10 +61,10 @@ class OrderController extends Controller
      */
     public function markShipped(Order $order): RedirectResponse
     {
-        abort_unless($order->status->canTransitionTo(\App\Enums\OrderStatus::Fulfilled), 403);
+        abort_unless($order->status->canTransitionTo(OrderStatus::Fulfilled), 403);
 
         $order->forceFill([
-            'status' => \App\Enums\OrderStatus::Fulfilled,
+            'status' => OrderStatus::Fulfilled,
             'fulfilled_by' => auth()->id(),
             'fulfilled_at' => now(),
             'fulfilment_note' => 'اتشحن على حسابك.',
@@ -80,7 +83,7 @@ class OrderController extends Controller
         $data = $request->validate(['note' => ['required', 'string', 'max:200']]);
 
         $order->forceFill([
-            'status' => \App\Enums\OrderStatus::Processing,
+            'status' => OrderStatus::Processing,
             'fulfilment_note' => $data['note'],
         ])->save();
 
@@ -93,7 +96,7 @@ class OrderController extends Controller
      * account. Until this is pressed the order carries the red "unconfirmed"
      * badge, because an automatic check could not confirm it.
      */
-    public function verifyPlayerId(Order $order, \App\Models\OrderItem $item): RedirectResponse
+    public function verifyPlayerId(Order $order, OrderItem $item): RedirectResponse
     {
         abort_unless($item->order_id === $order->id, 404);
 
@@ -130,7 +133,7 @@ class OrderController extends Controller
     {
         try {
             $orders->cancel($order);
-        } catch (\App\Exceptions\InvalidOrderTransitionException $e) {
+        } catch (InvalidOrderTransitionException $e) {
             return redirect()->route('admin.orders.show', $order)->withErrors(['order' => $e->getMessage()]);
         }
 
@@ -146,7 +149,7 @@ class OrderController extends Controller
     {
         try {
             $orders->refund($order);
-        } catch (\App\Exceptions\InvalidOrderTransitionException $e) {
+        } catch (InvalidOrderTransitionException $e) {
             return redirect()->route('admin.orders.show', $order)->withErrors(['order' => $e->getMessage()]);
         }
 

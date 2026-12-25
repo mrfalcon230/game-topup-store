@@ -9,6 +9,7 @@ use App\Suppliers\SupplierAdapterManager;
 use App\Suppliers\SupplierSyncService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 /**
@@ -80,7 +81,7 @@ class SupplierController extends Controller
         } catch (\Throwable $e) {
             // The provider's exception text carries paths and response bodies.
             // The admin gets a sentence; the detail goes to the log.
-            \Illuminate\Support\Facades\Log::warning('supplier preview failed', ['error' => $e->getMessage()]);
+            Log::warning('supplier preview failed', ['error' => $e->getMessage()]);
 
             return response()->json(['message' => 'مقدرناش نجيب الأسعار من المورد. جرّب تاني أو راجع إعداداته.', 'code' => 'preview_failed'], 422);
         }

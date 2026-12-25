@@ -61,17 +61,41 @@ case "$driver" in
             exit 1
         fi
 
+        # A key missing from .env is the normal case, not an error: the client
+        # has its own defaults and an empty --port makes mysqldump refuse to
+        # start at all.
+        host="$(env_value DB_HOST)"
+        port="$(env_value DB_PORT)"
+        user="$(env_value DB_USERNAME)"
+        name="$(env_value DB_DATABASE)"
+
+        host="${host:-127.0.0.1}"
+        port="${port:-3306}"
+        user="${user:-root}"
+        name="${name:-topup}"
+
         file="$target/backup-$stamp.sql.gz"
 
-        MYSQL_PWD="$(env_value DB_PASSWORD)" mysqldump \
-            --host="$(env_value DB_HOST)" \
-            --port="$(env_value DB_PORT)" \
-            --user="$(env_value DB_USERNAME)" \
-            --single-transaction --quick --routines --events \
-            "$(env_value DB_DATABASE)" | gzip -9 > "$file"
+        if ! MYSQL_PWD="$(env_value DB_PASSWORD)" mysqldump \
+            --host="$host" --port="$port" --user="$user" \
+            --single-transaction --quick --no-tablespaces --routines --events \
+            "$name" | gzip -9 > "$file"; then
+            rm -f "$file"
+            echo "mysqldump فشل، مفيش نسخة اتكتبت. اتأكد من بيانات الاتصال في .env." >&2
+            exit 1
+        fi
 
         if ! gzip -t "$file"; then
+            rm -f "$file"
             echo "النسخة مضغوطة بشكل غلط." >&2
+            exit 1
+        fi
+
+        # An empty dump is a gzip of nothing: it passes gzip -t and restores to
+        # an empty database, so it has to be caught here.
+        if [ "$(gzip -dc "$file" | wc -c)" -lt 1000 ]; then
+            rm -f "$file"
+            echo "النسخة فاضية، مش هتنفع للاستعادة." >&2
             exit 1
         fi
         ;;

@@ -8,6 +8,7 @@ use App\Models\CurrencyRate;
 use App\Support\Money;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -204,7 +205,7 @@ class CurrencyService
         try {
             $response = Http::timeout(10)->get('https://open.er-api.com/v6/latest/'.$base->value);
         } catch (Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('currency feed failed', ['error' => $e->getMessage()]);
+            Log::warning('currency feed failed', ['error' => $e->getMessage()]);
 
             return ['ok' => false, 'message' => 'تعذّر الوصول إلى خدمة أسعار الصرف الآن. الأسعار القديمة سارية كما هي.', 'updated' => 0];
         }

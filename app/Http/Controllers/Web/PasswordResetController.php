@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\PasswordChangedNotification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,7 +71,7 @@ final class PasswordResetController extends Controller
                 ->when(session()->getId(), fn ($query, $id) => $query->where('id', '!=', $id))
                 ->delete();
 
-            $user->notify(new \App\Notifications\PasswordChangedNotification);
+            $user->notify(new PasswordChangedNotification);
         });
 
         if ($status === Password::PASSWORD_RESET) {

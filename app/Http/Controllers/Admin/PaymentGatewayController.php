@@ -9,6 +9,7 @@ use App\Payments\UnverifiedGateway;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class PaymentGatewayController extends Controller
@@ -100,7 +101,7 @@ class PaymentGatewayController extends Controller
                 'last_error' => 'فشل اختبار الاتصال — التفاصيل في سجل العمليات.',
             ])->save();
 
-            \Illuminate\Support\Facades\Log::warning('gateway test failed', ['error' => $e->getMessage()]);
+            Log::warning('gateway test failed', ['error' => $e->getMessage()]);
 
             return back()->with('error', 'فشل الاتصال بالبوابة. راجع المفاتيح، والتفاصيل في سجل العمليات.');
         }

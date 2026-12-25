@@ -66,6 +66,6 @@ final class AuditContext
     /** For a job or a command that acts on purpose: "the system did this". */
     public static function system(): self
     {
-        return new self();
+        return new self;
     }
 }

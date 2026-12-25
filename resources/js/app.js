@@ -94,6 +94,24 @@ document.addEventListener('click', (event) => {
         header?.querySelector('[data-cats-toggle]')?.setAttribute('aria-expanded', 'false');
     }
 
+    const themeToggle = event.target.closest('[data-theme-toggle]');
+
+    if (themeToggle) {
+        const root = document.documentElement;
+        // Light and dark inside the family the shop was set to: a bright shop
+        // turns neon, not premium.
+        const next = root.dataset.theme === root.dataset.themeDark ? root.dataset.themeLight : root.dataset.themeDark;
+
+        root.dataset.theme = next;
+        try {
+            localStorage.setItem('tu.mode', next === root.dataset.themeDark ? 'dark' : 'light');
+        } catch (e) {
+            // Storage disabled: the choice lasts for this page only.
+        }
+
+        return;
+    }
+
     const adminToggle = event.target.closest('[data-admin-menu-toggle]');
 
     if (adminToggle) {

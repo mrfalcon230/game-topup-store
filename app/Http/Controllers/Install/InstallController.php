@@ -8,9 +8,9 @@ use App\Installer\DatabaseProbe;
 use App\Installer\EnvFile;
 use App\Installer\Installer;
 use App\Installer\Requirements;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -545,7 +545,7 @@ class InstallController extends Controller
         try {
             Installer::applyEnvDatabase();
 
-            return \App\Models\Product::query()->count();
+            return Product::query()->count();
         } catch (\Throwable) {
             return 0;
         }

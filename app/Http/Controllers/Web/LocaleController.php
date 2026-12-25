@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\SetLocale;
+use App\Support\Locales;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -12,7 +12,7 @@ final class LocaleController extends Controller
 {
     public function update(Request $request, string $locale): RedirectResponse
     {
-        abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 404);
+        abort_unless(Locales::supported($locale), 404);
 
         $request->session()->put('locale', $locale);
 

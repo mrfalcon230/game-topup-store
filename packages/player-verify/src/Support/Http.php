@@ -19,8 +19,7 @@ final class Http
     public function __construct(
         private readonly int $timeoutSeconds = 6,
         private readonly string $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    ) {
-    }
+    ) {}
 
     public function setCookie(string $name, string $value): void
     {
@@ -68,7 +67,7 @@ final class Http
             'headers' => [],
         ];
 
-        if (!function_exists('curl_init')) {
+        if (! function_exists('curl_init')) {
             $result['error'] = 'php-curl is not available on this server';
 
             return $result;
@@ -107,14 +106,14 @@ final class Http
             if ($value === null || $value === '') {
                 continue;
             }
-            $headerLines[] = $name . ': ' . $value;
+            $headerLines[] = $name.': '.$value;
         }
         if ($this->cookies !== []) {
             $pairs = [];
             foreach ($this->cookies as $name => $value) {
-                $pairs[] = $name . '=' . $value;
+                $pairs[] = $name.'='.$value;
             }
-            $headerLines[] = 'Cookie: ' . implode('; ', $pairs);
+            $headerLines[] = 'Cookie: '.implode('; ', $pairs);
         }
         $options[CURLOPT_HTTPHEADER] = $headerLines;
 

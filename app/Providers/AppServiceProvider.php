@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\ContactController;
 use App\Models\Category;
 use App\Models\PaymentGatewaySetting;
 use App\Models\Product;
@@ -13,6 +15,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use PlayerVerify\Contracts\PlayerIdVerifier;
+use PlayerVerify\Factory;
+use PlayerVerify\Laravel\LaravelCache;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,10 +42,10 @@ class AppServiceProvider extends ServiceProvider
         // Bound here rather than through the package's own service provider:
         // this app discovers packages from composer's installed.json, and the
         // tree is vendored by hand, so discovery never sees it.
-        $this->app->singleton(\PlayerVerify\Contracts\PlayerIdVerifier::class, function ($app) {
-            return \PlayerVerify\Factory::make(
+        $this->app->singleton(PlayerIdVerifier::class, function ($app) {
+            return Factory::make(
                 (array) $app['config']->get('player-verify', []),
-                new \PlayerVerify\Laravel\LaravelCache($app['cache']->store()),
+                new LaravelCache($app['cache']->store()),
             );
         });
 
@@ -121,7 +126,7 @@ class AppServiceProvider extends ServiceProvider
             ->by($request->ip())
             ->response(fn (Request $request) => $request->expectsJson()
                 ? response()->json(['message' => 'حاولت تسجل حسابات كتير من نفس الجهاز. استنى ساعة وجرب تاني.'], 429)
-                : app(\App\Http\Controllers\Web\AuthController::class)->throttledRegister($request)));
+                : app(AuthController::class)->throttledRegister($request)));
 
         // The contact form is open to strangers, so it is capped per address;
         // the reply is the same message a real sender would see.
@@ -129,7 +134,7 @@ class AppServiceProvider extends ServiceProvider
             ->by($request->ip())
             ->response(fn (Request $request) => $request->expectsJson()
                 ? response()->json(['message' => 'بعتنلنا رسايل كتير من نفس الجهاز. استنى شوية وجرب تاني.'], 429)
-                : app(\App\Http\Controllers\Web\ContactController::class)->throttled($request)));
+                : app(ContactController::class)->throttled($request)));
 
         // The player-ID check spends a provider call each time. Twenty a minute
         // covers a buyer fixing a typo and stops the endpoint being a free

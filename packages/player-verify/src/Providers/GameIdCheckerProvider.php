@@ -29,8 +29,7 @@ final class GameIdCheckerProvider implements GameProvider
         private readonly string $apiKey = '',
         private readonly string $baseUrl = 'https://gameidchecker.com',
         private readonly string $rapidApiHost = '',
-    ) {
-    }
+    ) {}
 
     public function name(): string
     {
@@ -59,10 +58,10 @@ final class GameIdCheckerProvider implements GameProvider
             $headers['X-RapidAPI-Key'] = $this->apiKey;
             $headers['X-RapidAPI-Host'] = $this->rapidApiHost;
         } else {
-            $headers['Authorization'] = 'Bearer ' . $this->apiKey;
+            $headers['Authorization'] = 'Bearer '.$this->apiKey;
         }
 
-        $response = $this->http->postJson(rtrim($this->baseUrl, '/') . '/check', [
+        $response = $this->http->postJson(rtrim($this->baseUrl, '/').'/check', [
             'game' => $game === 'pubgmobile' ? 'pubgm' : 'freefire',
             'player_id' => $playerId,
         ], $headers);
@@ -70,15 +69,15 @@ final class GameIdCheckerProvider implements GameProvider
         $meta = ['http' => $response['status'], 'ms' => $response['ms'], 'error' => $response['error']];
 
         if ($response['error'] !== null) {
-            return ProviderResult::fail('PROVIDER_ERROR', 'GameIDChecker: ' . $response['error'], $meta);
+            return ProviderResult::fail('PROVIDER_ERROR', 'GameIDChecker: '.$response['error'], $meta);
         }
 
         if ($response['status'] === 429) {
             return ProviderResult::fail('RATE_LIMITED', 'GameIDChecker rate limit reached.', $meta);
         }
 
-        if (!is_array($response['json'])) {
-            return ProviderResult::fail('PROVIDER_ERROR', 'GameIDChecker returned a non-JSON answer (HTTP ' . $response['status'] . ').', $meta);
+        if (! is_array($response['json'])) {
+            return ProviderResult::fail('PROVIDER_ERROR', 'GameIDChecker returned a non-JSON answer (HTTP '.$response['status'].').', $meta);
         }
 
         $data = $response['json'];
@@ -105,6 +104,6 @@ final class GameIdCheckerProvider implements GameProvider
             return ProviderResult::fail('NOT_CONFIGURED', 'GameIDChecker rejected the API key.', $meta);
         }
 
-        return ProviderResult::fail('PROVIDER_ERROR', 'GameIDChecker error: ' . $error, $meta);
+        return ProviderResult::fail('PROVIDER_ERROR', 'GameIDChecker error: '.$error, $meta);
     }
 }

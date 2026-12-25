@@ -32,6 +32,7 @@ use PlayerVerify\Support\ProviderResult;
 final class MidasbuyProvider implements GameProvider
 {
     private const ENDPOINT = 'https://www.midasbuy.com/interface/getCharac';
+
     private const DEFAULT_REFERER = 'https://www.midasbuy.com/common-sdk?id=playerid_enter&appid=1450015065&country=bd&removeIframeBeforeLoad=true&from=self.midasbuy_saas&lang=en&shopcode=midasbuy';
 
     public function __construct(
@@ -43,8 +44,7 @@ final class MidasbuyProvider implements GameProvider
         private readonly string $appId = '1450015065',
         private readonly string $zoneId = '1',
         private readonly string $referer = self::DEFAULT_REFERER,
-    ) {
-    }
+    ) {}
 
     public function name(): string
     {
@@ -63,18 +63,18 @@ final class MidasbuyProvider implements GameProvider
 
     public function lookup(string $game, string $playerId): array
     {
-        if (!function_exists('openssl_encrypt')) {
+        if (! function_exists('openssl_encrypt')) {
             return ProviderResult::fail('NOT_CONFIGURED', 'PHP OpenSSL extension is missing.');
         }
 
-        if (!ctype_xdigit($this->keyHex) || strlen($this->keyHex) !== 64 || strlen($this->iv) !== 16 || $this->ctoken === '') {
+        if (! ctype_xdigit($this->keyHex) || strlen($this->keyHex) !== 64 || strlen($this->iv) !== 16 || $this->ctoken === '') {
             return ProviderResult::fail(
                 'NOT_CONFIGURED',
                 'Midasbuy needs a 64-hex key, a 16-byte IV and a ctoken. Set them in .env or disable this driver.'
             );
         }
 
-        if (!ctype_digit($playerId) || strlen($playerId) < 6 || strlen($playerId) > 14) {
+        if (! ctype_digit($playerId) || strlen($playerId) < 6 || strlen($playerId) > 14) {
             return ProviderResult::fail('INVALID_INPUT', 'PUBG Mobile player ID must be numeric.');
         }
 
@@ -85,13 +85,13 @@ final class MidasbuyProvider implements GameProvider
             'openid' => $playerId,
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        if (!is_string($plaintext)) {
+        if (! is_string($plaintext)) {
             return ProviderResult::fail('PROVIDER_ERROR', 'Could not build the Midasbuy payload.');
         }
 
         $encrypted = openssl_encrypt($plaintext, 'aes-256-cbc', hex2bin($this->keyHex), OPENSSL_RAW_DATA, $this->iv);
 
-        if (!is_string($encrypted)) {
+        if (! is_string($encrypted)) {
             return ProviderResult::fail('PROVIDER_ERROR', 'Could not encrypt the Midasbuy payload.');
         }
 
@@ -114,14 +114,14 @@ final class MidasbuyProvider implements GameProvider
         $meta = ['http' => $response['status'], 'ms' => $response['ms'], 'error' => $response['error']];
 
         if ($response['error'] !== null) {
-            return ProviderResult::fail('PROVIDER_ERROR', 'Midasbuy: ' . $response['error'], $meta);
+            return ProviderResult::fail('PROVIDER_ERROR', 'Midasbuy: '.$response['error'], $meta);
         }
 
         if ($response['status'] === 429) {
             return ProviderResult::fail('RATE_LIMITED', 'Midasbuy rate limit reached.', $meta);
         }
 
-        if (!is_array($response['json'])) {
+        if (! is_array($response['json'])) {
             return ProviderResult::fail('PROVIDER_ERROR', 'Midasbuy returned a non-JSON answer.', $meta);
         }
 

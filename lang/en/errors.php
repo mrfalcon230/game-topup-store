@@ -1,0 +1,30 @@
+<?php
+
+/** Same keys as lang/ar/errors.php. */
+return [
+    'not_found_title' => 'This page does not exist',
+    'not_found_lead' => 'The link you opened does not exist, or it has moved. Start from the home page or search for the card you want.',
+    'forbidden_title' => 'You are not allowed in here',
+    'forbidden_lead' => 'This page belongs to another account. Sign in with your account, and if you should have access, tell us.',
+    'server_title' => 'Something went wrong on our side',
+    'server_lead' => 'This error is ours, not yours. Try reloading the page, and if it stays the same, write to us from the contact page.',
+    'home' => 'Home',
+    'cart' => 'Cart',
+    'contact' => 'Contact us',
+    'foot' => 'Topup — game cards and digital subscriptions',
+    'expired_title' => 'This page has expired',
+    'expired_lead' => 'It stayed open too long. Go back to the previous page and send it again.',
+    'expired_cta' => 'Go to the store',
+    'throttled_title' => 'Please wait a moment',
+    'throttled_lead' => 'There have been many attempts in a short time. Try again in a minute.',
+    'throttled_cta' => 'Back to the store',
+    'maintenance_title' => 'The site is under maintenance',
+    'maintenance_message' => 'We are updating something in the store. Orders already paid are unaffected, and your codes are safe.',
+    'maintenance_eta' => 'Back around',
+    'maintenance_urgent' => 'Need something urgent?',
+    'maintenance_contact' => 'Tell us',
+    'maintenance_after' => 'and we will reply as soon as we are back.',
+    'confirm_title' => 'Are you sure?',
+    'confirm_cancel' => 'Cancel',
+    'confirm_ok' => 'Yes, continue',
+];

@@ -21,7 +21,6 @@ return [
     ],
 
     'footer' => [
-        'developer_aria' => 'Mahmoud Gamal on WhatsApp',
         'shop' => 'Shop',
         'account' => 'My account',
         'orders' => 'My orders',

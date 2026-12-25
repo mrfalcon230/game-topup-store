@@ -12,7 +12,7 @@ final class PlayerVerifyServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../../config/player-verify.php', 'player-verify');
+        $this->mergeConfigFrom(__DIR__.'/../../config/player-verify.php', 'player-verify');
 
         $this->app->singleton(PlayerIdVerifier::class, function ($app) {
             return Factory::make(
@@ -27,7 +27,7 @@ final class PlayerVerifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->publishes([
-            __DIR__ . '/../../config/player-verify.php' => config_path('player-verify.php'),
+            __DIR__.'/../../config/player-verify.php' => config_path('player-verify.php'),
         ], 'player-verify-config');
     }
 }

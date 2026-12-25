@@ -33,7 +33,7 @@ container deploy survives a stale `public/build`.
 4. `APP_KEY` and `ADMIN_PASSWORD` are `generateValue: true`: Render makes them
    once and keeps them. Read the admin password from the dashboard; it is never
    in the repo, a log or this document.
-5. Deploy. First boot takes a minute: migrate, seed 262 products and the admin
+5. Deploy. First boot takes a minute: migrate, seed 277 products and the admin
    user, then cache config/routes/views.
 
 Health check: `/up` answers 200 when the app is up.

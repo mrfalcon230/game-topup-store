@@ -42,8 +42,7 @@ final class PlayerVerifyManager implements PlayerIdVerifier
         private readonly int $negativeTtl = 300,
         private readonly string $cachePrefix = 'player_verify',
         private readonly int $unverifiedTtl = 60,
-    ) {
-    }
+    ) {}
 
     public function verify(string $game, string $playerId): array
     {
@@ -54,11 +53,11 @@ final class PlayerVerifyManager implements PlayerIdVerifier
             return $this->answer(false, null, null, null, 'INVALID_INPUT', 'Unknown game.', false, []);
         }
 
-        if (!ctype_digit($playerId) || strlen($playerId) < 6 || strlen($playerId) > 15) {
+        if (! ctype_digit($playerId) || strlen($playerId) < 6 || strlen($playerId) > 15) {
             return $this->answer(false, null, null, null, 'INVALID_INPUT', 'Player ID must be 6 to 15 digits.', false, []);
         }
 
-        $cacheKey = $this->cachePrefix . ':' . $game . ':' . $playerId;
+        $cacheKey = $this->cachePrefix.':'.$game.':'.$playerId;
         $cached = $this->cache->get($cacheKey);
 
         if (is_array($cached) && isset($cached['found'])) {
@@ -71,7 +70,7 @@ final class PlayerVerifyManager implements PlayerIdVerifier
         $negativeVerdict = null;
 
         foreach ($this->providers as $provider) {
-            if (!in_array($game, $provider->games(), true)) {
+            if (! in_array($game, $provider->games(), true)) {
                 continue;
             }
 
@@ -82,7 +81,7 @@ final class PlayerVerifyManager implements PlayerIdVerifier
                     'code' => 'PROVIDER_ERROR',
                     'nickname' => null,
                     'region' => null,
-                    'message' => $provider->name() . ': ' . $e->getMessage(),
+                    'message' => $provider->name().': '.$e->getMessage(),
                     'meta' => [],
                 ];
             }

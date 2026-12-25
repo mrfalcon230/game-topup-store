@@ -33,8 +33,7 @@ final class EvogamestoreProvider implements GameProvider
         private readonly Http $http,
         private readonly string $apiKey = '',
         private readonly string $baseUrl = 'https://gamecheck.evogamestore.com',
-    ) {
-    }
+    ) {}
 
     public function name(): string
     {
@@ -57,11 +56,11 @@ final class EvogamestoreProvider implements GameProvider
             return ProviderResult::fail('NOT_CONFIGURED', 'No API key set for the evogamestore driver.');
         }
 
-        if (!isset(self::GAME_MAP[$game])) {
+        if (! isset(self::GAME_MAP[$game])) {
             return ProviderResult::fail('NOT_CONFIGURED', 'This game is not mapped for evogamestore.');
         }
 
-        $response = $this->http->postJson(rtrim($this->baseUrl, '/') . '/api/v1/check', [
+        $response = $this->http->postJson(rtrim($this->baseUrl, '/').'/api/v1/check', [
             'game' => self::GAME_MAP[$game],
             'user_id' => $playerId,
         ], [
@@ -77,7 +76,7 @@ final class EvogamestoreProvider implements GameProvider
         ];
 
         if ($response['error'] !== null) {
-            return ProviderResult::fail('PROVIDER_ERROR', 'GameCheck: ' . $response['error'], $meta);
+            return ProviderResult::fail('PROVIDER_ERROR', 'GameCheck: '.$response['error'], $meta);
         }
 
         if ($response['status'] === 429) {
@@ -88,8 +87,8 @@ final class EvogamestoreProvider implements GameProvider
             return ProviderResult::fail('NOT_CONFIGURED', 'GameCheck rejected the API key.', $meta);
         }
 
-        if (!is_array($response['json'])) {
-            return ProviderResult::fail('PROVIDER_ERROR', 'GameCheck returned a non-JSON answer (HTTP ' . $response['status'] . ').', $meta);
+        if (! is_array($response['json'])) {
+            return ProviderResult::fail('PROVIDER_ERROR', 'GameCheck returned a non-JSON answer (HTTP '.$response['status'].').', $meta);
         }
 
         $data = $response['json'];
@@ -113,7 +112,7 @@ final class EvogamestoreProvider implements GameProvider
 
         return ProviderResult::fail(
             'PROVIDER_ERROR',
-            'GameCheck could not answer: ' . ($data['message'] ?? 'temporary failure'),
+            'GameCheck could not answer: '.($data['message'] ?? 'temporary failure'),
             $meta
         );
     }

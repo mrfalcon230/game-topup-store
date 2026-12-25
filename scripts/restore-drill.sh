@@ -58,17 +58,36 @@ case "$backup" in
         fi
 
         export MYSQL_PWD="$(env_value DB_PASSWORD)"
+        # The client's own defaults, because a key left out of .env is normal.
         host="$(env_value DB_HOST)"
         port="$(env_value DB_PORT)"
         user="$(env_value DB_USERNAME)"
+        host="${host:-127.0.0.1}"
+        port="${port:-3306}"
+        user="${user:-root}"
         scratch_db="topup_drill"
 
-        mysql -h "$host" -P "${port:-3306}" -u "$user" \
-            -e "DROP DATABASE IF EXISTS \`$scratch_db\`; CREATE DATABASE \`$scratch_db\`;"
-        gzip -dc "$backup" | mysql -h "$host" -P "${port:-3306}" -u "$user" "$scratch_db"
+        if ! mysql -h "$host" -P "${port:-3306}" -u "$user" \
+            -e "DROP DATABASE IF EXISTS \`$scratch_db\`; CREATE DATABASE \`$scratch_db\`;" 2>/dev/null; then
+            echo "الدرل محتاج قاعدة مؤقتة اسمها $scratch_db والصلاحية عليها." >&2
+            echo "على سيرفر الإنتاج: CREATE DATABASE $scratch_db; GRANT ALL ON $scratch_db.* TO '$user';" >&2
+            echo "أو نادى السكربت بمستخدم عنده صلاحية إنشاء قواعد." >&2
+            exit 1
+        fi
+
+        if ! gzip -t "$backup" 2>/dev/null; then
+            echo "DRILL FAILED: الملف المضغوط تالف، مش نسخة تنفع للاستعادة" >&2
+            exit 1
+        fi
+
+        if ! gzip -dc "$backup" | mysql -h "$host" -P "${port:-3306}" -u "$user" "$scratch_db"; then
+            echo "DRILL FAILED: الاستعادة نفسها فشلت (الملف ناقص أو المستخدم مالوش صلاحية)" >&2
+            exit 1
+        fi
 
         reader="$scratch_db"
         original="$(env_value DB_DATABASE)"
+        original="${original:-topup}"
         echo "تمت الاستعادة في قاعدة: $scratch_db"
         ;;
 
@@ -106,4 +125,32 @@ if [ "$restored" != "$source_tables" ]; then
 fi
 
 count="$(echo "$restored" | wc -w)"
-echo "DRILL PASSED: $count جدول مطابق، $seconds ثانية"
+
+# Same tables is not the same data: a dump can restore the schema and lose the
+# rows. These are the tables an order lives in, so their counts have to match.
+if [ "$engine" = "mysql" ]; then
+    row_counts() {
+        local db="$1"
+        local total=0
+        for table in products product_codes orders users wallets wallet_transactions; do
+            local rows
+            rows="$(mysql -h "$host" -P "$port" -u "$user" -N -B \
+                -e "SELECT COUNT(*) FROM \`$db\`.\`$table\`;" 2>/dev/null || echo "?")"
+            total=$((total + ${rows:-0}))
+        done
+        echo "$total"
+    }
+
+    live_rows="$(row_counts "$original")"
+    restored_rows="$(row_counts "$reader")"
+
+    if [ "$live_rows" != "$restored_rows" ]; then
+        echo "DRILL FAILED: نفس الجداول وعدد صفوف مختلف" >&2
+        echo "المصدر: $live_rows صف، المستعاد: $restored_rows صف (products, product_codes, orders, users, wallets, wallet_transactions)" >&2
+        exit 1
+    fi
+
+    echo "DRILL PASSED: $count جدول مطابق، $restored_rows صف في الجداول الأساسية، $seconds ثانية"
+else
+    echo "DRILL PASSED: $count جدول مطابق، $seconds ثانية"
+fi

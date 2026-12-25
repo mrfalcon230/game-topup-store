@@ -6,11 +6,25 @@
 @php
     // The theme is one attribute on <html>; every colour comes from its token
     // file. ?theme= exists for the admin preview only.
-    $__themes = array_keys(config('themes.available', []));
+    $__all = config('themes.available', []);
+    $__themes = array_keys($__all);
     $__theme = $theme ?? request()->query('theme') ?? \App\Models\Setting::get('theme', config('themes.default', 'classic'));
     $__theme = in_array($__theme, $__themes, true) ? $__theme : config('themes.default', 'classic');
+
+    // The visitor may switch light and dark; the family the shop was set to is
+    // the one they stay in, so a bright shop turns neon, not premium.
+    $__family = $__all[$__theme]['family'] ?? 'classic';
+    $__pair = ['light' => null, 'dark' => null];
+    foreach ($__all as $__key => $__meta) {
+        if (($__meta['family'] ?? 'classic') === $__family) {
+            $__pair[$__meta['mode'] ?? 'light'] = $__key;
+        }
+    }
+    $__pair['light'] ??= $__theme;
+    $__pair['dark'] ??= $__theme;
 @endphp
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ $__theme }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ config('app.dir', \App\Support\Locales::isRtl(app()->getLocale()) ? 'rtl' : 'ltr') }}"
+      data-theme="{{ $__theme }}" data-theme-light="{{ $__pair['light'] }}" data-theme-dark="{{ $__pair['dark'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,6 +71,10 @@
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Before the first paint: a saved choice, else the device's own. Without
+         this the page paints the admin's theme and then swaps, which is a
+         flash and a layout shift. --}}
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">try{var r=document.documentElement,s=localStorage.getItem('tu.mode'),m=s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=m==='dark'?r.dataset.themeDark:r.dataset.themeLight;}catch(e){}</script>
     @include('partials.theme-tokens')
     {{-- The saved theme is applied before the first paint by a file the CSP
          allows (script-src 'self'), not by an inline script it would block. --}}
@@ -147,13 +165,18 @@
                 {{-- Arabic / English. A real link, so it works before any script
                      and can be opened in a new tab. --}}
                 <div class="tu-locale" role="group" aria-label="{{ __('shop.nav.language') }}">
-                    @foreach (['ar' => __('pages.layout.locale_ar'), 'en' => __('pages.layout.locale_en')] as $__code => $__label)
+                    @foreach (\App\Support\Locales::codes() as $__code)
                         <a href="{{ route('locale.update', $__code) }}"
                            class="tu-locale__opt {{ app()->getLocale() === $__code ? 'is-on' : '' }}"
                            hreflang="{{ $__code }}"
-                           @if (app()->getLocale() === $__code) aria-current="true" @endif>{{ $__label }}</a>
+                           @if (app()->getLocale() === $__code) aria-current="true" @endif>{{ \App\Support\Locales::name($__code) }}</a>
                     @endforeach
                 </div>
+
+                <button type="button" class="tu-ic tu-theme" aria-label="{{ __('shop.nav.theme') }}" data-theme-toggle>
+                    <svg class="tu-theme__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+                    <svg class="tu-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+                </button>
 
                 <a href="{{ route('cart.index') }}" class="tu-ic tu-cart" aria-label="{{ __('shop.nav.cart') }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h8.3a2 2 0 0 0 1.9-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>

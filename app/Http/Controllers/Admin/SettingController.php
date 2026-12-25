@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Currency;
 use App\Http\Controllers\Controller;
+use App\Models\CurrencyRate;
 use App\Models\PaymentGatewaySetting;
 use App\Models\Setting;
 use App\Payments\PaymentGatewayManager;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class SettingController extends Controller
 {
@@ -47,6 +49,29 @@ class SettingController extends Controller
             'gateways' => $rows,
             'currencies' => Currency::cases(),
         ]);
+    }
+
+    /**
+     * Re-express every rate against the new base, the same way the currencies
+     * screen does it: the numbers on the storefront keep meaning the same thing.
+     */
+    private function moveBaseCurrency(string $code): void
+    {
+        $row = CurrencyRate::query()->where('code', $code)->first();
+
+        if ($row === null || $row->is_base) {
+            return;
+        }
+
+        $factor = (float) ($row->rate ?: 1);
+
+        foreach (CurrencyRate::query()->get() as $other) {
+            $other->forceFill(['rate' => (float) $other->rate / $factor, 'is_base' => false])->save();
+        }
+
+        $row->forceFill(['rate' => 1, 'is_base' => true, 'enabled' => true])->save();
+
+        Cache::forget('currency-rates');
     }
 
     /**
@@ -117,6 +142,10 @@ class SettingController extends Controller
         foreach ($values as $key => $value) {
             Setting::put($key, (string) $value);
         }
+
+        // The base currency is what the prices are stored and converted in, so
+        // the field on this screen has to move it, not just record a wish.
+        $this->moveBaseCurrency($values['default_currency']);
 
         if ($touchesGateways) {
             foreach ($known as $key) {

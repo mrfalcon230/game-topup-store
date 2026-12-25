@@ -24,7 +24,6 @@ return [
     ],
 
     'footer' => [
-        'developer_aria' => 'Mahmoud Gamal على واتساب',
         'shop' => 'المتجر',
         'account' => 'حسابي',
         'orders' => 'طلباتي',

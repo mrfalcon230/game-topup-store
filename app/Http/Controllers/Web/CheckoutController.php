@@ -11,6 +11,7 @@ use App\Services\PaymentService;
 use App\Services\WalletService;
 use App\Support\Money;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -163,7 +164,7 @@ class CheckoutController extends Controller
             }
 
             throw $e;
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             // SQLite allows one writer at a time. A burst of checkouts that
             // outlives the busy timeout lands here: the shopper gets a sentence
             // and their cart, not a 500 page.

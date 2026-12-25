@@ -17,18 +17,22 @@ export default {
                 // Neutrals. 500/700/900 are the values the storefront shipped
                 // with; the rest of the ramp is filled around them so every
                 // step of the skill's neutral scale exists as a token.
+                // The neutral ramp is a role, not a fixed colour: each theme
+                // defines --ink-50..950 and 50 is always the surface and 950
+                // always the strongest contrast, so one utility reads right on
+                // a white card and on a near-black one.
                 ink: {
-                    50: '#f6f7f9',
-                    100: '#eceef2',
-                    200: '#dde1e8',
-                    300: '#c3c9d4',
-                    400: '#8d97a7',
-                    500: '#5b6472',
-                    600: '#464f5c',
-                    700: '#333b47',
-                    800: '#222932',
-                    900: '#141a22',
-                    950: '#0b0f15',
+                    50: 'rgb(var(--ink-50) / <alpha-value>)',
+                    100: 'rgb(var(--ink-100) / <alpha-value>)',
+                    200: 'rgb(var(--ink-200) / <alpha-value>)',
+                    300: 'rgb(var(--ink-300) / <alpha-value>)',
+                    400: 'rgb(var(--ink-400) / <alpha-value>)',
+                    500: 'rgb(var(--ink-500) / <alpha-value>)',
+                    600: 'rgb(var(--ink-600) / <alpha-value>)',
+                    700: 'rgb(var(--ink-700) / <alpha-value>)',
+                    800: 'rgb(var(--ink-800) / <alpha-value>)',
+                    900: 'rgb(var(--ink-900) / <alpha-value>)',
+                    950: 'rgb(var(--ink-950) / <alpha-value>)',
                 },
                 // The storefront identity: one deep green accent, extended to a
                 // full 50-950 scale (see docs/design/GAP-ANALYSIS.md).
@@ -50,7 +54,8 @@ export default {
                     950: '#061A0E',
                 },
                 success: { 50: '#E7F8F0', 500: '#12B76A', 600: '#0E9A58' },
-                warning: { 50: '#FEF4E6', 500: '#F5A524', 600: '#D98A12' },
+                // 600 is text on white: #D98A12 was 2.77:1, #B45309 is 5.02:1.
+                warning: { 50: '#FEF4E6', 500: '#F5A524', 600: '#B45309' },
                 danger: { 50: '#FDECEC', 500: '#E5484D', 600: '#C7353A' },
             },
             fontSize: {

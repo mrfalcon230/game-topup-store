@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Payments\PaymentGatewayManager;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -26,7 +27,7 @@ class PageController extends Controller
         'faq' => ['delivery', 'not_working', 'pay_card', 'currency', 'refund'],
     ];
 
-    public function show(string $page, \App\Payments\PaymentGatewayManager $gateways): View
+    public function show(string $page, PaymentGatewayManager $gateways): View
     {
         abort_unless(isset(self::PAGES[$page]), 404);
 

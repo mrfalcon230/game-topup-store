@@ -1243,8 +1243,11 @@ html { -webkit-text-size-adjust: 100%; }
     margin: 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     text-overflow: ellipsis; word-break: normal;
+    /* Two lines reserved whether the title needs one or two: a card whose name
+       is short used to sit its price higher than the card beside it. */
+    min-height: calc(var(--s-20) * 2);
 }
-.tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin: 0; padding-top: 0; flex-wrap: nowrap; white-space: nowrap; font-size: var(--s-11); line-height: var(--s-15); }
+.tu-pcard__p { display: flex; align-items: baseline; gap: var(--s-5); margin: auto 0 0; padding-top: 0; flex-wrap: nowrap; white-space: nowrap; font-size: var(--s-11); line-height: var(--s-15); }
 .tu-pcard__p b { font: 700 var(--s-13)/var(--s-16) 'Inter', sans-serif; color: var(--fg); font-variant-numeric: tabular-nums; }
 .tu-pcard__p s { font: 500 var(--s-10)/var(--s-13) 'Inter', sans-serif; color: #5c6660; }
 
@@ -2103,14 +2106,17 @@ img.tu-art__img {
         position: static;
         width: auto;
         padding: 18px 18px 22px;
+        /* The picture stops at the section's edge and the copy carries on over
+           the same studio backdrop, so it keeps the picture's own colour. It
+           used to inherit the page ink, which put dark text on a dark panel:
+           1.29:1 on a phone against 7.3:1 on a desktop. */
+        background: var(--hero-backdrop, #2b2622);
     }
 
-    /* On a phone the copy sits under the picture, on the page background, so it
-       goes back to the normal ink colours. */
-    .tu-hero__copy .tu-ban__t { color: var(--fg); }
-    .tu-hero__copy .tu-ban__sub { color: var(--fg-mid); }
-    .tu-hero__copy .tu-ban__micro { color: var(--fg-low); }
-    .tu-hero__copy .tu-ban__kick { background: var(--brand-050); color: var(--brand-700); }
+    .tu-hero__copy .tu-ban__t { color: #fff; }
+    .tu-hero__copy .tu-ban__sub { color: rgba(255, 255, 255, .9); }
+    .tu-hero__copy .tu-ban__micro { color: rgba(255, 255, 255, .74); }
+    .tu-hero__copy .tu-ban__kick { background: rgba(255, 255, 255, .16); color: #fff; }
 }
 
 /* The line under a card's title names where the card sits in the catalogue. */
@@ -2685,3 +2691,71 @@ html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
 .tu-credit a:focus-visible,
 .tu-credit__dev:hover,
 .tu-credit__dev:focus-visible { text-decoration: underline; }
+
+/* ==========================================================================
+   أزواج السطح والنص
+   كل ثيم بيعرّف نفس الأسماء، فالمكوّن بيسأل عن الدور مش عن اللون. الـink ramp
+   هنا بيقلب اتجاهه في الثيمات الغامقة: ٥٠ أقرب لون للسطح و٩٥٠ أقوى تباين،
+   فالـutilities زي text-ink-500 وbg-ink-50 بتفضل صح في الثيمين.
+   النسب محسوبة على أسطح الثيم نفسه (docs/themes.md).
+   ========================================================================== */
+:root,
+[data-theme="classic"],
+[data-theme="light"],
+[data-theme="bright"],
+[data-theme="t1"],
+[data-theme="t2"],
+[data-theme="t3"],
+[data-theme="t4"] {
+    --ink-50: 246 247 249;
+    --ink-100: 236 238 242;
+    --ink-200: 221 225 232;
+    --ink-300: 195 201 212;
+    --ink-400: 98 107 121;
+    --ink-500: 91 100 114;
+    --ink-600: 70 79 92;
+    --ink-700: 51 59 71;
+    --ink-800: 34 41 50;
+    --ink-900: 20 26 34;
+    --ink-950: 11 15 21;
+
+    /* level 0 is the page, 1 the card, 2 the panel inside it, 3 the chip */
+    --surface-0: var(--bg);
+    --surface-1: var(--card);
+    --surface-2: var(--panel);
+    --surface-3: var(--chip);
+    --on-surface-0: var(--fg);
+    --on-surface-1: var(--fg);
+    --on-surface-2: var(--fg);
+    --on-surface-3: var(--fg);
+    --on-surface-muted: var(--fg-mid);
+    --on-surface-faint: var(--fg-low);
+}
+
+[data-theme="premium"],
+[data-theme="dark"],
+[data-theme="neon"],
+[data-theme="g"] {
+    --ink-50: 30 34 43;
+    --ink-100: 38 43 54;
+    --ink-200: 51 57 71;
+    --ink-300: 74 82 98;
+    --ink-400: 139 148 166;
+    --ink-500: 175 183 198;
+    --ink-600: 198 204 216;
+    --ink-700: 221 225 232;
+    --ink-800: 236 239 244;
+    --ink-900: 244 246 249;
+    --ink-950: 255 255 255;
+
+    --surface-0: var(--bg);
+    --surface-1: var(--card);
+    --surface-2: var(--panel);
+    --surface-3: var(--chip);
+    --on-surface-0: var(--fg);
+    --on-surface-1: var(--fg);
+    --on-surface-2: var(--fg);
+    --on-surface-3: var(--fg);
+    --on-surface-muted: var(--fg-mid);
+    --on-surface-faint: var(--fg-low);
+}

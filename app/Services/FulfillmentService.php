@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\TopUpDriver;
 use App\Enums\OrderStatus;
 use App\Enums\ProductCodeStatus;
 use App\Events\OrderFulfilled;
@@ -154,6 +155,6 @@ class FulfillmentService
     private function autoTopUpEnabled(): bool
     {
         return (bool) config('services.topup.auto_fulfil', false)
-            && app()->bound(\App\Contracts\TopUpDriver::class);
+            && app()->bound(TopUpDriver::class);
     }
 }

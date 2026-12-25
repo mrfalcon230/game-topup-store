@@ -27,13 +27,12 @@ final class CodashopProvider implements GameProvider
     private const ENDPOINT = 'https://order-sg.codashop.com/initPayment.action';
 
     /**
-     * @param array<int, array{locale:string, page:string, shop_lang:string, vpp_id:string, price:string, voucher:string}> $storefronts
+     * @param  array<int, array{locale:string, page:string, shop_lang:string, vpp_id:string, price:string, voucher:string}>  $storefronts
      */
     public function __construct(
         private readonly Http $http,
         private readonly array $storefronts = [],
-    ) {
-    }
+    ) {}
 
     public function name(): string
     {
@@ -94,7 +93,8 @@ final class CodashopProvider implements GameProvider
             ];
 
             if ($response['error'] !== null) {
-                $lastMessage = 'Codashop: ' . $response['error'];
+                $lastMessage = 'Codashop: '.$response['error'];
+
                 continue;
             }
 
@@ -102,8 +102,9 @@ final class CodashopProvider implements GameProvider
                 return ProviderResult::fail('RATE_LIMITED', 'Codashop rate limit reached.', ['attempts' => $attempts]);
             }
 
-            if (!is_array($response['json'])) {
+            if (! is_array($response['json'])) {
                 $lastMessage = 'Codashop returned a non-JSON answer.';
+
                 continue;
             }
 
@@ -127,21 +128,24 @@ final class CodashopProvider implements GameProvider
             $resultCode = $data['RESULT_CODE'] ?? null;
 
             if ($errorCode === 24) {
-                $lastMessage = 'Codashop storefront ' . $storefront['locale'] . ': region blocked for this player.';
+                $lastMessage = 'Codashop storefront '.$storefront['locale'].': region blocked for this player.';
+
                 continue;
             }
 
             if ($resultCode === 10001) {
-                $lastMessage = 'Codashop storefront ' . $storefront['locale'] . ' rejected the request (10001).';
+                $lastMessage = 'Codashop storefront '.$storefront['locale'].' rejected the request (10001).';
+
                 continue;
             }
 
             if ($errorMsg !== null) {
                 $lastMessage = $errorMsg;
+
                 continue;
             }
 
-            $lastMessage = 'Codashop returned no nickname for storefront ' . $storefront['locale'] . '.';
+            $lastMessage = 'Codashop returned no nickname for storefront '.$storefront['locale'].'.';
         }
 
         return ProviderResult::fail('PROVIDER_ERROR', $lastMessage, ['attempts' => $attempts]);
@@ -154,9 +158,10 @@ final class CodashopProvider implements GameProvider
             foreach (explode('.', $path) as $segment) {
                 if (is_array($value) && ctype_digit($segment) && array_key_exists((int) $segment, $value)) {
                     $value = $value[(int) $segment];
+
                     continue;
                 }
-                if (!is_array($value) || !array_key_exists($segment, $value)) {
+                if (! is_array($value) || ! array_key_exists($segment, $value)) {
                     continue 2;
                 }
                 $value = $value[$segment];

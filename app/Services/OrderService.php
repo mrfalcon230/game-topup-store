@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\ProductCode;
 use App\Models\User;
 use App\Support\Money;
+use App\Support\PlayerId;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -95,7 +96,7 @@ class OrderService
                 // A player-ID product has no code to hold: the seller tops the
                 // account up by hand. The only thing to check is the ID itself.
                 if ($product->isPlayerId()) {
-                    $problem = \App\Support\PlayerId::problem(
+                    $problem = PlayerId::problem(
                         $line['player_id'] ?? null,
                         $product->player_id_min,
                         $product->player_id_max,
@@ -186,7 +187,7 @@ class OrderService
                     'quantity' => $quantity,
                     'line_total_minor' => $lineTotal->minor,
                     'player_id' => $product->isPlayerId()
-                        ? \App\Support\PlayerId::normalize($line['player_id'] ?? null)
+                        ? PlayerId::normalize($line['player_id'] ?? null)
                         : null,
                 ]);
 

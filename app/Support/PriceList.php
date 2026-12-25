@@ -2,9 +2,8 @@
 
 namespace App\Support;
 
-use App\Exceptions\MissingExchangeRateException;
-
 use App\Enums\Currency;
+use App\Exceptions\MissingExchangeRateException;
 use App\Models\Product;
 use App\Services\CurrencyService;
 

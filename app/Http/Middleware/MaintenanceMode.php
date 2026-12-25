@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Setting;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -33,7 +34,7 @@ class MaintenanceMode
 
         try {
             if (is_string($eta) && trim($eta) !== '') {
-                $seconds = (int) max(60, now()->diffInSeconds(\Illuminate\Support\Carbon::parse($eta), false));
+                $seconds = (int) max(60, now()->diffInSeconds(Carbon::parse($eta), false));
             }
         } catch (\Throwable) {
             $seconds = 3600;

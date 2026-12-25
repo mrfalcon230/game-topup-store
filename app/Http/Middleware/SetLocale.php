@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Locales;
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SetLocale
 {
+    /** @deprecated Read \App\Support\Locales::codes(): a language exists
+     *  because lang/<code> exists, not because it is listed here. */
     public const SUPPORTED = ['ar', 'en'];
 
     public const COOKIE = 'locale';
@@ -30,15 +34,17 @@ final class SetLocale
             ?? $request->user()?->locale
             ?? config('app.locale');
 
-        if (! in_array($locale, self::SUPPORTED, true)) {
+        if (! Locales::supported($locale)) {
             $locale = config('app.locale');
         }
 
         app()->setLocale($locale);
+        // The page direction follows the language: fa and ur are right to left
+        // as well, and a Latin language is not.
+        config(['app.dir' => Locales::isRtl($locale) ? 'rtl' : 'ltr']);
         // Dates, money words and "2 minutes ago" all follow the same locale.
-        \Carbon\Carbon::setLocale($locale);
+        Carbon::setLocale($locale);
 
         return $next($request);
     }
-
 }

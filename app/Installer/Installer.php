@@ -341,7 +341,7 @@ final class Installer
             $output .= Artisan::output();
 
             if (Product::query()->exists()) {
-                $output .= "الكتالوج موجود بالفعل (".Product::query()->count()." منتج), مش هيتكرر.\n";
+                $output .= 'الكتالوج موجود بالفعل ('.Product::query()->count()." منتج), مش هيتكرر.\n";
             } else {
                 Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\CurrencySeeder', '--force' => true]);
                 $output .= Artisan::output();
@@ -356,7 +356,7 @@ final class Installer
                 Artisan::call('storage:link');
                 $output .= Artisan::output();
             } catch (\Throwable $e) {
-                $output .= "تعذر عمل storage:link (الصور هتشتغل من المسار المباشر): ".$e->getMessage()."\n";
+                $output .= 'تعذر عمل storage:link (الصور هتشتغل من المسار المباشر): '.$e->getMessage()."\n";
             }
 
             $count = Product::query()->count();

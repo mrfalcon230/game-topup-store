@@ -1,0 +1,30 @@
+<?php
+
+/** Páginas de error y de mantenimiento. */
+return [
+    'not_found_title' => 'Esta página no existe',
+    'not_found_lead' => 'El enlace que abriste no existe o ha cambiado. Empieza por la página de inicio o busca la tarjeta que quieres.',
+    'forbidden_title' => 'No tienes acceso aquí',
+    'forbidden_lead' => 'Esta página pertenece a otra cuenta. Entra con tu cuenta y, si deberías tener acceso, escríbenos.',
+    'server_title' => 'Ha fallado algo de nuestro lado',
+    'server_lead' => 'Este error es nuestro, no tuyo. Prueba a recargar la página y, si sigue igual, escríbenos desde la página de contacto.',
+    'home' => 'Inicio',
+    'cart' => 'Carrito',
+    'contact' => 'Contacto',
+    'foot' => 'Topup — tarjetas de juego y suscripciones digitales',
+    'expired_title' => 'Esta página ha caducado',
+    'expired_lead' => 'Ha estado abierta demasiado tiempo. Vuelve a la página anterior y envíalo otra vez.',
+    'expired_cta' => 'Ir a la tienda',
+    'throttled_title' => 'Espera un momento',
+    'throttled_lead' => 'Ha habido muchos intentos en poco tiempo. Vuelve a probar en un minuto.',
+    'throttled_cta' => 'Volver a la tienda',
+    'maintenance_title' => 'La tienda está en mantenimiento',
+    'maintenance_message' => 'Estamos actualizando algo en la tienda. Los pedidos ya pagados siguen igual y tus códigos están a salvo.',
+    'maintenance_eta' => 'Volvemos sobre las',
+    'maintenance_urgent' => '¿Necesitas algo urgente?',
+    'maintenance_contact' => 'Escríbenos',
+    'maintenance_after' => 'y te contestamos en cuanto volvamos.',
+    'confirm_title' => '¿Seguro?',
+    'confirm_cancel' => 'Cancelar',
+    'confirm_ok' => 'Sí, continuar',
+];

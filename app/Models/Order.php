@@ -127,7 +127,7 @@ class Order extends Model
     }
 
     /** The admin who marked a manual top-up as shipped. */
-    public function fulfilledBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function fulfilledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'fulfilled_by');
     }

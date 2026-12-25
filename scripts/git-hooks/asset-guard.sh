@@ -52,8 +52,8 @@ while IFS= read -r f; do
 done < <(list_files)
 
 if [ "$blocked" -ne 0 ]; then
-    echo "these paths never ship: game assets, atlases and Laravel JSON translations." >&2
-    echo "keep them in safari-assets/ or public/game/, which are ignored." >&2
+    echo "these paths never ship: game assets, brand artwork, screenshots of other shops, atlases and Laravel JSON translations." >&2
+    echo "keep them outside the repository, or in safari-assets/ and public/game/, which are ignored." >&2
     exit 1
 fi
 

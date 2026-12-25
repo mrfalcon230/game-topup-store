@@ -11,12 +11,20 @@ set -e
 # A missing .env is a setup mistake, not something to paper over: copying the
 # example would boot the shop with the example database password and debug
 # settings. Only a local run may fall back to the example.
+# A host that injects its settings as environment variables (Render, Fly, a
+# Kubernetes secret) has no .env inside the image, and does not need one: Laravel
+# reads the environment first. Refusing to boot there made a correctly
+# configured deploy fail on its first line. A production container with no .env
+# and no APP_KEY is still a setup mistake.
 if [ ! -f .env ]; then
-    if [ "${APP_ENV:-production}" = "production" ]; then
-        echo "refusing to boot: .env is missing and APP_ENV=production" >&2
+    if [ "${APP_ENV:-production}" = "production" ] && [ -z "${APP_KEY:-}" ]; then
+        echo "refusing to boot: no .env and no APP_KEY in the environment" >&2
         exit 1
     fi
-    cp .env.example .env
+
+    if [ "${APP_ENV:-production}" != "production" ]; then
+        cp .env.example .env
+    fi
 fi
 
 # A key has to exist before anything encrypts or signs, and every replica must
@@ -50,6 +58,12 @@ fi
 if [ -f /etc/nginx/nginx.conf ]; then
     edge_cidr="${EDGE_PROXY_CIDR:-127.0.0.1}"
     sed -i "s|__EDGE_PROXY_CIDR__|${edge_cidr}|g" /etc/nginx/nginx.conf
+
+    # A host that hands out its own port (Render sets PORT) has to be listened
+    # on: the config shipped 8080 in the file, so the health check hit a closed
+    # port and the deploy never went live.
+    http_port="${PORT:-8080}"
+    sed -i "s|__HTTP_PORT__|${http_port}|g" /etc/nginx/nginx.conf
 fi
 
 # The API reference is a static file, so nothing in Laravel can gate it. A shop

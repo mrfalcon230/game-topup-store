@@ -1,0 +1,45 @@
+/* ==========================================================================
+   premium: dark and expensive. Measured from Eneba and Driffle: a near-black
+   background, four surface levels, a sharp accent, soft 12px corners. Body text
+   is high-contrast white and the muted text still clears AA.
+   ========================================================================== */
+[data-theme="premium"],
+[data-theme="dark"] {
+    --bg: #0B0C0F;
+    --section: #12141A;
+    --card: #171A21;
+    --panel: #1E222B;
+    --chip: #1E222B;
+    --surface-2: #12141A;
+    --surface-3: #1E222B;
+    --header: #0B0C0F;
+
+    --border: rgba(255, 255, 255, .10);
+    --border-strong: rgba(255, 255, 255, .22);
+    --card-border: rgba(255, 255, 255, .08);
+    --card-shadow: 0 12px 32px -20px rgba(0, 0, 0, .95);
+
+    --fg: #F4F6F9;
+    --fg-mid: #AFB7C6;
+    --fg-low: #8D96A8;
+
+    --brand-500: #7C5CFF;
+    --brand-600: #6A47F0;
+    --brand-700: #5433D6;
+    --brand-050: #1B1636;
+    --brand-ink: #B9A7FF;
+    --on-brand: #0A0B10;
+    --deal-500: #FFCB45;
+    --deal-600: #E8B32B;
+    --ok-500: #3DDC97;
+    --off-500: #FF6B6B;
+    --glow: 0 0 22px rgba(124, 92, 255, .45);
+
+    --body-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-weight: 700;
+    --card-radius: 12px;
+    --btn-radius: 12px;
+    --r-sm: 8px; --r-md: 12px; --r-lg: 12px;
+    --ring: #B9A7FF;
+}

@@ -1,0 +1,44 @@
+/* ==========================================================================
+   bright: light and colourful. Measured from G2A: a pale blue floor, white
+   cards, a strong blue accent, 8px radii and clearer borders. It reads as an
+   entertainment shop, not a settings page.
+   ========================================================================== */
+[data-theme="bright"] {
+    --bg: #EDF1FA;
+    --section: #FFFFFF;
+    --card: #FFFFFF;
+    --panel: #F3F6FE;
+    --chip: #FFFFFF;
+    --surface-2: #FFFFFF;
+    --surface-3: #E7EDF9;
+    --header: #FFFFFF;
+
+    --border: #D7E0F0;
+    --border-strong: #6F82AA;
+    --card-border: #DDE5F3;
+    --card-shadow: 0 4px 14px -10px rgba(16, 36, 94, .35);
+
+    --fg: #0E1424;
+    --fg-mid: #44506B;
+    --fg-low: #5C6884;
+
+    --brand-500: #1D4ED8;
+    --brand-600: #1A44BE;
+    --brand-700: #14359B;
+    --brand-050: #E4EBFF;
+    --brand-ink: #1D4ED8;
+    --on-brand: #FFFFFF;
+    --deal-500: #C2410C;
+    --deal-600: #A6360A;
+    --ok-500: #0B7A45;
+    --off-500: #C81E1E;
+    --glow: none;
+
+    --body-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-weight: 700;
+    --card-radius: 8px;
+    --btn-radius: 8px;
+    --r-sm: 6px; --r-md: 8px;  --r-lg: 8px;
+    --ring: #1D4ED8;
+}

@@ -59,10 +59,10 @@
 
     <a href="{{ route('store.index') }}" class="text-sm text-ink-500 hover:text-brand-600">→ رجوع للمنتجات</a>
 
-    {{-- على الموبايل الكلام والسعر والإجراء بيجوا قبل الصورة: العميل لازم يعرف
+    {{-- On a phone the text, the price and the action come before the image: the customer has to know
          إيه ده وبكام ويعمل إيه وهو لسه في أول شاشة، والصورة بعديهم. --}}
     <div class="mt-4 grid items-start gap-6 lg:grid-cols-2">
-        {{-- عمود ١: الصورة لوحدها، والحاوية بعرض الصورة مش بعرض الشاشة --}}
+        {{-- Column 1: the image on its own, in a box as wide as the image rather than the screen --}}
         <div class="tu-pmedia max-lg:order-2">
             @php $__brand = $product->image_path ? '/storage/'.$product->image_path : \App\Support\StoreArt::brandUrl($product->platform); @endphp
             @if (! $__brand)
@@ -111,7 +111,7 @@
                 @php $__off = \App\Support\PriceList::discountPercent($product->compare_at_price_minor, $product->price_minor); @endphp
                 @if ($__off !== null)
                     <s class="text-base font-medium text-ink-400"><x-price :minor="$product->compare_at_price_minor" :currency="$product->currency" /></s>
-                    <span class="badge bg-brand-600 text-white">خصم {{ $__off }}%</span>
+                    <span class="badge bg-brand-600 text-white">خصم {{ \App\Support\Ui::num($__off) }}٪</span>
                 @endif
             </p>
             <p class="mt-2 text-xs text-ink-500">{{ __('shop.product.includes_fees') }}</p>

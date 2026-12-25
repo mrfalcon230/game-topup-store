@@ -192,6 +192,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('notifications/webhook', [Admin\NotificationSettingController::class, 'deleteWebhook'])->name('notifications.webhook.delete');
 
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+    Route::get('settings/theme/{theme}', [Admin\SettingController::class, 'preview'])->name('settings.theme-preview');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');

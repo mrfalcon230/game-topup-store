@@ -3,7 +3,14 @@
      product, the cart, checkout, an account) keep the light surfaces their
      Tailwind cards are written for. One layout, one stylesheet, and the text
      colour follows the page instead of fighting it. --}}
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ $theme ?? 'light' }}">
+@php
+    // The theme is one attribute on <html>; every colour comes from its token
+    // file. ?theme= exists for the admin preview only.
+    $__themes = array_keys(config('themes.available', []));
+    $__theme = $theme ?? request()->query('theme') ?? \App\Models\Setting::get('theme', config('themes.default', 'classic'));
+    $__theme = in_array($__theme, $__themes, true) ? $__theme : config('themes.default', 'classic');
+@endphp
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ $__theme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,6 +57,7 @@
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.theme-tokens')
     {{-- The saved theme is applied before the first paint by a file the CSP
          allows (script-src 'self'), not by an inline script it would block. --}}
     {{-- Inline, with the page's own nonce: a 619-byte file still costs a
@@ -93,6 +101,13 @@
 
     <header class="tu-hd">
         <div class="tu-wrap tu-hd__row">
+            {{-- On a phone the category row is a drawer behind this button: the
+                 sideways strip it used to be was never found. --}}
+            <button type="button" class="tu-ic tu-ic--only-mobile" data-cats-toggle
+                    aria-expanded="false" aria-controls="store-menu" aria-label="{{ __('shop.nav.menu') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+
             <a href="{{ route('store.index') }}" class="tu-brand">
                 <span class="tu-brand__mark">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M5 20h14"/></svg>
@@ -140,11 +155,6 @@
                     @endforeach
                 </div>
 
-                <button type="button" class="tu-ic tu-theme" aria-label="{{ __('shop.nav.theme') }}" data-theme-toggle>
-                    <svg class="tu-theme__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
-                    <svg class="tu-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
-                </button>
-
                 <a href="{{ route('cart.index') }}" class="tu-ic tu-cart" aria-label="{{ __('shop.nav.cart') }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17h8.3a2 2 0 0 0 1.9-1.6L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
                     <span class="tu-cart__n" data-cart-count hidden>0</span>
@@ -176,7 +186,7 @@
             {{-- The menu is the category tree from the admin panel: a root and
                  its children, in the order the panel sets. Nothing here is a
                  hand-written list. --}}
-            <nav class="tu-cats">
+            <nav class="tu-cats" id="store-menu" aria-label="{{ __('shop.nav.menu') }}">
                 <a href="{{ route('store.index') }}" class="is-on">{{ __('shop.nav.all_cards') }}</a>
                 @foreach ($menu as $root)
                     <a href="{{ route('store.index') }}?category={{ urlencode($root->slug) }}">{{ $root->name }}</a>

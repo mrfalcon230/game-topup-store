@@ -1,0 +1,49 @@
+/* ==========================================================================
+   classic: light and plain. A quiet white with a deep green accent; this is the
+   theme the store was built on. Tokens only, with no rule about a component.
+   ========================================================================== */
+[data-theme="classic"],
+[data-theme="light"] {
+    /* surfaces: three levels */
+    --bg: #FAFAFA;
+    --section: #FFFFFF;
+    --card: #FFFFFF;
+    --panel: #F1F3F2;
+    --chip: #F1F3F2;
+    --surface-2: #FFFFFF;
+    --surface-3: #F1F3F2;
+    --header: #FFFFFF;
+
+    /* lines */
+    --border: rgba(9, 14, 12, .10);
+    --border-strong: rgba(9, 14, 12, .22);
+    --card-border: rgba(9, 14, 12, .09);
+    --card-shadow: 0 8px 20px -16px rgba(9, 14, 12, .35);
+
+    /* text */
+    --fg: #0B0F0D;
+    --fg-mid: #4C5751;
+    --fg-low: #64706B;
+
+    /* accent */
+    --brand-500: #14532D;
+    --brand-600: #0F3D22;
+    --brand-700: #0A2A17;
+    --brand-050: #EDF6F1;
+    --brand-ink: #14532D;
+    --on-brand: #FFFFFF;
+    --deal-500: #14532D;
+    --deal-600: #0F3D22;
+    --ok-500: #14532D;
+    --off-500: #B42318;
+    --glow: none;
+
+    /* shape + type */
+    --body-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-weight: 700;
+    --card-radius: 14px;
+    --btn-radius: 12px;
+    --r-sm: 8px; --r-md: 12px; --r-lg: 14px;
+    --ring: #14532D;
+}

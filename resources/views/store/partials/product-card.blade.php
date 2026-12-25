@@ -24,7 +24,7 @@
              the design already put it, and the struck-through price stays in
              the price row. --}}
         @if (! empty($__row['discount_percent']))
-            <span class="tu-pcard__off"><bdi dir="ltr">-{{ $__row['discount_percent'] }}%</bdi></span>
+            <span class="tu-pcard__off">{{ \App\Support\Ui::num($__row['discount_percent']) }}٪</span>
         @endif
         @if ($__art)
             {{-- Square, and the box is reserved before the file arrives so the

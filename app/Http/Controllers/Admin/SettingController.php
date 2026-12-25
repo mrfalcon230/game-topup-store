@@ -31,6 +31,7 @@ class SettingController extends Controller
         }
 
         return view('admin.settings.edit', [
+            'themes' => config('themes.available', []),
             'settings' => [
                 'store_name' => Setting::get('store_name', 'توب أب'),
                 'support_email' => Setting::get('support_email', ''),
@@ -41,9 +42,27 @@ class SettingController extends Controller
                 'maintenance_message' => Setting::get('maintenance_message', 'بنعمل صيانة سريعة، بنرجع بعد شوية.'),
                 'terms_note' => Setting::get('terms_note', ''),
                 'privacy_note' => Setting::get('privacy_note', ''),
+                'theme' => Setting::get('theme', (string) config('themes.default', 'classic')),
             ],
             'gateways' => $rows,
             'currencies' => Currency::cases(),
+        ]);
+    }
+
+    /**
+     * A theme on trial, on the real pages: the two iframes below load the shop
+     * with ?theme= and nothing else changes.
+     */
+    public function preview(string $theme): View
+    {
+        $themes = config('themes.available', []);
+
+        abort_unless(array_key_exists($theme, $themes), 404);
+
+        return view('admin.settings.theme-preview', [
+            'theme' => $theme,
+            'label' => __('admin.settings.theme_'.$theme),
+            'themes' => $themes,
         ]);
     }
 
@@ -59,6 +78,7 @@ class SettingController extends Controller
             'maintenance_message' => ['nullable', 'string', 'max:200'],
             'terms_note' => ['nullable', 'string', 'max:2000'],
             'privacy_note' => ['nullable', 'string', 'max:2000'],
+            'theme' => ['nullable', 'string', 'in:'.implode(',', array_keys(config('themes.available', [])))],
             'gateways' => ['nullable', 'array'],
             'gateways.*' => ['string'],
         ]);
@@ -91,6 +111,7 @@ class SettingController extends Controller
             'maintenance_message' => $validated['maintenance_message'] ?? '',
             'terms_note' => $validated['terms_note'] ?? '',
             'privacy_note' => $validated['privacy_note'] ?? '',
+            'theme' => $validated['theme'] ?? (string) Setting::get('theme', config('themes.default', 'classic')),
         ];
 
         foreach ($values as $key => $value) {

@@ -1,0 +1,45 @@
+/* ==========================================================================
+   neon: dark gaming neon. High contrast for a young audience: blue-black, a
+   sharp lemon accent, a soft glow on the logo and the primary buttons only.
+   All text clears AA on every surface.
+   ========================================================================== */
+[data-theme="neon"],
+[data-theme="g"] {
+    --bg: #05070B;
+    --section: #0A0F16;
+    --card: #0D141D;
+    --panel: #111A24;
+    --chip: #111A24;
+    --surface-2: #0A0F16;
+    --surface-3: #16212D;
+    --header: #05070B;
+
+    --border: rgba(182, 255, 59, .18);
+    --border-strong: rgba(182, 255, 59, .40);
+    --card-border: rgba(182, 255, 59, .16);
+    --card-shadow: 0 10px 30px -18px rgba(182, 255, 59, .45);
+
+    --fg: #ECFFF0;
+    --fg-mid: #B2C4B8;
+    --fg-low: #8FA394;
+
+    --brand-500: #B6FF3B;
+    --brand-600: #9BE82A;
+    --brand-700: #7FBF1F;
+    --brand-050: #1A2610;
+    --brand-ink: #B6FF3B;
+    --on-brand: #0A0F07;
+    --deal-500: #B6FF3B;
+    --deal-600: #9BE82A;
+    --ok-500: #3DFF9E;
+    --off-500: #FF5A5A;
+    --glow: 0 0 18px rgba(182, 255, 59, .40);
+
+    --body-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-font: 'Plex Arabic', 'Noto Kufi Arabic', Tahoma, sans-serif;
+    --head-weight: 700;
+    --card-radius: 10px;
+    --btn-radius: 10px;
+    --r-sm: 8px; --r-md: 10px; --r-lg: 10px;
+    --ring: #B6FF3B;
+}

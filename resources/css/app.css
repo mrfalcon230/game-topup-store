@@ -1,3 +1,8 @@
+@import './themes/classic.css';
+@import './themes/premium.css';
+@import './themes/bright.css';
+@import './themes/neon.css';
+
 /* WOFF2, not TTF: the same face at 44 KB instead of 172 KB. A TTF here cost
    the admin 0.379 CLS because the swap arrived late. */
 @font-face {
@@ -200,8 +205,9 @@
     }
 }
 /* ==========================================================================
-   توب أب — واجهة المتجر
-   كل رقم هنا من references/tokens.json (SKILL §1–3). مفيش قيمة بالعين.
+   Topup store front end
+   Every number here comes from references/tokens.json (GUIDE §1-3). Nothing is
+   eyeballed.
    ========================================================================== */
 
 @font-face { font-family: 'Plex Arabic'; font-weight: 400; font-display: swap;
@@ -437,7 +443,7 @@
     --c-9-14-12-14: rgba(9,14,12,.14);
     --c-9-14-12-22: rgba(9,14,12,.22);
     --c-9-14-12-35: rgba(9,14,12,.35);
-    /* SKILL §1.2 — the panel */
+    /* GUIDE §1.2 — the panel */
     --ink-900: #0A0C12;
     --ink-800: #12151F;
     --ink-700: #171B28;
@@ -462,7 +468,7 @@
     --surface-light: #FFFFFF;
     --surface-light-alt: #F5F7FA;
 
-    /* SKILL §3 */
+    /* GUIDE §3 */
     --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
     --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
     --sp-12: 48px; --sp-16: 64px;
@@ -512,7 +518,8 @@
 }
 
 /* ==========================================================================
-   ثيمات الاتجاهات — نفس المكوّنات، جلد مختلف. كل ثيم بيغيّر المتغيّرات بس.
+   Direction themes: same components, a different skin. A theme only changes
+   the variables.
    ========================================================================== */
 [data-theme="t1"] {
     --bg: var(--c-ffffff); --section: var(--c-ffffff); --card: var(--c-ffffff); --panel: var(--c-f6f7f9); --chip: var(--c-f6f7f9);
@@ -556,6 +563,7 @@
 }
 
 /* ---------- Base ---------- */
+html:not([dir]) { direction: rtl; }
 html { -webkit-text-size-adjust: 100%; }
 
 .tu-app {
@@ -563,7 +571,7 @@ html { -webkit-text-size-adjust: 100%; }
     color: var(--fg);
     font-family: 'Plex Arabic', Cairo, Tahoma, sans-serif;
     font-size: var(--s-16);
-    line-height: var(--s-28);               /* عربي 1.75 (SKILL §6) */
+    line-height: var(--s-28);               /* Arabic 1.75 (GUIDE §6) */
     -webkit-font-smoothing: antialiased;
     padding-bottom: 0;
 }
@@ -582,6 +590,27 @@ html { -webkit-text-size-adjust: 100%; }
 /* ---------- Header ---------- */
 /* On a phone the search icon opens the field as a second header line: the
    field itself cannot sit in the row at 390px without squeezing the icons. */
+@media (max-width: 1023px) {
+    /* The category row is a desktop strip. Under 1024 it is a drawer: a row
+       that scrolls sideways was never found, and the shop had no way into the
+       catalogue from the header at all. */
+    .tu-hd.is-menu-open .tu-cats {
+        display: flex; flex-direction: column; align-items: stretch; gap: 0;
+        position: absolute; inset-inline: 0; inset-block-start: 100%;
+        height: auto; max-height: calc(100dvh - var(--hd-h));
+        overflow-y: auto; padding: var(--sp-2) var(--sp-4) var(--sp-4);
+        background: var(--header);
+        border-block-end: var(--s-1) solid var(--border);
+        box-shadow: 0 18px 30px -22px rgb(0 0 0 / 0.35);
+    }
+    .tu-hd.is-menu-open .tu-cats a {
+        height: auto; padding-block: var(--sp-3);
+        border-bottom: var(--s-1) solid var(--border);
+    }
+    .tu-hd.is-menu-open .tu-cats a:last-child { border-bottom: 0; }
+    .tu-hd.is-menu-open .tu-cats .tu-cat-sub { padding-inline-start: var(--sp-4); font-size: var(--s-13); }
+}
+
 @media (max-width: 1039px) {
     .tu-hd.is-search-open .tu-hd__row { flex-wrap: wrap; height: auto; padding-block: var(--sp-2); }
     .tu-hd.is-search-open .tu-hd__search { display: block; order: 5; flex: 1 0 100%; }
@@ -843,6 +872,17 @@ html { -webkit-text-size-adjust: 100%; }
 /* Two columns even on the smallest phone: four stacked groups made the footer
    taller than a screen. The brand takes the first row on its own. */
 @media (max-width: 639px) {
+    /* Three fixed-height items in one row did not fit a phone: the row ran
+       wider than the screen, and the proof line under it was clipped at the
+       edge. Two rows, height by content, and the proof gets its own space. */
+    .tu-trustbar__in {
+        height: auto; flex-wrap: wrap; justify-content: center;
+        gap: var(--sp-2) var(--sp-4); padding-block: var(--sp-3);
+    }
+    .tu-trustbar__i { font-size: var(--s-12); }
+    .tu-trustbar .tu-proof { padding-block: var(--sp-2) var(--sp-3); text-align: center; }
+}
+@media (max-width: 639px) {
     .tu-ft__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tu-ft__brand-block { grid-column: 1 / -1; }
     .tu-ft__bar { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
@@ -888,7 +928,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 
 /* ==========================================================================
-   الهيرو: بانر عرض واحد — أرت اللعبة + سطر صغير + عنوان + زرار واحد
+   Hero: a single wide banner — the game art, a small line, a title, one button
    ========================================================================== */
 .tu-ban {
     --i: 0;
@@ -1021,7 +1061,7 @@ html { -webkit-text-size-adjust: 100%; }
 [data-theme="light"] .tu-theme .tu-theme__moon { display: none; }
 
 /* ==========================================================================
-   سطح المكتب
+   Desktop
    ========================================================================== */
 @media (min-width: 1040px) {
     :root { --hd-h: var(--s-64); }
@@ -1094,7 +1134,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 
 /* ==========================================================================
-   الاتجاه المعتمد: غامق + أخضر نيون (مرجع المستخدم shenzopay)
+   The approved direction: dark with neon green (the user's shenzopay reference)
    ========================================================================== */
 [data-theme="g"] {
     --bg: var(--c-07080a); --section: var(--c-0b0d10); --card: var(--c-101317); --panel: var(--c-161a1f); --chip: var(--c-12161a);
@@ -2253,7 +2293,7 @@ img.tu-art__img {
 }
 
 /* ==========================================================================
-   لوحة التحكم على الموبايل
+   The admin panel on a phone
    ========================================================================== */
 .ad-menu-btn {
     width: var(--s-40); height: var(--s-40); flex: none;
@@ -2293,7 +2333,7 @@ img.tu-art__img {
 
 
 /* ==========================================================================
-   مودال التأكيد — الإجراءات المدمّرة
+   Confirmation modal for destructive actions
    ========================================================================== */
 .tu-confirm {
     border: 0; padding: 0; background: transparent; max-width: min(28rem, 92vw);
@@ -2337,7 +2377,7 @@ body.is-drawer-open { overflow: hidden; }
 
 
 /* ==========================================================================
-   لمس وفوكس: ٤٤px وحد أدنى، وحلقة فوكس على كل حاجة بتتنقر
+   Touch and focus: 44px minimum, and a focus ring on everything clickable
    ========================================================================== */
 .tu-sec__more {
     display: inline-flex; align-items: center; gap: var(--s-4);
@@ -2386,7 +2426,7 @@ body.is-drawer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .tu-faq__chev { transition: none; } }
 
 /* ==========================================================================
-   قائمة الإدارة: كروت لا سطور
+   Admin menu: cards, not rows
    ========================================================================== */
 /* The sidebar is the grey surface; every menu item is a white card on it, so
    the shapes do the grouping before any colour does. */
@@ -2531,8 +2571,8 @@ button.is-busy[disabled] { opacity: .9; }
 .tu-catbar > * { flex: 0 0 auto; white-space: nowrap; word-break: keep-all; }
 
 /* A label is text, not a field. The shared .label rule was picking up the
-   input border, so «ID اللاعب» rendered as an empty box above the box it
-   names. */
+   input border, so the player ID label rendered as an empty box above the box
+   it names. */
 label.label {
     border: 0;
     background: transparent;

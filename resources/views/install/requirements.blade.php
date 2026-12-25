@@ -37,9 +37,9 @@
                         <tr>
                             <td>
                                 @if ($row['ok'])
-                                    <span class="badge ok">✓</span>
+                                    <span class="badge ok">متوفر</span>
                                 @elseif ($row['required'])
-                                    <span class="badge no">✗</span>
+                                    <span class="badge no">ناقص</span>
                                 @else
                                     <span class="badge warn">!</span>
                                 @endif

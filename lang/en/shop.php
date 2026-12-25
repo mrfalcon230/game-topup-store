@@ -7,6 +7,7 @@ return [
 
     'nav' => [
         'all_cards' => 'All cards',
+        'menu' => 'Menu',
         'how_it_works' => 'How it works',
         'search' => 'Search a card, a game or a platform',
         'search_label' => 'Search',

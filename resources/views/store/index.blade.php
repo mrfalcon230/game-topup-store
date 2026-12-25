@@ -44,7 +44,9 @@
         $__ago = $__lastAt === null ? null : (int) \Carbon\Carbon::parse($__lastAt)->diffInSeconds(now(), true);
         $__agoText = null;
         if ($__ago !== null) {
-            $__agoText = $__ago < 60 ? $__ago . ' ثانية' : round($__ago / 60) . ' دقيقة';
+            $__agoText = $__ago < 60
+                ? \App\Support\Ui::num($__ago).' ثانية'
+                : \App\Support\Ui::num((int) round($__ago / 60)).' دقيقة';
         }
 
         // One card per platform, so the first row shows ten brands instead of
@@ -76,7 +78,7 @@
 
     @endphp
 
-    {{-- ١. بانر الهيرو: سلايدر عرض واحد — أرت لعبة، عنوان، سعر، زرار واحد.
+    {{-- 1. Hero banner: one wide slide with the game art, a title, a price, one button.
          مفيش عنوان عن المتجر. الارتفاع ثابت فالـCLS صفر، والحركة كلها
          transform/opacity على الـtrack والشرائح بس. --}}
     @if ($__hero)
@@ -120,7 +122,7 @@
         </section>
     @endif
 
-    {{-- ٢. شريط الثقة + سطر الإثبات الحيّ (داتا من الـAPI، مش ادعاء) --}}
+    {{-- 2. Trust strip plus the live proof line (data from the API, not a claim) --}}
     <div class="tu-trustbar">
         <div class="tu-wrap tu-trustbar__in">
             <span class="tu-trustbar__i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>{{ __('shop.trust.instant') }}</span>
@@ -130,20 +132,20 @@
         @if ($__agoText !== null)
             <p class="tu-wrap tu-proof">
                 <i></i>
-                آخر كود اتسلّم منذ <b>{{ $__agoText }}</b>
+                آخر كود سُلّم منذ <b>{{ $__agoText }}</b>
                 @if ($__available !== null)
-                    · متاح دلوقتي <b>{{ $__available }}</b> كود
+                    · متاح الآن <b>{{ \App\Support\Ui::num($__available) }}</b> كود
                 @endif
             </p>
         @endif
     </div>
 
 
-    {{-- اتسوق إزاي: six ways into the catalogue, one tile each. The tiles are the
-         shop's own renders; the label is HTML on top of them. --}}
+    {{-- Six ways into the catalogue, one tile each. The tiles are the shop's
+         own renders; the label is HTML on top of them. --}}
     <section class="tu-wrap tu-sec" aria-labelledby="how-to-shop">
         <div class="tu-sec__hd">
-            <h2 class="tu-sec__t" id="how-to-shop">اتسوق إزاي</h2>
+            <h2 class="tu-sec__t" id="how-to-shop">تسوّق حسب المنصة</h2>
         </div>
         <div class="tu-tiles">
             @foreach ([
@@ -162,7 +164,7 @@
         </div>
     </section>
 
-    {{-- ٣. شريط التصنيفات — أيقونات دائرية بسكرول أفقي --}}
+    {{-- 3. Category strip: round icons in a horizontal scroller --}}
     <section class="tu-catbar" aria-label="التصنيفات">
         @foreach ($platforms as $__p)
             <a href="{{ route('store.index') }}?platform={{ urlencode($__p) }}" class="tu-cat">
@@ -235,7 +237,7 @@
         </section>
     @endif
 
-    {{-- ٤. شبكة المنتجات — بتبدأ من أول شاشة. بتختفي لما الزائر يفلتر، لأن
+    {{-- 4. Product grid, starting at the first screen. It hides once the visitor filters, because
          «الأكثر مبيعاً» سطر لكل منصة ومش معناه حاجة وهو مفلتر على منصة واحدة. --}}
     @unless (request()->hasAny(['platform', 'max', 'sort', 'q', 'category']))
     <section class="tu-wrap tu-sec">
@@ -257,7 +259,7 @@
     </section>
     @endunless
 
-    {{-- ٤ب. كل البطاقات: نفس الكارت، مفلتر ومرقّم --}}
+    {{-- 4b. Every card: the same card, filtered and numbered --}}
     <section class="tu-wrap tu-sec" id="all-cards">
         <div class="tu-sec__hd">
             <h2 class="tu-sec__t">كل البطاقات</h2>
@@ -275,7 +277,7 @@
         @endif
     </section>
 
-    {{-- ٥. عروض النهاردة --}}
+    {{-- 5. Today's deals --}}
     @if (! $__dealItems->isEmpty())
         <section class="tu-wrap tu-sec">
             <div class="tu-sec__hd">
@@ -302,7 +304,7 @@
                             <div class="tu-card__price">
                                 <span class="tu-price">{{ $__row['formatted'] ?? null }}</span>
                                 <s class="tu-was">{{ $__row['compare_at_price_formatted'] ?? null }}</s>
-                                <span class="tu-badge"><bdi dir="ltr">-{{ $__row['discount_percent'] ?? null }}%</bdi></span>
+                                <span class="tu-badge">{{ \App\Support\Ui::num($__row['discount_percent'] ?? 0) }}٪</span>
                             </div>
                             <p class="tu-stock"><i class="tu-dot"></i>تسليم فوري بعد الدفع</p>
                         </div>
@@ -312,7 +314,7 @@
         </section>
     @endif
 
-    {{-- ٧. شريط الثقة --}}
+    {{-- 7. Trust strip --}}
     <section class="tu-wrap tu-sec">
         <div class="tu-trust">
             <div class="tu-trust__i">
@@ -342,10 +344,10 @@
         </div>
     </section>
 
-    {{-- ٨. فئات الفكة --}}
+    {{-- 8. Change categories --}}
     
 
-    {{-- ٩. شريط التنقّل السفلي — موبايل بس --}}
+    {{-- 9. Bottom navigation, mobile only --}}
     <nav class="tu-nav" aria-label="التنقل">
         <a href="{{ route('store.index') }}" class="is-on" aria-current="page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>
@@ -355,7 +357,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
             المتجر
         </a>
-        {{-- «طلباتي» pointed at the home page, same as «المتجر». It now opens
+        {{-- My orders used to point at the home page, same as the store link. It now opens
              the order list on the account page. --}}
         <a href="{{ route('account.orders') }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.4 13H5.4z"/><path d="M8.5 7V5.5a3.5 3.5 0 0 1 7 0V7"/></svg>

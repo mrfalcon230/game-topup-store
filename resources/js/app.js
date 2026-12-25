@@ -75,6 +75,25 @@ document.addEventListener('click', (event) => {
         return;
     }
 
+    const catsToggle = event.target.closest('[data-cats-toggle]');
+
+    if (catsToggle) {
+        const header = catsToggle.closest('.tu-hd');
+        const open = header?.classList.toggle('is-menu-open');
+
+        catsToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        return;
+    }
+
+    // A link inside the open drawer goes somewhere: the drawer closes on the
+    // way, so the next page does not open with it still covering the screen.
+    if (event.target.closest('.tu-hd.is-menu-open .tu-cats a')) {
+        const header = event.target.closest('.tu-hd');
+        header?.classList.remove('is-menu-open');
+        header?.querySelector('[data-cats-toggle]')?.setAttribute('aria-expanded', 'false');
+    }
+
     const adminToggle = event.target.closest('[data-admin-menu-toggle]');
 
     if (adminToggle) {

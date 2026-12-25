@@ -730,10 +730,10 @@ html { -webkit-text-size-adjust: 100%; }
 
 .tu-card__b { display: flex; flex-direction: column; gap: var(--s-6); padding: var(--sp-3); }
 .tu-card__t {
-    font-size: var(--s-14); line-height: var(--s-20); font-weight: 600; color: var(--fg);
+    font-size: var(--s-16); line-height: 1.35; font-weight: 600; color: var(--fg);
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     text-overflow: ellipsis; word-break: normal; overflow-wrap: normal;
-    min-height: var(--s-40);
+    min-height: 44px;
 }
 .tu-card__reg { display: flex; align-items: center; gap: var(--s-6); font-size: var(--s-13); line-height: var(--s-18); font-weight: 500; color: var(--fg-mid); min-width: 0; }
 .tu-card__reg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2854,3 +2854,7 @@ html[dir="ltr"] .tu-pcard__t { letter-spacing: -0.01em; }
     .tu-cats__extra .tu-locale { align-self: flex-start; }
     .tu-cats__extra .tu-locale__list { inset-inline-start: 0; inset-inline-end: auto; }
 }
+
+/* While a card's picture is on its way, the box shows the panel colour of the
+   theme instead of an empty white hole, so the wait looks deliberate. */
+.tu-pcard__brand { background: var(--panel); }

@@ -1,9 +1,9 @@
 @php
     $__row = $__priceRows[$product->id] ?? null;
     $__n = trim((string) $product->name);
-    $__cut = strrpos($__n, ' ');
-    $__tail = $__cut === false ? '' : substr($__n, $__cut + 1);
-    $__face = is_numeric($__tail) ? $__tail : '';
+    // «بطاقة Apple 25 دولار» or the older «Apple 25»: the amount is the number
+    // that sits before the currency word, or the last word.
+    $__face = preg_match('/\s(\d+(?:\.\d+)?)(?:\s+دولار)?$/u', $__n, $__m) ? $__m[1] : '';
     // The brand card from the manifest wins; the older per-platform file is the
     // fallback, so a product with no brand picture still shows something.
     $__art = ! empty($product->image_path) && is_file(public_path($product->image_path))
@@ -29,9 +29,19 @@
         @if ($__art)
             {{-- Square, and the box is reserved before the file arrives so the
                  grid never jumps. --}}
+            {{-- The first cards are what the visitor is looking at, so they
+                 are fetched first and not deferred; everything below the fold
+                 stays lazy. --}}
+            @php($__eager = ($__position ?? 99) < 5)
             <img class="tu-art__img tu-art__img--cover tu-pcard__brand"
                  src="{{ $__art }}" alt="{{ $product->displayTitle() }} — {{ $product->platform }}"
-                 width="800" height="800" loading="lazy" decoding="async">
+                 @if ($__srcset = \App\Support\StoreArt::srcset($__art))
+                     srcset="{{ $__srcset }}"
+                     sizes="(max-width: 640px) 231px, 309px"
+                 @endif
+                 width="1200" height="1600"
+                 @if ($__eager) fetchpriority="high" @else loading="lazy" @endif
+                 decoding="async">
         @else
             <span class="tu-art @if ($__face === '') tu-art--plain @endif">
                 <span class="tu-art__mark">@include('partials.platform-mark', ['platform' => $product->platform, 'fallback' => mb_substr($product->platform, 0, 1)])</span>

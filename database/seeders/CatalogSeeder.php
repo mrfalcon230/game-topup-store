@@ -80,7 +80,7 @@ class CatalogSeeder extends Seeder
             $product = Product::create([
                 'category_id' => $categories[$platform]->id,
                 'sku' => $sku,
-                'name' => $platform.' '.$amount,
+                'name' => 'بطاقة '.$platform.' '.$amount.' دولار',
                 'platform' => $platform,
                 'region' => 'EG',
                 'description' => 'كارت '.$platform.' بقيمة '.$amount.' جنيه مصري. بيتسلّم كود رقمي في صفحة الطلب '

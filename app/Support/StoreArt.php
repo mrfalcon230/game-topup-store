@@ -85,6 +85,41 @@ class StoreArt
     }
 
     /**
+     * The same picture at the widths a card actually needs.
+     *
+     * A card is 309px wide on a desk and 231px on a phone, and it was loading
+     * the 1200px original: on a slow connection that file is most of the wait
+     * before the grid fills in. The smaller files sit next to the original with
+     * a -300 / -600 suffix. A picture without them returns null, and the caller
+     * keeps the plain src it already had.
+     */
+    public static function srcset(?string $url): ?string
+    {
+        if ($url === null || ! str_ends_with($url, '.webp')) {
+            return null;
+        }
+
+        $base = preg_replace('/\.webp$/', '', $url);
+        $sets = [];
+
+        foreach ([300, 600] as $width) {
+            $small = $base.'-'.$width.'.webp';
+
+            if (is_file(public_path(ltrim($small, '/')))) {
+                $sets[] = $small.' '.$width.'w';
+            }
+        }
+
+        if ($sets === []) {
+            return null;
+        }
+
+        $sets[] = $url.' 1200w';
+
+        return implode(', ', $sets);
+    }
+
+    /**
      * The square picture for a category tile, by the category's slug.
      */
     public static function categoryUrl(?string $slug): string

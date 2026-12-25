@@ -132,9 +132,9 @@
         @if ($__agoText !== null)
             <p class="tu-wrap tu-proof">
                 <i></i>
-                آخر كود سُلّم منذ <b>{{ $__agoText }}</b>
+                {!! __('pages.home.last_delivery', ['ago' => e($__agoText)]) !!}
                 @if ($__available !== null)
-                    · متاح الآن <b>{{ \App\Support\Ui::num($__available) }}</b> كود
+                    · {!! __('pages.home.available_now', ['count' => e(\App\Support\Ui::num($__available))]) !!}
                 @endif
             </p>
         @endif
@@ -157,7 +157,10 @@
                 ['06-social', 'سوشيال', ['Roblox', 'Spotify']],
             ] as [$__tile, $__label, $__plats])
                 <a class="tu-tile" href="{{ route('store.index') }}?platform={{ urlencode($__plats[0]) }}">
-                    <img class="tu-tile__img" src="/img/categories/{{ $__tile }}.webp" alt="{{ $__label }}" width="1200" height="1200" loading="lazy" decoding="async">
+                    <img class="tu-tile__img" src="/img/categories/{{ $__tile }}.webp" alt="{{ $__label }}"
+                         srcset="/img/categories/{{ $__tile }}-300.webp 300w, /img/categories/{{ $__tile }}-600.webp 600w, /img/categories/{{ $__tile }}.webp 1200w"
+                         sizes="(max-width: 640px) 45vw, 200px"
+                         width="1200" height="1200" loading="lazy" decoding="async">
                     <span class="tu-tile__t">{{ $__label }}</span>
                 </a>
             @endforeach
